@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { brand, brandText } from "@nurlings/brand";
 import { deferred } from "@rakazo/core/test-async";
 import type { ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
@@ -255,7 +256,9 @@ it("says only the bot's creator can make its key when key provisioning is refuse
   await press("Edit routine");
   await press("Webhook");
   await press("Save");
-  expect(container.textContent).toContain("Only the bot's creator can set its webhook key.");
+  expect(container.textContent).toContain(
+    brandText("Only the bot's creator can set its webhook key.", brand),
+  );
 });
 
 it("shows the routine error instead of the webhook key message when routine save is refused", async () => {
@@ -268,7 +271,9 @@ it("shows the routine error instead of the webhook key message when routine save
   await press("Webhook");
   await press("Save");
   expect(container.textContent).toContain("Only the bot creator can enable webhook triggers.");
-  expect(container.textContent).not.toContain("Only the bot's creator can set its webhook key.");
+  expect(container.textContent).not.toContain(
+    brandText("Only the bot's creator can set its webhook key.", brand),
+  );
 });
 
 it("offers the webhook key on another member's routine, for the bot's creator", async () => {

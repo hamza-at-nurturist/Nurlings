@@ -397,12 +397,9 @@ describe("reviewing submissions", () => {
     ]);
   });
 
-  it.each([
-    ["approved", "https://rakazo.com/integrations/acme-tickets/"],
-    ["pending", "https://rakazo.com/integrations/"],
-  ])(
-    "links to the right integration destination when the linked claim is %s",
-    async (status, url) => {
+  it.each(["approved", "pending"])(
+    "sends no integration page prompt when the linked claim is %s, as the product has no such pages",
+    async (status) => {
       vi.stubEnv("EMAIL_COPY_DIR", writeEmailCopyDir({ "plugin-approved": true }));
       const { deps, email, prisma, rows } = await submitted();
       await routes(prisma).submit(claim);
@@ -418,9 +415,9 @@ describe("reviewing submissions", () => {
         };
       });
       await reviewPluginSubmission(deps, { id: "sub-1", decision: "approve" });
-      await vi.waitFor(() =>
-        expect(email.sent[0]?.text).toContain(`Test prompt ${valid.name} ${url}`),
-      );
+      await vi.waitFor(() => expect(email.sent.length).toBeGreaterThan(0));
+      expect(email.sent[0]?.text).not.toContain("Test prompt");
+      expect(email.sent[0]?.text).not.toContain("/integrations/");
     },
   );
 
@@ -578,9 +575,10 @@ describe("integration page claims", () => {
       }),
     ]);
     await vi.waitFor(() => expect(email.sent).toHaveLength(2));
+    // Without integration pages the confirmation answers in place instead of redirecting.
     expect(
       (await open(confirmLink(email.sent.find((message) => message.to === claim.email)!))).status,
-    ).toBe(303);
+    ).toBe(200);
     expect(await listPluginSubmissions(prisma, "pending")).toContainEqual(
       expect.objectContaining({ claim: claim.claim, relatedPlugins: [valid.source] }),
     );

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { EventEmitter } from "node:events";
+import { brand, brandText } from "@nurlings/brand";
 import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { desktop } from "../desktop-state.js";
@@ -126,7 +127,7 @@ describe("desktop tray quick ask", () => {
       menuItems()
         .map(({ label }) => label)
         .slice(0, 4),
-    ).toEqual(["Recent Bots", "Design", undefined, "Quick Ask"]);
+    ).toEqual([brandText("Recent Bots", brand), "Design", undefined, "Quick Ask"]);
     expect(menuItems()[1]?.accessibilityLabel).toBe("Design, unread");
     expect(menuItems()[1]?.badge).toBeDefined();
     choose("Design");
@@ -137,7 +138,7 @@ describe("desktop tray quick ask", () => {
     window.webContents.emit("did-navigate-in-page");
     expect(menuItems().some(({ label }) => label === "Design")).toBe(true);
     window.webContents.emit("did-navigate");
-    expect(menuItems().some(({ label }) => label === "Recent Bots")).toBe(false);
+    expect(menuItems().some(({ label }) => label === brandText("Recent Bots", brand))).toBe(false);
   });
 
   it("marks unread bots in the label on macOS versions without native menu badges", () => {
@@ -221,7 +222,7 @@ describe("desktop tray quick ask", () => {
     handler("desktop.tray.setRecentBots")({ sender: testWindow().webContents } as never, [bot]);
     expect(menuItems().map(({ label }) => label)).toEqual([
       "Quick Ask",
-      "Open Rakazo",
+      brandText("Open Rakazo", brand),
       undefined,
       "Quit Rakazo",
     ]);
