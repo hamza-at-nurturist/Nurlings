@@ -36,7 +36,7 @@
 
 - [x] 4.1 `tsc` passes in every package and app.
 - [x] 4.2 `pnpm exec biome check .` passes.
-- [ ] 4.3 `pnpm exec vitest run` passes, except tests that also fail on upstream `main` in this sandbox.
+- [x] 4.3 `pnpm exec vitest run` passes, except tests that also fail on upstream `main` in this sandbox.
 - [x] 4.4 All migrations apply to an empty Postgres.
 - [x] 4.5 `pnpm brand:check` and `pnpm brand:check --built` pass.
 - [ ] 4.6 Open the PR; CI is green on the head commit (Dependency review and CodeQL noted if red).
