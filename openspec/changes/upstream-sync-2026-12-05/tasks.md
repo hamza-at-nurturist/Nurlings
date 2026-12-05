@@ -16,7 +16,7 @@
 - [x] 2.5 `pnpm intl:extract` leaves catalogs current; fork strings keep their translations.
 - [x] 2.6 New user-facing "Rakazo" copy is rebranded through `@nurlings/brand`.
 - [x] 2.7 New env keys are in `deploy/coolify/docker-compose.yml`; the compose-env test passes.
-- [ ] 2.8 `publish-cli.yml` runs only in `elie222/rakazo`; `pr-metadata.yml` passes on our PR text.
+- [x] 2.8 `publish-cli.yml` runs only in `elie222/rakazo`; `pr-metadata.yml` passes on our PR text.
 - [x] 2.9 Glint | Flat, Messaging and the board toggle use the new settings patterns on web and mobile.
 
 ## 3. Board archive and restore
@@ -34,11 +34,11 @@
 
 ## 4. Verify
 
-- [ ] 4.1 `tsc` passes in every package and app.
-- [ ] 4.2 `pnpm exec biome check .` passes.
+- [x] 4.1 `tsc` passes in every package and app.
+- [x] 4.2 `pnpm exec biome check .` passes.
 - [ ] 4.3 `pnpm exec vitest run` passes, except tests that also fail on upstream `main` in this sandbox.
 - [x] 4.4 All migrations apply to an empty Postgres.
-- [ ] 4.5 `pnpm brand:check` and `pnpm brand:check --built` pass.
+- [x] 4.5 `pnpm brand:check` and `pnpm brand:check --built` pass.
 - [ ] 4.6 Open the PR; CI is green on the head commit (Dependency review and CodeQL noted if red).
 
 ## 5. After merge
