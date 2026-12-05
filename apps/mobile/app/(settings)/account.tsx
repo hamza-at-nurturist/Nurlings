@@ -1,7 +1,7 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { BillingStatus, PlanLimits, UsageSummary } from "@rakazo/contracts";
-import { hasLab, modelCreditsUsd } from "@rakazo/contracts";
+import { hasLab, modelCreditsUsd, parseLabs } from "@rakazo/contracts";
 import { accountDisplay, formatTimeUntil } from "@rakazo/core";
 import type { Href } from "expo-router";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -29,6 +29,7 @@ import { errorText } from "../../lib/api/user-error";
 import { signOut } from "../../lib/auth/api-auth";
 import { replaceWithSignIn } from "../../lib/auth/auth-routing";
 import { endCallBeforeSessionEnd } from "../../lib/calls/call-session";
+import { appUsageSupported } from "../../lib/devices/app-usage";
 import { dateLocaleForUi, useUiLocale } from "../../lib/i18n/i18n";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { native, useMobileTokens, useThemedStyles } from "../../lib/native/native";
@@ -350,6 +351,13 @@ export default function Account() {
             href: "/computers",
             icon: { ios: "desktopcomputer", android: "desktop-outline" },
           })}
+          {appUsageSupported
+            ? settingsLink({
+                title: t`This phone`,
+                href: "/this-phone",
+                icon: { ios: "iphone", android: "phone-portrait-outline" },
+              })
+            : null}
           {me?.paymentWalletProvider
             ? settingsLink({
                 title: t`Wallet`,
@@ -385,7 +393,7 @@ export default function Account() {
                   } as const,
                 ]
               : []),
-            ...(me?.labsAvailable?.length
+            ...(parseLabs(me?.labsAvailable).length
               ? [
                   {
                     title: t`Labs`,

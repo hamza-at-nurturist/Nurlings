@@ -5,8 +5,8 @@
 The user SHALL be able to archive a ticket from the ticket modal's menu and from a card's menu, and
 to restore an archived ticket. A Nurling SHALL be able to archive or restore a ticket through
 `ticket_update` with `archived`. Archiving SHALL keep the ticket's status, owner, dates, comments,
-files and activity. Restoring a ticket SHALL wake its owner, unless the owner is the Nurling that
-restored it.
+files and activity. Restoring a ticket that is To do, In progress or Blocked SHALL wake its owner,
+unless the owner is the Nurling that restored it or the ticket's start is still in the future.
 
 #### Scenario: The user archives a ticket
 
@@ -15,8 +15,13 @@ restored it.
 
 #### Scenario: The user restores a ticket
 
-- **WHEN** the user restores an archived ticket that has an owner
+- **WHEN** the user restores an archived ticket in To do that has an owner
 - **THEN** the ticket returns to its column and the owner is woken once
+
+#### Scenario: Restoring a finished ticket
+
+- **WHEN** the user restores an archived ticket in Done
+- **THEN** the ticket returns to Done and no Nurling is woken
 
 #### Scenario: A Nurling restores its own ticket
 
@@ -59,7 +64,7 @@ reminders still in the future SHALL fire as usual after it is restored.
 #### Scenario: Start still ahead on restore
 
 - **WHEN** a ticket with a start next week is archived and restored today
-- **THEN** the owner is woken by the restore, and woken again when the start arrives
+- **THEN** the restore wakes no one, and the owner is woken when the start arrives
 
 #### Scenario: Mention on an archived ticket
 

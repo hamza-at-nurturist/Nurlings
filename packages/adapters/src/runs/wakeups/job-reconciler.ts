@@ -316,7 +316,10 @@ export function createJobReconciler(
               { id: run.botId, name: run.bot.name },
               text,
               intent,
-              { forceUnread: run.status === "failed" || stuckCancel || loopGuardStop },
+              {
+                forceUnread: run.status === "failed" || stuckCancel || loopGuardStop,
+                ...(run.status === "failed" ? { failed: true } : {}),
+              },
             ).catch((error) => {
               report("bot message outcome reconciliation", error);
               return false;
@@ -452,6 +455,8 @@ export function createJobReconciler(
                     {
                       active: true,
                       nextRunAt: { lte: new Date(now.getTime() + ROUTINE_LOOKAHEAD_MS) },
+                      // A paused Space's routines wait, due, until it resumes.
+                      space: { pausedAt: null },
                     },
                     ...(routineCursorFilter ? [routineCursorFilter] : []),
                   ],

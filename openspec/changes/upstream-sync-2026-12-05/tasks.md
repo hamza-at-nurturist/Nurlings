@@ -7,17 +7,17 @@
 
 ## 2. Merge
 
-- [ ] 2.1 Merge `upstream/main` (`2bea28f1b`) with a merge commit; no conflict markers remain.
-- [ ] 2.2 `apps/exact` and `release-exact.yml` are removed, with every workspace, lint and CI reference.
-- [ ] 2.3 Skipped items match the proposal: `apps/www` as on `main`, Watch unwired, no Tailscale
+- [x] 2.1 Merge `upstream/main` (`2bea28f1b`) with a merge commit; no conflict markers remain.
+- [x] 2.2 `apps/exact` and `release-exact.yml` are removed, with every workspace, lint and CI reference.
+- [x] 2.3 Skipped items match the proposal: `apps/www` as on `main`, Watch unwired, no Tailscale
   service or env keys, `release-desktop.yml` ours, no snap config, upstream avatar style options not
   shown.
-- [ ] 2.4 Lockfile regenerated; installs frozen.
-- [ ] 2.5 `pnpm intl:extract` leaves catalogs current; fork strings keep their translations.
-- [ ] 2.6 New user-facing "Rakazo" copy is rebranded through `@nurlings/brand`.
+- [x] 2.4 Lockfile regenerated; installs frozen.
+- [x] 2.5 `pnpm intl:extract` leaves catalogs current; fork strings keep their translations.
+- [x] 2.6 New user-facing "Rakazo" copy is rebranded through `@nurlings/brand`.
 - [ ] 2.7 New env keys are in `deploy/coolify/docker-compose.yml`; the compose-env test passes.
 - [ ] 2.8 `publish-cli.yml` runs only in `elie222/rakazo`; `pr-metadata.yml` passes on our PR text.
-- [ ] 2.9 Glint | Flat, Messaging and the board toggle use the new settings patterns on web and mobile.
+- [x] 2.9 Glint | Flat, Messaging and the board toggle use the new settings patterns on web and mobile.
 
 ## 3. Board archive and restore
 

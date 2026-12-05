@@ -1,6 +1,11 @@
 import { brand } from "@nurlings/brand";
 import type { BotAvatarSet, BotColorDef } from "@rakazo/contracts";
-import { BOT_AVATAR_SHAPE_COUNT, BOT_COLOR_LIST, BOT_COLORS } from "@rakazo/contracts";
+import {
+  BOT_AVATAR_SHAPE_COUNT,
+  BOT_COLOR_LIST,
+  BOT_COLORS,
+  isBotAvatarFileUrl,
+} from "@rakazo/contracts";
 import type { LogoAvatarActivity } from "@rakazo/core";
 import {
   BRAND_BLOB_SHAPE_INDEX,
@@ -13,7 +18,7 @@ import {
   SHIPPED_BOT_AVATAR_SHAPES,
 } from "@rakazo/core";
 import type { ComponentProps } from "react";
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 import {
   useBotAvatarActivity,
   useBotAvatarLive,
@@ -48,8 +53,9 @@ export function parseBotAvatar(
 } {
   if (!rawColor) return { color: "#F97316", isImage: false };
   // Only data: image URLs are rendered. Arbitrary http(s)/blob values in `color`
-  // must not become <img src> (SSRF / tracking when other members view the bot).
-  if (rawColor.startsWith("data:image/")) {
+  // must not become <img src> (SSRF / tracking when other members view the bot). The server's own
+  // avatar file route is the one URL form allowed.
+  if (rawColor.startsWith("data:image/") || isBotAvatarFileUrl(rawColor)) {
     return { color: "#F97316", isImage: true, imageUrl: rawColor };
   }
   if (rawColor.includes("::shape_")) {
@@ -106,6 +112,7 @@ export const BotAvatar = memo(function BotAvatar({
   className,
 }: BotAvatarProps) {
   const isWorking = isRunWorking(status) || isRunWaitingOnUser(status);
+  const [failedImage, setFailedImage] = useState<string>();
 
   const parsed = useMemo(() => parseBotAvatar(color, identity), [color, identity]);
   const effectiveId = identity || parsed.color || "agent";
@@ -115,7 +122,8 @@ export const BotAvatar = memo(function BotAvatar({
     [effectiveId, parsed.color],
   );
 
-  if (parsed.isImage && parsed.imageUrl) {
+  // A photo that cannot load falls back to the bot's default look.
+  if (parsed.isImage && parsed.imageUrl && parsed.imageUrl !== failedImage) {
     return (
       <div
         className={cn("rakazo-bot-avatar relative shrink-0 select-none", className)}
@@ -123,7 +131,12 @@ export const BotAvatar = memo(function BotAvatar({
         style={{ width: size, height: size }}
       >
         <div className="rakazo-bot-avatar-picture relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-border bg-secondary">
-          <img src={parsed.imageUrl} alt="" className="h-full w-full object-cover" />
+          <img
+            src={parsed.imageUrl}
+            alt=""
+            className="h-full w-full object-cover"
+            onError={() => setFailedImage(parsed.imageUrl)}
+          />
         </div>
         {isWorking ? (
           <svg

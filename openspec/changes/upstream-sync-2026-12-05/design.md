@@ -10,13 +10,13 @@ and add the fork's rules on top.
 
 ### Where archived tickets are excluded
 
-| Path | Rule |
-| --- | --- |
-| `tickets/list` default scope, `board_tickets` default | `archivedAt IS NULL` (upstream). Our column counts and Nurling filter are computed from this list, so they exclude archived tickets with no extra query. |
-| `enqueueDueTicketDates` (start, heads-up, overdue) | Adds `archivedAt: null`. `runTicketDates` re-reads under the row lock and treats an archived ticket like a closed one: due reminders are marked handled and nothing is sent. |
-| Restore | Upstream's restore wake covers the owner. Reminders whose time passed while archived are not replayed; a future one is enqueued again by the reconciler. No overdue push is sent on restore. |
-| `wakeMentionedBot`, owner wake from a comment | Return without a run when the ticket is archived. The comment is still saved. |
-| `wakeTicketAssignee` | Already filters `archivedAt: null` upstream. |
+| Path                                                  | Rule                                                                                                                                                                                         |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tickets/list` default scope, `board_tickets` default | `archivedAt IS NULL` (upstream). Our column counts and Nurling filter are computed from this list, so they exclude archived tickets with no extra query.                                     |
+| `runTicketDates` (start, heads-up, overdue)           | Treats an archived ticket like a closed one: reminders that come due are marked handled and nothing is sent. The reconciler still finds them, so nothing waits to replay on restore.         |
+| Restore                                               | Upstream's restore wake covers the owner. Reminders whose time passed while archived are not replayed; a future one is enqueued again by the reconciler. No overdue push is sent on restore. |
+| `wakeMentionedBot`, owner wake from a comment         | Return without a run when the ticket is archived. The comment is still saved.                                                                                                                |
+| `wakeTicketAssignee`                                  | Already filters `archivedAt: null` upstream.                                                                                                                                                 |
 
 ### UI
 

@@ -13,7 +13,12 @@ import {
 import { withoutThinkingFrom } from "../thinking-signatures.js";
 import { isCompactedSummaryText } from "./compacted-summary.js";
 import { imagePartCount, normalizedImageLimit, pruneForRebuild } from "./context-pruning.js";
-import type { CacheRequest, ContextBudget, ContextMessage } from "./context-selection.js";
+import type {
+  CacheRequest,
+  ContextBudget,
+  ContextMessage,
+  ContextSelectionOptions,
+} from "./context-selection.js";
 import {
   ContextBudgetError,
   ContextCacheTracker,
@@ -187,6 +192,7 @@ export function createRuntimeContextPolicy(
     cacheTracker?: ContextCacheTracker;
     imageTokens?: ContextBudget["imageTokens"];
     credentialScope?: string;
+    toolResultRecoveryNotice?: ContextSelectionOptions["toolResultRecoveryNotice"];
   } = {},
 ) {
   const cache = options.cacheTracker ?? sharedCacheTracker;
@@ -355,8 +361,10 @@ export function createRuntimeContextPolicy(
       capabilities: request.model.cacheCapabilities,
     });
     let predictedCache = cache.predict(cacheRequest);
+    // Routine assembly already selects a bounded history of owner turns and prior results.
+    const { recentRoutineHistory } = request;
     let projected: ReturnType<typeof project>;
-    if (strategy === "cache-aware" && predictedCache !== "likely-warm") {
+    if (!recentRoutineHistory && strategy === "cache-aware" && predictedCache !== "likely-warm") {
       const candidate = project(ctx, model);
       if (candidate) {
         const prefix = providerContextPrefix(
@@ -428,7 +436,9 @@ export function createRuntimeContextPolicy(
       imageTokens: options.imageTokens,
     };
     const useSnapshots =
-      strategy === "snapshots" || (strategy === "cache-aware" && predictedCache !== "likely-warm");
+      !recentRoutineHistory &&
+      (strategy === "snapshots" ||
+        (strategy === "cache-aware" && predictedCache !== "likely-warm"));
     const historical = messages.slice(0, currentIndex);
     const historicalContent = historical.filter((message) => message.role !== "system");
     const shortHistoryAllowance = Math.min(
@@ -579,7 +589,10 @@ export function createRuntimeContextPolicy(
           source,
           1024,
           { name: message.toolName },
-          { afterUse: true },
+          {
+            afterUse: true,
+            recoveryNotice: options.toolResultRecoveryNotice?.(message.toolCallId, source),
+          },
         );
         if (shortened.length >= source.length) return message;
         return {
@@ -595,9 +608,12 @@ export function createRuntimeContextPolicy(
       strategy,
       protectedIndexes,
       verbatimMcpServers: request.verbatimMcpServers,
+      toolResultRecoveryNotice: options.toolResultRecoveryNotice,
       cacheWarmth: predictedCache,
       recentExchanges:
-        retainShortHistory || standaloneHistoryFallback ? messages.length : 8 + laterUserMessages,
+        recentRoutineHistory || retainShortHistory || standaloneHistoryFallback
+          ? messages.length
+          : 8 + laterUserMessages,
       notAnExchange: (message: ContextMessage) =>
         text(message as Message).startsWith(`${RECALLED_MEMORY_LEAD} `),
       // Eight exchanges is a floor: a request often depends on a decision made before them
@@ -638,8 +654,11 @@ export function createRuntimeContextPolicy(
     selected ??= selectContext(shortenOlderResults(false), selectionOptions);
     const shortenedStructuredResults = selected.messages.filter((message) => {
       if (message.role !== "toolResult") return false;
+      const content = text(message);
+      const notice = options.toolResultRecoveryNotice?.(message.toolCallId);
+      if (notice && content.startsWith(notice)) return true;
       try {
-        return JSON.parse(text(message))?.contextTruncated === true;
+        return JSON.parse(content)?.contextTruncated === true;
       } catch {
         return false;
       }

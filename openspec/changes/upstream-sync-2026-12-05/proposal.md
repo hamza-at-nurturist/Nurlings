@@ -29,34 +29,34 @@ screen (#7648), and ticket archive and restore. Staying close keeps the next mer
 
 ### Taken
 
-| Area | Upstream change | Fork notes |
-| --- | --- | --- |
-| Releases v0.17 to v0.20 | Version bumps, changelog | `CHANGELOG.md` stays ours; versions follow upstream. |
-| Self-hosting | First account from a setup link, admins told when the server is weeks behind | New env keys go into the Coolify compose file and its test. |
-| Chat | Markdown export, pinned messages, `.log`/EPUB/MP4 attachments, LaTeX, product cards, stacked reply quotes | Taken. |
-| Bots | Export several bots as one `.zip` and import it, import from an export, run a model on a chosen connection | Any "Rakazo export" wording is rebranded. |
-| Memory | Condensing, dedup notice, standing rules moved to instructions, a self-hosted memory limit | Our ticket-ref tagging of saved notes is kept on the new memory code. |
-| Approvals and MCP | Per-tool MCP approval, Executor approvals per action, MCP OAuth for clients, admin default OAuth client | Taken. |
-| Routines | Event triggers that start only on named events, MCP event watches, partial prompt edits | Taken. |
-| Web search | Opt-in Brave, Exa, Octen, SearXNG; providers tried in order | Taken; optional and behind the existing provider seam. |
-| Computers | exe.dev, DigitalOcean, own sandbox account, account-level size, Debian 13 image | Taken. |
-| Spaces | Transfer between installs, rehearsal, pause and resume | Taken. |
-| Operations | Diagnostics report, worker health, troubleshooting docs, memory per process, rolling deploys | Taken (docs are rebranded where they name the product). |
-| Security | ws, minimatch, tar, Vite, cross-spawn, engine.io patches; ZIP64 and path checks | Taken. |
-| Settings (#7648 and follow-ups) | One set of row, header and control patterns; account-level Settings dialog; save toasts | Our Glint \| Flat row, Messaging and board setting are moved onto the new patterns. |
-| Live-flow tests | New flows in `packages/testkit` | Taken. |
+| Area                            | Upstream change                                                                                            | Fork notes                                                                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Releases v0.17 to v0.20         | Version bumps, changelog                                                                                   | `CHANGELOG.md` stays ours; versions follow upstream.                                |
+| Self-hosting                    | First account from a setup link, admins told when the server is weeks behind                               | New env keys go into the Coolify compose file and its test.                         |
+| Chat                            | Markdown export, pinned messages, `.log`/EPUB/MP4 attachments, LaTeX, product cards, stacked reply quotes  | Taken.                                                                              |
+| Bots                            | Export several bots as one `.zip` and import it, import from an export, run a model on a chosen connection | Any "Rakazo export" wording is rebranded.                                           |
+| Memory                          | Condensing, dedup notice, standing rules moved to instructions, a self-hosted memory limit                 | Our ticket-ref tagging of saved notes is kept on the new memory code.               |
+| Approvals and MCP               | Per-tool MCP approval, Executor approvals per action, MCP OAuth for clients, admin default OAuth client    | Taken.                                                                              |
+| Routines                        | Event triggers that start only on named events, MCP event watches, partial prompt edits                    | Taken.                                                                              |
+| Web search                      | Opt-in Brave, Exa, Octen, SearXNG; providers tried in order                                                | Taken; optional and behind the existing provider seam.                              |
+| Computers                       | exe.dev, DigitalOcean, own sandbox account, account-level size, Debian 13 image                            | Taken.                                                                              |
+| Spaces                          | Transfer between installs, rehearsal, pause and resume                                                     | Taken.                                                                              |
+| Operations                      | Diagnostics report, worker health, troubleshooting docs, memory per process, rolling deploys               | Taken (docs are rebranded where they name the product).                             |
+| Security                        | ws, minimatch, tar, Vite, cross-spawn, engine.io patches; ZIP64 and path checks                            | Taken.                                                                              |
+| Settings (#7648 and follow-ups) | One set of row, header and control patterns; account-level Settings dialog; save toasts                    | Our Glint \| Flat row, Messaging and board setting are moved onto the new patterns. |
+| Live-flow tests                 | New flows in `packages/testkit`                                                                            | Taken.                                                                              |
 
 ### Skipped or kept off
 
-| Item | What we do |
-| --- | --- |
-| "Exact" native alpha (`apps/exact`, ~215 commits) and `release-exact.yml` | Removed in the merge commit. |
-| Apple Watch commands (watch chat, Action button) | Sources come in but stay unwired, as in the Nov 27 sync. |
-| Site footer: app store badges, marketplace and Creators links, blog link | `apps/www` stays as on `main`. |
-| Managed-hosting checkout link, affiliate links | `apps/www` stays ours; the affiliate attribution change in `packages/core` is kept inert. |
-| rakazo.com agent discovery (`.well-known`, middleware) | `apps/www` stays ours; the API's OpenAPI description is taken without upstream URLs. |
-| Tailscale (self-host Compose profile, post-quantum deploy client) | The Tailscale service and env keys are left out of the compose files; the production deploy job stays upstream-only. |
-| Snap Store and winget publishing | `release-desktop.yml` stays ours; the snap config is not added. |
+| Item                                                                                  | What we do                                                                                                                                                             |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Exact" native alpha (`apps/exact`, ~215 commits) and `release-exact.yml`             | Removed in the merge commit.                                                                                                                                           |
+| Apple Watch commands (watch chat, Action button)                                      | Sources come in but stay unwired, as in the Nov 27 sync.                                                                                                               |
+| Site footer: app store badges, marketplace and Creators links, blog link              | `apps/www` stays as on `main`.                                                                                                                                         |
+| Managed-hosting checkout link, affiliate links                                        | `apps/www` stays ours; the affiliate attribution change in `packages/core` is kept inert.                                                                              |
+| rakazo.com agent discovery (`.well-known`, middleware)                                | `apps/www` stays ours; the API's OpenAPI description is taken without upstream URLs.                                                                                   |
+| Tailscale (self-host Compose profile, post-quantum deploy client)                     | The Tailscale service and env keys are left out of the compose files; the production deploy job stays upstream-only.                                                   |
+| Snap Store and winget publishing                                                      | `release-desktop.yml` stays ours; the snap config is not added.                                                                                                        |
 | Upstream's avatar style options (picture-set button in Settings, avatar grid changes) | Glint \| Flat (`botAvatarFinish`) stays the only style setting; the avatar studio keeps our look. The picture-set backend tools come in unused by the settings screen. |
 
 ## Risks
