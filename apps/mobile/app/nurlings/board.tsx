@@ -57,14 +57,13 @@ export default function BoardScreen() {
   // Null until Archived is chosen; archived tickets never reach the columns.
   const [archived, setArchived] = useState<TicketListItem[] | null>(null);
   const loadArchived = useCallback(async () => {
-    setArchived((await rpc("tickets/list", { scope: "archived" })).tickets);
+    setArchived(await listTickets("archived"));
   }, []);
   const archivedOpen = useRef(false);
   archivedOpen.current = archived !== null;
 
   const reload = useCallback(async () => {
-    const result = await rpc("tickets/list", {});
-    setTickets(result.tickets);
+    setTickets(await listTickets("board"));
     // A restore or archive elsewhere also changes the open Archived list.
     if (archivedOpen.current) await loadArchived();
   }, [loadArchived]);
@@ -121,14 +120,14 @@ export default function BoardScreen() {
     if (action.type === "open") {
       router.push({ pathname: NURLINGS_TICKET_PATH, params: { ticketId: ticket.id } });
     } else if (action.type === "archive") {
-      void act(() => rpc("tickets/update", { id: ticket.id, archived: true }));
+      void act(() => changeTicket({ id: ticket.id, archived: true }));
     } else if (action.type === "approve") {
       void act(() => rpc("tickets/approve", { id: ticket.id }));
     } else if (isMoveTarget(ticket.status, action.status)) {
       const status: TicketStatus = action.status;
       // Shown now; the reload after the call puts the card back if the server refused.
       setTickets((rows) => rows.map((row) => (row.id === ticket.id ? { ...row, status } : row)));
-      void act(() => rpc("tickets/move", { id: ticket.id, status }));
+      void act(() => changeTicket({ id: ticket.id, status }));
     }
   }
 
@@ -231,4 +230,14 @@ export default function BoardScreen() {
       </View>
     </KeyboardAvoidingView>
   );
+}
+
+/** The board's own columns, or the archived tickets that stay off them. */
+async function listTickets(scope: "board" | "archived") {
+  return (await rpc("tickets/list", scope === "board" ? {} : { scope })).tickets;
+}
+
+/** A move or an archive: both are the same ticket update on the server. */
+function changeTicket(change: { id: string; status?: TicketStatus; archived?: boolean }) {
+  return rpc("tickets/update", change);
 }

@@ -3,6 +3,7 @@ import type { Bot, TicketListItem, TicketStatus } from "@rakazo/contracts";
 import { isRetryableError, retryDelayMs, WORKING_RUN_STATUSES } from "@rakazo/core";
 import type { QuickAddTicket } from "@rakazo/core/nurlings-board";
 import { boardColumns, isMoveTarget } from "@rakazo/core/nurlings-board";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { Button, buttonVariants } from "@rakazo/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -263,8 +264,9 @@ export function BoardView() {
                     void act(() => rpc.tickets.approve({ id: ticket.id })).catch(() => undefined)
                   }
                   onArchive={() =>
-                    void act(() => rpc.tickets.update({ id: ticket.id, archived: true })).catch(
-                      () => undefined,
+                    void bestEffort(
+                      "archive a ticket",
+                      act(() => rpc.tickets.update({ id: ticket.id, archived: true })),
                     )
                   }
                 />
