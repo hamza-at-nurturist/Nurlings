@@ -4,8 +4,8 @@ import { WORKING_RUN_STATUSES } from "@rakazo/core";
 import { boardColumns, isMoveTarget } from "@rakazo/core/nurlings-board";
 import { typeScale } from "@rakazo/ui-tokens";
 import { useNavigation, useRouter } from "expo-router";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { glassHeaderOptions } from "../../components/native/glass-title";
@@ -54,10 +54,20 @@ export default function BoardScreen() {
     if (enabled === false) router.replace("/");
   }, [enabled, router]);
 
+  // Null until Archived is chosen; archived tickets never reach the columns.
+  const [archived, setArchived] = useState<TicketListItem[] | null>(null);
+  const loadArchived = useCallback(async () => {
+    setArchived((await rpc("tickets/list", { scope: "archived" })).tickets);
+  }, []);
+  const archivedOpen = useRef(false);
+  archivedOpen.current = archived !== null;
+
   const reload = useCallback(async () => {
     const result = await rpc("tickets/list", {});
     setTickets(result.tickets);
-  }, []);
+    // A restore or archive elsewhere also changes the open Archived list.
+    if (archivedOpen.current) await loadArchived();
+  }, [loadArchived]);
 
   useEffect(() => {
     if (enabled) void reload().catch((cause) => setError(errorText(cause)));
@@ -110,6 +120,8 @@ export default function BoardScreen() {
   function onAction(ticket: TicketListItem, action: CardMenuAction) {
     if (action.type === "open") {
       router.push({ pathname: NURLINGS_TICKET_PATH, params: { ticketId: ticket.id } });
+    } else if (action.type === "archive") {
+      void act(() => rpc("tickets/update", { id: ticket.id, archived: true }));
     } else if (action.type === "approve") {
       void act(() => rpc("tickets/approve", { id: ticket.id }));
     } else if (isMoveTarget(ticket.status, action.status)) {
@@ -134,6 +146,11 @@ export default function BoardScreen() {
         onChange={setOwner}
         showClosed={showClosed}
         onToggleClosed={() => setShowClosed((value) => !value)}
+        showArchived={archived !== null}
+        onToggleArchived={() => {
+          if (archived) setArchived(null);
+          else void loadArchived().catch((cause) => setError(errorText(cause)));
+        }}
       />
       {error ? (
         <Text
@@ -146,7 +163,50 @@ export default function BoardScreen() {
           {error}
         </Text>
       ) : null}
-      <View style={{ flex: 1 }}>
+      {archived ? (
+        <FlatList
+          testID="board-archived-list"
+          style={{ flex: 1 }}
+          data={archived}
+          keyExtractor={(row) => row.id}
+          // Back from a restored ticket, the list reads again.
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            void loadArchived()
+              .catch((cause) => setError(errorText(cause)))
+              .finally(() => setRefreshing(false));
+          }}
+          ListEmptyComponent={
+            <Text
+              style={[
+                typeScale.body,
+                { color: tokens.mutedForeground, textAlign: "center", padding: 24 },
+              ]}
+            >
+              {t`No archived tickets`}
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({ pathname: NURLINGS_TICKET_PATH, params: { ticketId: item.id } })
+              }
+              style={{ flexDirection: "row", gap: 12, paddingHorizontal: 16, paddingVertical: 14 }}
+            >
+              <Text style={[typeScale.caption, { color: tokens.mutedForeground }]}>{item.ref}</Text>
+              <Text
+                numberOfLines={1}
+                style={[typeScale.body, { flex: 1, color: tokens.foreground }]}
+              >
+                {item.title}
+              </Text>
+            </Pressable>
+          )}
+        />
+      ) : null}
+      <View style={{ flex: 1, display: archived ? "none" : "flex" }}>
         <BoardPages
           columns={columns}
           bots={bots}

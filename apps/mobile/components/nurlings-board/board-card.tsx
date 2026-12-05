@@ -34,6 +34,7 @@ export function BoardCard({
       moveTo: t`Move to`,
       approve: t`Approve`,
       open: t`Open`,
+      archive: t`Archive`,
       statuses: statusLabels(),
     },
   );
