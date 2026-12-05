@@ -2033,13 +2033,17 @@ msgid "Apps"
 msgstr "แอป"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
+#: apps/mobile/components/nurlings-board/board-card.tsx
 #: apps/mobile/lib/inbox/inbox-swipe.ts
+#: apps/web/src/components/board/BoardView/BoardCard.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Archive"
 msgstr "เก็บถาวร"
 
+#: apps/mobile/app/nurlings/ticket.tsx
 #: apps/mobile/lib/board/board-list.ios.tsx
 #: apps/mobile/lib/board/board-list.tsx
+#: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Archive ticket"
 msgstr "เก็บตั๋วถาวร"
@@ -2053,6 +2057,8 @@ msgstr "เก็บถาวรแล้ว"
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/board.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
+#: apps/mobile/components/nurlings-board/nurling-filter.tsx
+#: apps/web/src/components/board/BoardView/BoardView.tsx
 #: apps/web/src/components/vault/VaultItemAccess.tsx
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -8137,10 +8143,6 @@ msgstr "สร้างชุดรูปโปรไฟล์ที่เข้
 msgid "Make admin"
 msgstr "ตั้งเป็นผู้ดูแล"
 
-#: apps/web/src/pages/shell/bots/bot-panel.tsx
-msgid "Make four options for your profile picture, all at once, and show them to me. Base them on what you do. When I pick one, set it as your picture."
-msgstr "สร้างตัวเลือกรูปโปรไฟล์ของคุณสี่แบบพร้อมกันทีเดียวแล้วแสดงให้ฉันดู ให้อิงจากหน้าที่ของคุณ เมื่อฉันเลือกหนึ่งแบบ ให้ตั้งเป็นรูปของคุณ"
-
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Make member"
@@ -9053,6 +9055,11 @@ msgstr "ไม่มีแอปที่ตรงกับการค้นห
 #: apps/mobile/app/(settings)/archived-bots.tsx
 msgid "No archived chats"
 msgstr "ไม่มีแชทที่เก็บถาวร"
+
+#: apps/mobile/app/nurlings/board.tsx
+#: apps/web/src/components/board/BoardView/BoardView.tsx
+msgid "No archived tickets"
+msgstr ""
 
 #: apps/mobile/app/artifacts.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -11246,10 +11253,12 @@ msgid "Restart to update"
 msgstr "รีสตาร์ทเพื่ออัปเดต"
 
 #: apps/mobile/app/bot-settings.tsx
+#: apps/mobile/app/nurlings/ticket.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/inbox/archived-bot-list.ios.tsx
 #: apps/mobile/components/inbox/archived-bot-list.tsx
 #: apps/mobile/components/thread/header/thread-header-right.tsx
+#: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/components/computers/ComputerHomeVersions.tsx
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx

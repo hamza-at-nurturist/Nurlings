@@ -2039,13 +2039,17 @@ msgid "Apps"
 msgstr "ऐप्स"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
+#: apps/mobile/components/nurlings-board/board-card.tsx
 #: apps/mobile/lib/inbox/inbox-swipe.ts
+#: apps/web/src/components/board/BoardView/BoardCard.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Archive"
 msgstr "आर्काइव करें"
 
+#: apps/mobile/app/nurlings/ticket.tsx
 #: apps/mobile/lib/board/board-list.ios.tsx
 #: apps/mobile/lib/board/board-list.tsx
+#: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Archive ticket"
 msgstr "टिकट आर्काइव करें"
@@ -2059,6 +2063,8 @@ msgstr "आर्काइव किया गया"
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/board.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
+#: apps/mobile/components/nurlings-board/nurling-filter.tsx
+#: apps/web/src/components/board/BoardView/BoardView.tsx
 #: apps/web/src/components/vault/VaultItemAccess.tsx
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -8143,10 +8149,6 @@ msgstr "इस कार्यस्थान के हर दूसरे ब�
 msgid "Make admin"
 msgstr "एडमिन बनाएँ"
 
-#: apps/web/src/pages/shell/bots/bot-panel.tsx
-msgid "Make four options for your profile picture, all at once, and show them to me. Base them on what you do. When I pick one, set it as your picture."
-msgstr "अपनी प्रोफ़ाइल तस्वीर के लिए एक साथ चार विकल्प बनाएँ और मुझे दिखाएँ। इन्हें अपने काम के आधार पर बनाएँ। जब मैं एक चुन लूँ, तो उसे अपनी तस्वीर के रूप में सेट करें।"
-
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Make member"
@@ -9059,6 +9061,11 @@ msgstr "आपकी खोज से कोई ऐप मेल नहीं �
 #: apps/mobile/app/(settings)/archived-bots.tsx
 msgid "No archived chats"
 msgstr "कोई आर्काइव की गई चैट नहीं"
+
+#: apps/mobile/app/nurlings/board.tsx
+#: apps/web/src/components/board/BoardView/BoardView.tsx
+msgid "No archived tickets"
+msgstr ""
 
 #: apps/mobile/app/artifacts.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -11252,10 +11259,12 @@ msgid "Restart to update"
 msgstr "अपडेट के लिए रीस्टार्ट करें"
 
 #: apps/mobile/app/bot-settings.tsx
+#: apps/mobile/app/nurlings/ticket.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/inbox/archived-bot-list.ios.tsx
 #: apps/mobile/components/inbox/archived-bot-list.tsx
 #: apps/mobile/components/thread/header/thread-header-right.tsx
+#: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/components/computers/ComputerHomeVersions.tsx
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx

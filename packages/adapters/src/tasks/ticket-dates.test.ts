@@ -252,6 +252,19 @@ describe("runTicketDates", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it("marks reminders handled without acting on an archived ticket, so a restore replays none", async () => {
+    const s = setup({ archivedAt: now, startAt: now, dueAt: now, dueHasTime: true });
+    await runTicketDates(s.deps, { ticketId: "t1" });
+    expect(s.row()).toMatchObject({
+      startWokenAt: now,
+      dueWarnedAt: now,
+      overdueNotifiedAt: now,
+      scheduleAt: null,
+    });
+    expect(wake).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it("does nothing for a stale job whose reminder moved later or was cleared", async () => {
     for (const scheduleAt of [at("2026-11-06T16:00:00Z"), null]) {
       const s = setup({ scheduleAt, dueAt: at("2026-11-06T19:00:00Z"), dueHasTime: true });

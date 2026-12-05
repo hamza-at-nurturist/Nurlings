@@ -8,6 +8,7 @@ import {
 } from "./ticket-mentions.js";
 
 type Options = {
+  archivedAt?: Date;
   status?: string;
   assigneeBotId?: string | null;
   queued?: boolean;
@@ -33,6 +34,7 @@ function setup(options: Options = {}) {
       findFirst: vi.fn(async () => ({
         id: "t1",
         status: options.status ?? "doing",
+        archivedAt: options.archivedAt ?? null,
         number: 7,
         assigneeBotId: options.assigneeBotId === undefined ? "owner" : options.assigneeBotId,
         board: { ticketPrefix: "NUR" },
@@ -118,6 +120,12 @@ describe("wakeMentionedBot", () => {
       select: { id: true, userId: true, thread: { select: { id: true } } },
     });
     expect(missing.createTask).not.toHaveBeenCalled();
+  });
+
+  it("does nothing for an archived ticket", async () => {
+    const s = setup({ archivedAt: new Date("2026-11-01T00:00:00Z") });
+    await s.wake();
+    expect(s.createTask).not.toHaveBeenCalled();
   });
 
   it("does not start a second run while one is still queued", async () => {

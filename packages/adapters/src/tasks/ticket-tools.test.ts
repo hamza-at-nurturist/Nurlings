@@ -419,6 +419,33 @@ describe("ticket mutations", () => {
     expect(changes).toHaveBeenNthCalledWith(2, expect.objectContaining({ wakeAssignee: false }));
   });
 
+  it("restores a finished ticket without waking its owner", async () => {
+    const { deps, changes } = mutationDeps(ticket({ status: "done", archivedAt: NOW }));
+    await updateTicket(deps, { spaceId: "ws", userId: "user-1", id: "t1", archived: false });
+    expect(changes).toHaveBeenLastCalledWith(expect.objectContaining({ wakeAssignee: false }));
+  });
+
+  it("leaves the wake to a start that is still ahead when a ticket is restored", async () => {
+    const start = new Date(Date.now() + 7 * 86_400_000);
+    const { deps, changes } = mutationDeps(
+      ticket({ archivedAt: NOW, startAt: start, startHasTime: true, scheduleAt: start }),
+    );
+    await updateTicket(deps, { spaceId: "ws", userId: "user-1", id: "t1", archived: false });
+    expect(changes).toHaveBeenLastCalledWith(expect.objectContaining({ wakeAssignee: false }));
+  });
+
+  it("wakes no one when a ticket is archived, even with a new owner", async () => {
+    const { deps, changes } = mutationDeps();
+    await updateTicket(deps, {
+      spaceId: "ws",
+      userId: "user-1",
+      id: "t1",
+      archived: true,
+      ownerBotId: "bot-1",
+    });
+    expect(changes).toHaveBeenLastCalledWith(expect.objectContaining({ wakeAssignee: false }));
+  });
+
   it.each([
     ["create", "title", TICKET_TITLE_MAX_LENGTH],
     ["create", "description", TICKET_DESCRIPTION_MAX_LENGTH],
@@ -674,6 +701,18 @@ describe("ticket mutations", () => {
       body: "Looking",
     });
     expect(s.changes).toHaveBeenLastCalledWith(expect.objectContaining({ wakeAssignee: false }));
+  });
+  it("keeps a comment on an archived ticket without waking or notifying anyone", async () => {
+    const s = mutationDeps(ticket({ status: "review", archivedAt: NOW }));
+    await commentTicket(s.deps, { spaceId: "ws", userId: "user-1", id: "t1", body: "Any news?" });
+    expect(s.tx.ticketComment.create).toHaveBeenCalled();
+    expect(s.changes).toHaveBeenLastCalledWith(
+      expect.objectContaining({ wakeAssignee: false, mentionBotIds: [] }),
+    );
+    // A reply would send a ticket in review back to work; an archived one stays put.
+    expect(s.tx.ticket.update).not.toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "doing" }) }),
+    );
   });
   it("comments without waking the owner", async () => {
     const s = mutationDeps();

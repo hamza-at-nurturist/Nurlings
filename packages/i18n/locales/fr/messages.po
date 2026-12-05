@@ -2039,13 +2039,17 @@ msgid "Apps"
 msgstr "Applications"
 
 #: apps/mobile/components/bots/bot-profile-menu.tsx
+#: apps/mobile/components/nurlings-board/board-card.tsx
 #: apps/mobile/lib/inbox/inbox-swipe.ts
+#: apps/web/src/components/board/BoardView/BoardCard.tsx
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Archive"
 msgstr "Archiver"
 
+#: apps/mobile/app/nurlings/ticket.tsx
 #: apps/mobile/lib/board/board-list.ios.tsx
 #: apps/mobile/lib/board/board-list.tsx
+#: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Archive ticket"
 msgstr "Archiver le ticket"
@@ -2059,6 +2063,8 @@ msgstr "archivé"
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/board.tsx
 #: apps/mobile/components/inbox/inbox-rows.tsx
+#: apps/mobile/components/nurlings-board/nurling-filter.tsx
+#: apps/web/src/components/board/BoardView/BoardView.tsx
 #: apps/web/src/components/vault/VaultItemAccess.tsx
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx
 #: apps/web/src/pages/space/Board.tsx
@@ -8143,10 +8149,6 @@ msgstr "Crée une série assortie de photos de profil pour chaque autre bot de c
 msgid "Make admin"
 msgstr "Nommer administrateur"
 
-#: apps/web/src/pages/shell/bots/bot-panel.tsx
-msgid "Make four options for your profile picture, all at once, and show them to me. Base them on what you do. When I pick one, set it as your picture."
-msgstr "Propose quatre options pour ta photo de profil, toutes en même temps, et montre-les-moi. Inspire-toi de ton rôle. Quand j'en choisis une, définis-la comme ta photo."
-
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Make member"
@@ -9059,6 +9061,11 @@ msgstr "Aucune application ne correspond à votre recherche."
 #: apps/mobile/app/(settings)/archived-bots.tsx
 msgid "No archived chats"
 msgstr "Aucune discussion archivée"
+
+#: apps/mobile/app/nurlings/board.tsx
+#: apps/web/src/components/board/BoardView/BoardView.tsx
+msgid "No archived tickets"
+msgstr ""
 
 #: apps/mobile/app/artifacts.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -11252,10 +11259,12 @@ msgid "Restart to update"
 msgstr "Redémarrez pour mettre à jour"
 
 #: apps/mobile/app/bot-settings.tsx
+#: apps/mobile/app/nurlings/ticket.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
 #: apps/mobile/components/inbox/archived-bot-list.ios.tsx
 #: apps/mobile/components/inbox/archived-bot-list.tsx
 #: apps/mobile/components/thread/header/thread-header-right.tsx
+#: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/components/computers/ComputerHomeVersions.tsx
 #: apps/web/src/pages/shell/bots/instruction-settings.tsx
 #: apps/web/src/pages/shell/sidebar/archived-chats.tsx

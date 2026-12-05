@@ -21,22 +21,23 @@
 
 ## 3. Board archive and restore
 
-- [ ] 3.1 Archived tickets are excluded from the default ticket list, so column counts and the
+- [x] 3.1 Archived tickets are excluded from the default ticket list, so column counts and the
   Nurling filter skip them (web and mobile).
-- [ ] 3.2 Start, heads-up and overdue reminders skip archived tickets; restore does not replay
+- [x] 3.2 Start, heads-up and overdue reminders skip archived tickets; restore does not replay
   passed reminders.
-- [ ] 3.3 Comments and mentions on an archived ticket wake no one.
-- [ ] 3.4 Web: Archive in the ticket modal menu, Archived list in the board header menu, Restore
+- [x] 3.3 Comments and mentions on an archived ticket wake no one.
+- [x] 3.4 Web: Archive in the ticket modal menu, Archived list in the board header menu, Restore
   on an archived ticket.
-- [ ] 3.5 Mobile: Archive in the card and ticket menus, Archived in the board menu, Restore.
-- [ ] 3.6 Unit and Postgres tests for each rule above.
+- [x] 3.5 Mobile: Archive in the card long-press menu and on the ticket screen beside Delete, an
+  Archived chip beside Closed (the board's menu row), Restore.
+- [x] 3.6 Unit and Postgres tests for each rule above.
 
 ## 4. Verify
 
 - [ ] 4.1 `tsc` passes in every package and app.
 - [ ] 4.2 `pnpm exec biome check .` passes.
 - [ ] 4.3 `pnpm exec vitest run` passes, except tests that also fail on upstream `main` in this sandbox.
-- [ ] 4.4 All migrations apply to an empty Postgres.
+- [x] 4.4 All migrations apply to an empty Postgres.
 - [ ] 4.5 `pnpm brand:check` and `pnpm brand:check --built` pass.
 - [ ] 4.6 Open the PR; CI is green on the head commit (Dependency review and CodeQL noted if red).
 
