@@ -265,7 +265,9 @@ describe("BoardView", () => {
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     const list = container.querySelector<HTMLElement>("[data-testid='board-archived-list']")!;
     expect(list.textContent).toContain("Ticket 9");
-    expect(container.querySelector("[data-testid='board-columns']")!.hidden).toBe(true);
+    expect(container.querySelector<HTMLElement>("[data-testid='board-columns']")!.hidden).toBe(
+      true,
+    );
     await click(list.querySelector("button"));
     expect(
       container.querySelector("[data-testid='ticket-modal']")!.getAttribute("data-ticket"),
