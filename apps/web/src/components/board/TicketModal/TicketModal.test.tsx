@@ -717,6 +717,35 @@ it("approves the ticket and reads it again", async () => {
   }
 });
 
+it("archives the ticket from beside Delete and reads the board again", async () => {
+  const page = await open({ ticket: makeTicket({ status: "todo" }) });
+  try {
+    expect(q(page.container, '[data-testid="reply-file-input"]')).not.toBeNull();
+    await act(async () => q(page.container, '[data-testid="ticket-archive"]').click());
+    expect(api.tickets.update).toHaveBeenCalledWith({ id: "t1", archived: true });
+    expect(page.onChanged).toHaveBeenCalledOnce();
+  } finally {
+    await page.cleanup();
+  }
+});
+
+it("shows Restore instead of the reply box and Approve on an archived ticket", async () => {
+  const page = await open({
+    ticket: makeTicket({ status: "review", archivedAt: "2026-10-24T00:00:00.000Z" }),
+  });
+  try {
+    expect(q(page.container, '[data-testid="reply-file-input"]')).toBeNull();
+    expect(q(page.container, '[data-testid="ticket-approve"]')).toBeNull();
+    expect(q(page.container, '[data-testid="ticket-archive"]')).toBeNull();
+    expect(text(page.container, '[data-testid="ticket-restore"]')).toBe("Restore");
+    await act(async () => q(page.container, '[data-testid="ticket-restore"]').click());
+    expect(api.tickets.update).toHaveBeenCalledWith({ id: "t1", archived: false });
+    expect(page.onChanged).toHaveBeenCalledOnce();
+  } finally {
+    await page.cleanup();
+  }
+});
+
 it("shows a refused approval and still refreshes the ticket", async () => {
   api.tickets.approve.mockRejectedValue(new Error("Only a ticket in review can be approved."));
   const page = await open();

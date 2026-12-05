@@ -113,7 +113,7 @@ export function NarrowTicket({
             className="flex min-h-0 flex-col"
           >
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pt-5 pb-6">{pane}</div>
-            {ticket.status === "review" ? (
+            {ticket.status === "review" && !ticket.archivedAt ? (
               <footer className={`border-t px-4 pt-3 ${SAFE_BOTTOM}`}>
                 <Button
                   data-testid="ticket-approve"

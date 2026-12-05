@@ -9,8 +9,10 @@ import {
   cn,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@rakazo/ui-web";
 import { Ellipsis, Paperclip } from "lucide-react";
@@ -32,9 +34,19 @@ type Props = {
   onOpen: () => void;
   onMove: (status: TicketStatus) => void;
   onApprove: () => void;
+  onArchive: () => void;
 };
 
-export function BoardCard({ ticket, bots, timeZone, busy, onOpen, onMove, onApprove }: Props) {
+export function BoardCard({
+  ticket,
+  bots,
+  timeZone,
+  busy,
+  onOpen,
+  onMove,
+  onApprove,
+  onArchive,
+}: Props) {
   const { t } = useLingui();
   const statuses = useTicketStatusLabels();
   const { owner, worker, finished } = ticketCard(ticket, {
@@ -84,6 +96,10 @@ export function BoardCard({ ticket, bots, timeZone, busy, onOpen, onMove, onAppr
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem data-testid="card-archive" onClick={onArchive}>
+              <Trans>Archive</Trans>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
