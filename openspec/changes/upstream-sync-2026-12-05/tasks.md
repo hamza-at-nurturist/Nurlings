@@ -15,7 +15,7 @@
 - [x] 2.4 Lockfile regenerated; installs frozen.
 - [x] 2.5 `pnpm intl:extract` leaves catalogs current; fork strings keep their translations.
 - [x] 2.6 New user-facing "Rakazo" copy is rebranded through `@nurlings/brand`.
-- [ ] 2.7 New env keys are in `deploy/coolify/docker-compose.yml`; the compose-env test passes.
+- [x] 2.7 New env keys are in `deploy/coolify/docker-compose.yml`; the compose-env test passes.
 - [ ] 2.8 `publish-cli.yml` runs only in `elie222/rakazo`; `pr-metadata.yml` passes on our PR text.
 - [x] 2.9 Glint | Flat, Messaging and the board toggle use the new settings patterns on web and mobile.
 
