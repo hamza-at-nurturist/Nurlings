@@ -218,4 +218,25 @@ test("board creates, edits, and moves a ticket across its views", async ({ page 
   await expect(card.getByTestId("card-dates")).toContainText("Today 9:30 AM –");
   await expect(card.getByTestId("card-dates")).toContainText("Tomorrow");
   await captureScreenshot(page, testInfo, "board-ticket-card-dates");
+
+  // Archive takes the ticket off the board; the Archived list brings it back with Restore.
+  await card.getByTestId("card-open").click();
+  await expect(detail).toBeVisible();
+  await detail.getByTestId("ticket-archive").click();
+  await expect(detail).toBeHidden();
+  await expect(card).toHaveCount(0);
+  await page.getByTestId("board-archived").click();
+  const archived = page.getByTestId("board-archived-list");
+  await expect(archived).toContainText(title);
+  await expect(page.getByTestId("board-columns")).toBeHidden();
+  await captureScreenshot(page, testInfo, "board-archived");
+  await archived.getByRole("button", { name: new RegExp(title) }).click();
+  await expect(detail.getByTestId("ticket-restore")).toBeVisible();
+  await captureScreenshot(page, testInfo, "board-ticket-archived");
+  await detail.getByTestId("ticket-restore").click();
+  await expect(detail.getByTestId("ticket-restore")).toHaveCount(0);
+  await expect(archived).not.toContainText(title);
+  await page.keyboard.press("Escape");
+  await page.getByTestId("board-archived").click();
+  await expect(card).toBeVisible();
 });
