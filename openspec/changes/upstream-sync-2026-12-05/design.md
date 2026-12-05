@@ -20,14 +20,16 @@ and add the fork's rules on top.
 
 ### UI
 
-- **Web ticket modal:** Archive sits in the modal's menu beside Delete. On an archived ticket the
-  reply box is replaced by one Restore button and the properties are read-only.
-- **Web board:** an Archived entry in the board header's menu opens a plain list of archived tickets
-  (no columns); opening one shows the modal with Restore. No extra chrome when nothing is archived.
-- **Mobile:** Archive in the card's long-press menu and the ticket screen's header menu; Archived in
-  the board header menu; Restore on an archived ticket.
-- New copy: "Archive", "Restore", "Archived", "No archived tickets", "Could not archive the ticket",
-  "Could not restore the ticket" (the last two are upstream's strings).
+- **Web ticket window:** Archive ticket sits beside Delete ticket. On an archived ticket the reply
+  box is replaced by one Restore button and Approve is hidden.
+- **Web board:** Archive in a card's menu. An Archived toggle in the board header, beside Show
+  closed, replaces the columns with a plain list of archived tickets; opening one shows the ticket
+  with Restore.
+- **Mobile:** Archive in the card's long-press menu and beside Delete on the ticket screen (which
+  then returns to the board). An Archived chip beside Closed in the filter row lists archived
+  tickets. Restore replaces the reply composer on an archived ticket.
+- New copy: "Archive", "Archive ticket", "Restore", "Archived" (already in upstream's catalogs) and
+  "No archived tickets", the empty Archived list.
 
 ### What we do not take
 

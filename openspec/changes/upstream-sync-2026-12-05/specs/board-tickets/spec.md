@@ -2,7 +2,7 @@
 
 ### Requirement: Archive and restore a ticket
 
-The user SHALL be able to archive a ticket from the ticket modal's menu and from a card's menu, and
+The user SHALL be able to archive a ticket from a card's menu and beside Delete on the ticket, and
 to restore an archived ticket. A Nurling SHALL be able to archive or restore a ticket through
 `ticket_update` with `archived`. Archiving SHALL keep the ticket's status, owner, dates, comments,
 files and activity. Restoring a ticket that is To do, In progress or Blocked SHALL wake its owner,
@@ -31,8 +31,9 @@ unless the owner is the Nurling that restored it or the ticket's start is still 
 ### Requirement: Archived tickets stay off the board
 
 The board, its column counts, the Nurling filter and the default `board_tickets` listing SHALL leave
-archived tickets out. The board header's menu SHALL offer an Archived view that lists archived
-tickets, and opening one SHALL show the ticket with a Restore button in place of the reply box.
+archived tickets out. The board header SHALL offer an Archived view that lists archived tickets,
+and opening one SHALL show the ticket with a Restore button in place of the reply box and no
+Approve.
 
 #### Scenario: Column count
 
@@ -41,7 +42,7 @@ tickets, and opening one SHALL show the ticket with a Restore button in place of
 
 #### Scenario: Archived view
 
-- **WHEN** the user opens Archived from the board header's menu
+- **WHEN** the user opens Archived from the board header
 - **THEN** the archived tickets are listed, and opening one shows Restore instead of the reply box
 
 #### Scenario: A Nurling lists tickets

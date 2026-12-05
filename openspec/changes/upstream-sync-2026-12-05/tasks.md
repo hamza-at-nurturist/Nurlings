@@ -26,8 +26,8 @@
 - [x] 3.2 Start, heads-up and overdue reminders skip archived tickets; restore does not replay
   passed reminders.
 - [x] 3.3 Comments and mentions on an archived ticket wake no one.
-- [x] 3.4 Web: Archive in the ticket modal menu, Archived list in the board header menu, Restore
-  on an archived ticket.
+- [x] 3.4 Web: Archive in a card's menu and beside Delete in the ticket window, an Archived toggle
+  in the board header, Restore on an archived ticket.
 - [x] 3.5 Mobile: Archive in the card long-press menu and on the ticket screen beside Delete, an
   Archived chip beside Closed (the board's menu row), Restore.
 - [x] 3.6 Unit and Postgres tests for each rule above.
