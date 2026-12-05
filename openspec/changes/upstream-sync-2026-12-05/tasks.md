@@ -3,7 +3,7 @@
 ## 1. Before the merge
 
 - [x] 1.1 Write this change and validate it with `openspec validate upstream-sync-2026-12-05 --strict`.
-- [ ] 1.2 Maintainer approves the proposal.
+- [x] 1.2 Maintainer approves the proposal.
 
 ## 2. Merge
 
