@@ -99,7 +99,8 @@ const defaultAutoReviewPreference = DEFAULT_AUTO_REVIEW;
 
 export function accountRoutes(ctx: RouterContext) {
   const { deps, os, authed } = ctx;
-  const releaseFreshness = createReleaseFreshness({ revision: deps.env?.gitSha });
+  // The check compares against upstream's releases, which this product does not ship, so it stays off.
+  const releaseFreshness = createReleaseFreshness({ revision: undefined });
   const preferencesChanged = (userId: string) =>
     deps.events.publishSpaceChange?.(accountPreferencesChangesScope(userId), "preferences");
 
