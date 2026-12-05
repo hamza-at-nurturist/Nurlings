@@ -70,7 +70,7 @@ msgstr "{0, plural, one {# przestrzeń} few {# przestrzenie} many {# przestrzeni
 #. placeholder {0}: ticked.length
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "{0, plural, one {Export # bot} other {Export # bots}}"
-msgstr ""
+msgstr "{0, plural, one {Eksportuj # bota} few {Eksportuj # boty} many {Eksportuj # botów} other {Eksportuj # bota}}"
 
 #. placeholder {0}: picked.length
 #: apps/web/src/pages/shell/bots/bot-export-picker.tsx
@@ -1373,7 +1373,7 @@ msgstr "Dodać wydarzenie do kalendarza?"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Add client"
-msgstr ""
+msgstr "Dodaj klienta"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -1496,7 +1496,7 @@ msgstr "Dodaj obszar roboczy"
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Added"
-msgstr ""
+msgstr "Dodano"
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
@@ -1652,7 +1652,7 @@ msgstr "Cały okres"
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Allow"
-msgstr ""
+msgstr "Zezwól"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
@@ -2376,7 +2376,7 @@ msgstr "Okres rozliczeniowy"
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Block"
-msgstr ""
+msgstr "Zablokuj"
 
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
@@ -2449,7 +2449,7 @@ msgstr "bot"
 #: packages/i18n/src/identity-display.ts
 #: packages/i18n/src/search.ts
 msgid "Bot"
-msgstr ""
+msgstr "Bot"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/platform/browser-notifications.ts
@@ -2821,7 +2821,7 @@ msgstr "anulowano"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Cancelled"
-msgstr ""
+msgstr "Anulowano"
 
 #: apps/mobile/components/thread/message-bubble.tsx
 #: apps/web/src/components/messages/AskCard.tsx
@@ -3091,7 +3091,7 @@ msgstr "Wybierz serwer MCP"
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Choose at most {max} bots at a time."
-msgstr ""
+msgstr "Wybierz najwyżej {max} botów naraz."
 
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
 msgid "Choose at most {max} exports at a time."
@@ -3135,7 +3135,7 @@ msgstr "Wybranie opcji dołączania udostępnia transkrypcje tej Przestrzeni."
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Chosen bots"
-msgstr ""
+msgstr "Wybrane boty"
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
@@ -3207,11 +3207,11 @@ msgstr "Czyszczenie…"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Client ID"
-msgstr ""
+msgstr "Identyfikator klienta"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Client secret (optional)"
-msgstr ""
+msgstr "Sekret klienta (opcjonalnie)"
 
 #: apps/mobile/app/new-group.tsx
 #: apps/mobile/app/page.tsx
@@ -3670,7 +3670,7 @@ msgstr "Połącz własny klucz API w Modelach lub wybierz środki Rakazo w Rozli
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Connected"
-msgstr ""
+msgstr "Połączono"
 
 #: apps/mobile/app/(settings)/bot-template.tsx
 #: apps/mobile/app/(settings)/computers.tsx
@@ -4333,7 +4333,7 @@ msgstr "Nie udało się włączyć narzędzi"
 
 #: apps/web/src/pages/shell/chat/chat-context-menu.tsx
 msgid "Could not export chat"
-msgstr ""
+msgstr "Nie udało się wyeksportować czatu"
 
 #: apps/web/src/components/audit/AuditLog.tsx
 msgid "Could not export the log."
@@ -4426,7 +4426,7 @@ msgstr "Nie udało się wczytać botów"
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Could not load bots. Reload to try again."
-msgstr ""
+msgstr "Nie udało się wczytać botów. Wczytaj ponownie, aby spróbować jeszcze raz."
 
 #: apps/web/src/pages/integrations/IntegrationSetup.tsx
 msgid "Could not load bots. Reload to try again."
@@ -4525,7 +4525,7 @@ msgstr "Nie udało się wczytać ustawień modeli"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Could not load OAuth clients"
-msgstr ""
+msgstr "Nie udało się wczytać klientów OAuth"
 
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
@@ -4804,7 +4804,7 @@ msgstr "Nie udało się usunąć źródła"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Could not remove the client"
-msgstr ""
+msgstr "Nie udało się usunąć klienta"
 
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Could not remove the credential"
@@ -4998,7 +4998,7 @@ msgstr "Nie udało się zapisać głosu"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Could not save the client"
-msgstr ""
+msgstr "Nie udało się zapisać klienta"
 
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
@@ -5558,7 +5558,7 @@ msgstr "Ciemny"
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
 msgid "Data"
-msgstr ""
+msgstr "Dane"
 
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Data"
@@ -6139,7 +6139,7 @@ msgstr "gotowe"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Done"
-msgstr ""
+msgstr "Gotowe"
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -6264,7 +6264,7 @@ msgstr "Edytuj awatar"
 #. placeholder {0}: host(client.issuer)
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Edit client for {0}"
-msgstr ""
+msgstr "Edytuj klienta dla {0}"
 
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -6604,11 +6604,11 @@ msgstr "Eksportuj dane konta"
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 #: apps/web/src/pages/settings/SpaceSettingsPanel.tsx
 msgid "Export bots"
-msgstr ""
+msgstr "Eksportuj boty"
 
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "Export chat"
-msgstr ""
+msgstr "Eksportuj czat"
 
 #: apps/web/src/components/settings/AccountDataSettings.tsx
 msgid "Export data"
@@ -6620,7 +6620,7 @@ msgstr "Wyeksportuj z CRM listę na ten tydzień i umieść ją w udostępnionym
 
 #: apps/web/src/pages/shell/chat/chat-context-menu.tsx
 msgid "Exporting chat…"
-msgstr ""
+msgstr "Eksportowanie czatu…"
 
 #: apps/mobile/app/space-members.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
@@ -6654,7 +6654,7 @@ msgstr "błąd"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Failed"
-msgstr ""
+msgstr "Błąd"
 
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
@@ -7023,7 +7023,7 @@ msgstr "Aktualności grupy"
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Groups"
-msgstr ""
+msgstr "Grupy"
 
 #: packages/i18n/src/bot-removal.ts
 msgid "Groups left with fewer than two bots are deleted too, including their messages, files, and pages."
@@ -7311,7 +7311,7 @@ msgstr "Obraz"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Image input is not configured for this model."
-msgstr ""
+msgstr "Ten model nie ma skonfigurowanej obsługi obrazów."
 
 #: packages/i18n/src/user-error.ts
 msgid "Image input is not configured for this model."
@@ -8277,7 +8277,7 @@ msgstr "Zdarzenia MCP"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "MCP OAuth clients"
-msgstr ""
+msgstr "Klienci OAuth MCP"
 
 #: apps/mobile/components/integrations/use-custom-source-form.ts
 #: apps/web/src/pages/plugins/add-menu.tsx
@@ -8292,7 +8292,7 @@ msgstr "Serwery MCP"
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "MCP servers that use it"
-msgstr ""
+msgstr "Serwery MCP, które go używają"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: packages/i18n/src/thinking-level.ts
@@ -8402,7 +8402,7 @@ msgstr "Wzmianki: {mentions}"
 #: apps/web/src/pages/shell/composer/composer.tsx
 #: packages/i18n/src/search.ts
 msgid "Message"
-msgstr ""
+msgstr "Wiadomość"
 
 #. js-lingui-explicit-id
 #: apps/web/src/lib/platform/browser-notifications.ts
@@ -8797,7 +8797,7 @@ msgstr "Wymaga adresu e-mail"
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Needs an OAuth client ID"
-msgstr ""
+msgstr "Wymaga identyfikatora klienta OAuth"
 
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 #: packages/i18n/src/user-error.ts
@@ -8825,7 +8825,7 @@ msgstr "Wymaga własnego komputera prywatnego w przestrzeni, której nie udostę
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Needs sign-in"
-msgstr ""
+msgstr "Wymaga zalogowania"
 
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
@@ -9065,7 +9065,7 @@ msgstr "Brak zarchiwizowanych czatów"
 #: apps/mobile/app/nurlings/board.tsx
 #: apps/web/src/components/board/BoardView/BoardView.tsx
 msgid "No archived tickets"
-msgstr ""
+msgstr "Brak zarchiwizowanych zgłoszeń"
 
 #: apps/mobile/app/artifacts.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
@@ -9083,7 +9083,7 @@ msgstr "Bez uwierzytelniania"
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "No bots"
-msgstr ""
+msgstr "Brak botów"
 
 #: apps/web/src/components/integrations/agent-access.tsx
 msgid "No bots"
@@ -9337,7 +9337,7 @@ msgstr "Jeszcze nie sprawdzono"
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Not connected"
-msgstr ""
+msgstr "Nie połączono"
 
 #: apps/mobile/lib/vault/credential-providers.ts
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
@@ -9420,7 +9420,7 @@ msgstr "Nieużywane przez Rakazo"
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Not working"
-msgstr ""
+msgstr "Nie działa"
 
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Not working"
@@ -10932,7 +10932,7 @@ msgstr "Usuń wyzwalacz zmiany"
 #. placeholder {0}: host(client.issuer)
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "Remove client for {0}"
-msgstr ""
+msgstr "Usuń klienta dla {0}"
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -11518,7 +11518,7 @@ msgstr "działa"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Running"
-msgstr ""
+msgstr "Działa"
 
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
@@ -12579,7 +12579,7 @@ msgstr "Pomijaj niezwiązane wspomnienia"
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
 msgid "Skipped"
-msgstr ""
+msgstr "Pominięto"
 
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
@@ -12654,7 +12654,7 @@ msgstr "Wystąpił błąd podczas uruchamiania. Spróbuj ponownie za chwilę."
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Something went wrong. Try again."
-msgstr ""
+msgstr "Coś poszło nie tak. Spróbuj ponownie."
 
 #: apps/mobile/app/(settings)/approval-rule-add.tsx
 #: apps/mobile/app/(settings)/approvals.tsx
@@ -13338,7 +13338,7 @@ msgstr "Wystąpił problem z serwerem. Spróbuj ponownie za chwilę."
 
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 msgid "The server's environment sets these clients until you add one here."
-msgstr ""
+msgstr "Dopóki nie dodasz klienta tutaj, ustawia je środowisko serwera."
 
 #: apps/mobile/app/page-share.tsx
 #: apps/web/src/components/pages/SharePopover.tsx
@@ -13588,7 +13588,7 @@ msgstr "ten Mac"
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "This model cannot read images. Choose a model that supports images."
-msgstr ""
+msgstr "Ten model nie odczytuje obrazów. Wybierz model obsługujący obrazy."
 
 #: packages/i18n/src/user-error.ts
 msgid "This model cannot read images. Choose a model that supports images."
@@ -13890,7 +13890,7 @@ msgstr "Jutro"
 
 #: apps/web/src/pages/settings/ExportBotsDialog.tsx
 msgid "Too large to export: {tooLarge}."
-msgstr ""
+msgstr "Za duże do eksportu: {tooLarge}."
 
 #: apps/mobile/lib/api/user-error.ts
 msgid "Too many attempts. Try again in a few minutes."

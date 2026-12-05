@@ -227,7 +227,12 @@ it("offers Approve in the long-press menu only for a ticket in review", () => {
   const reviewMenu = JSON.parse(
     review.container.querySelector("[data-menu]")!.getAttribute("data-menu")!,
   );
-  expect(reviewMenu.map((entry: { id: string }) => entry.id)).toEqual(["move", "approve", "open", "archive"]);
+  expect(reviewMenu.map((entry: { id: string }) => entry.id)).toEqual([
+    "move",
+    "approve",
+    "open",
+    "archive",
+  ]);
   review.unmount();
   const doing = render([ticket({ status: "doing" })], "doing");
   const doingMenu = JSON.parse(

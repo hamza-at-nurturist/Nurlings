@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { brand } from "@nurlings/brand";
 import { PAGE_APP_TOKEN } from "@rakazo/contracts";
 import { PAGE_APP_ID } from "./bundle-name.js";
 
@@ -82,12 +83,12 @@ export async function writeServerOverride(appId: string, server: string, appData
 }
 
 export function pageAppsFolder(home = os.homedir()): string {
-  return path.join(home, "Applications", "Rakazo Apps");
+  return path.join(home, "Applications", `${brand.name} Apps`);
 }
 
 /** Where every app keeps its own data, inside the system's app data folder (Electron's `appData`). */
 export function pageAppsDataDir(appData: string): string {
-  return path.join(appData, "Rakazo Apps");
+  return path.join(appData, `${brand.name} Apps`);
 }
 
 /** An app's own data: its token and its window's browser data. */

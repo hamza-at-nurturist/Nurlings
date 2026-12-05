@@ -1,11 +1,12 @@
 import path from "node:path";
+import { brand } from "@nurlings/brand";
 import type { ShortcutDetails } from "electron";
 import { pageAppBundleId } from "./bundle-name.js";
 import { pageAppArgument } from "./page-app-launch.js";
 
 /** The Start Menu folder that holds every app's shortcut, inside Electron's `appData`. */
 export function startMenuFolder(appData: string): string {
-  return path.join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Rakazo Apps");
+  return path.join(appData, "Microsoft", "Windows", "Start Menu", "Programs", `${brand.name} Apps`);
 }
 
 /** Device names Windows reserves, alone or before any extension. */
@@ -17,7 +18,7 @@ export function windowsFileName(name: string): string {
   return RESERVED.test(safe) ? `${safe}_` : safe;
 }
 
-/** Starts Rakazo as the app, under the app's own taskbar identity and icon. */
+/** Starts the desktop app as the page app, under its own taskbar identity and icon. */
 export function pageAppShortcut(input: {
   executable: string;
   appId: string;

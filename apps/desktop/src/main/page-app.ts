@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { brand } from "@nurlings/brand";
 import type { PageAbility } from "@rakazo/contracts";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import type { BrowserWindow, MessageBoxOptions } from "electron";
@@ -154,7 +155,7 @@ async function start() {
         openInRakazo: () => {
           if (botId === null) return;
           const link = `rakazo://app/${encodeURIComponent(botId)}?page=${encodeURIComponent(pageId)}`;
-          void bestEffort("open page in Rakazo", shell.openExternal(link));
+          void bestEffort("open page in the app", shell.openExternal(link));
         },
         reload: () => controller.refresh(true),
         uninstall: () => void uninstall(),

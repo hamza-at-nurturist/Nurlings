@@ -1,3 +1,4 @@
+import { brand, brandText } from "@nurlings/brand";
 import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
 import { describe, expect, it, vi } from "vitest";
 import { pageAppMenu } from "./page-app-window.js";
@@ -24,7 +25,7 @@ describe("pageAppMenu", () => {
     expect(appMenu).toEqual([
       "about",
       "separator",
-      "Open in Rakazo",
+      brandText("Open in Rakazo", brand),
       "Uninstall…",
       "separator",
       "quit",

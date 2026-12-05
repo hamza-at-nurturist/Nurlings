@@ -1,5 +1,6 @@
 import { release } from "node:os";
 import path from "node:path";
+import { brand } from "@nurlings/brand";
 import type { DesktopRecentBot } from "@rakazo/contracts";
 import { DESKTOP_RECENT_BOTS_LIMIT } from "@rakazo/contracts";
 import { isBotChatRouteId, isReservedAppSegment } from "@rakazo/core";
@@ -254,7 +255,7 @@ export function registerDesktopTrayQuickAsk(
           tray = undefined;
           clearRecentBots();
         });
-        tray.setToolTip("Rakazo");
+        tray.setToolTip(brand.name);
         if (isMac) updateUnreadTitle();
         refreshMenu();
       })(),

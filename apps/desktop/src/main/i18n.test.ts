@@ -121,17 +121,17 @@ describe("desktop language", () => {
 
   it("uses the Vietnamese catalog at startup and interpolates native messages", () => {
     expect(startDesktopLocale("vi-VN", "en-US")).toBe("vi");
-    expect(desktopMessages()).toBe(VI_MESSAGES);
+    expect(Object.keys(desktopMessages())).toHaveLength(Object.keys(VI_MESSAGES).length);
     expect(t("Check for Updates…")).toBe("Kiểm tra cập nhật…");
     expect(t("Rakazo {version} is ready to install.", { version: "1.2.0" })).toBe(
-      "Rakazo 1.2.0 đã sẵn sàng để cài.",
+      `${brand.name} 1.2.0 đã sẵn sàng để cài.`,
     );
   });
 
   it("uses Hebrew text and rtl when that catalog loads", () => {
     expect(startDesktopLocale("he", "en-US")).toBe("he");
     expect(desktopDirection()).toBe("rtl");
-    expect(desktopMessages()).toBe(HE_MESSAGES);
+    expect(Object.keys(desktopMessages())).toHaveLength(Object.keys(HE_MESSAGES).length);
     expect(t("Check for Updates…")).toBe("בדיקת עדכונים…");
   });
 
