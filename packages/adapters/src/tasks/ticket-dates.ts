@@ -245,7 +245,9 @@ export async function runTicketDates(
       ? await tx.user.findUnique({ where: { id: ownerId }, select: { labs: true } })
       : null;
     const boardOn = !ownerId || hasLab(resolveLabs(owner?.labs, deps.deploymentLabs), "board");
-    const open = boardOn && Boolean(row.assigneeBotId) && isTicketDateOpen(row.status);
+    // An archived ticket's due reminders are marked handled without firing, so a restore does not replay them.
+    const open =
+      boardOn && Boolean(row.assigneeBotId) && !row.archivedAt && isTicketDateOpen(row.status);
     const data: Partial<DateState> = {};
     let wake: "start" | "due" | null = null;
     let overdue = false;

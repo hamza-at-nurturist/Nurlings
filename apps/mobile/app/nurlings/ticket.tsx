@@ -129,16 +129,24 @@ function TicketView({ ticketId }: { ticketId: string }) {
     [ticket, activity.events, activity.comments, activity.files, activity.runs],
   );
 
-  async function save(patch: PropertiesPatch | { title: string } | { description: string | null }) {
-    if (!ticket) return;
+  async function save(
+    patch:
+      | PropertiesPatch
+      | { title: string }
+      | { description: string | null }
+      | { archived: boolean },
+  ) {
+    if (!ticket) return false;
     setBusy(true);
     setError("");
     try {
       setTicket(await rpc("tickets/update", { id: ticket.id, ...patch }));
       activity.refresh();
+      return true;
     } catch (cause) {
       setError(errorText(cause));
       await load().catch(() => undefined);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -281,6 +289,18 @@ function TicketView({ ticketId }: { ticketId: string }) {
             onSave={(description) => void save({ description: description || null })}
           />
           <TicketFiles files={activity.files} label={t`Files`} />
+          {ticket.archivedAt ? null : (
+            <NativeActionButton
+              label={t`Archive ticket`}
+              disabled={busy}
+              onPress={() =>
+                // The ticket leaves the board, so go back to it.
+                void save({ archived: true }).then((saved) => {
+                  if (saved) router.back();
+                })
+              }
+            />
+          )}
           <NativeActionButton
             label={t`Delete ticket`}
             prominence="destructive"
@@ -288,7 +308,7 @@ function TicketView({ ticketId }: { ticketId: string }) {
             onPress={confirmDelete}
           />
         </ScrollView>
-        {ticket.status === "review" ? (
+        {ticket.status === "review" && !ticket.archivedAt ? (
           <View style={[styles.approve, { paddingBottom: Math.max(insets.bottom, 12) }]}>
             <NativeActionButton
               label={t`Approve`}
@@ -310,16 +330,28 @@ function TicketView({ ticketId }: { ticketId: string }) {
           ownerBotId={ticket.assigneeBotId}
         />
         <View style={{ paddingBottom: Math.max(insets.bottom, 8) }}>
-          <ReplyComposer
-            ticketId={ticket.id}
-            ownerBotId={ticket.assigneeBotId}
-            bots={bots}
-            onSent={(comment) => {
-              activity.addComment(comment);
-              activity.refresh();
-            }}
-            onError={setError}
-          />
+          {ticket.archivedAt ? (
+            // An archived ticket is read until it is restored.
+            <View style={styles.approve}>
+              <NativeActionButton
+                label={t`Restore`}
+                prominence="primary"
+                busy={busy}
+                onPress={() => void save({ archived: false })}
+              />
+            </View>
+          ) : (
+            <ReplyComposer
+              ticketId={ticket.id}
+              ownerBotId={ticket.assigneeBotId}
+              bots={bots}
+              onSent={(comment) => {
+                activity.addComment(comment);
+                activity.refresh();
+              }}
+              onError={setError}
+            />
+          )}
         </View>
       </View>
     </KeyboardAvoidingView>

@@ -8,6 +8,10 @@ const updates = vi.hoisted(() => ({
   fetchUpdateAsync: vi.fn(async () => ({ isNew: true })),
   reloadAsync: vi.fn(async () => {}),
 }));
+const getInstallSource = vi.hoisted(() => vi.fn<() => Promise<string | null>>());
+const requireOptionalNativeModule = vi.hoisted(() =>
+  vi.fn<() => { getInstallSource: typeof getInstallSource } | null>(),
+);
 const rn = vi.hoisted(() => {
   const listeners: Array<(state: string) => void> = [];
   return {
@@ -25,6 +29,7 @@ const rn = vi.hoisted(() => {
   };
 });
 
+vi.mock("expo-modules-core", () => ({ requireOptionalNativeModule }));
 vi.mock("expo-updates", () => updates);
 vi.mock("react-native", () => rn);
 vi.mock("./api", () => ({ configureClientBuild: vi.fn() }));
@@ -39,14 +44,21 @@ import {
 } from "./client-update";
 
 afterEach(() => {
+  rn.Platform.OS = "ios";
+  updates.checkForUpdateAsync.mockReset().mockResolvedValue({ isAvailable: false });
   updates.isEnabled = true;
   updates.createdAt = new Date("2026-10-22T09:30:15Z");
   vi.clearAllMocks();
+  requireOptionalNativeModule.mockReset().mockReturnValue({ getInstallSource });
+  getInstallSource.mockReset();
 });
 
+function alertButtons() {
+  return rn.Alert.alert.mock.calls.at(-1)?.[2] as Array<{ text: string; onPress: () => void }>;
+}
+
 function pressUpdate() {
-  const buttons = rn.Alert.alert.mock.calls.at(-1)?.[2] as Array<{ onPress: () => void }>;
-  buttons[0]?.onPress();
+  alertButtons()[0]?.onPress();
 }
 
 describe("mobile client build", () => {
@@ -66,6 +78,7 @@ describe("mobile client build", () => {
 
 describe("update required", () => {
   it("shows one alert, then applies an available update and reloads", async () => {
+    rn.Platform.OS = "android";
     updates.checkForUpdateAsync.mockResolvedValueOnce({ isAvailable: true });
     noteClientUpdateRequired();
     noteClientUpdateRequired();
@@ -76,6 +89,7 @@ describe("update required", () => {
     await flush();
     expect(updates.fetchUpdateAsync).toHaveBeenCalledOnce();
     expect(updates.reloadAsync).toHaveBeenCalledOnce();
+    expect(requireOptionalNativeModule).not.toHaveBeenCalled();
     expect(rn.Linking.openURL).not.toHaveBeenCalled();
   });
 

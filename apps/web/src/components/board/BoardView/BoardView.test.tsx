@@ -10,7 +10,7 @@ const api = vi.hoisted(() => ({
   boards: { subscribe: vi.fn() },
   bots: { list: vi.fn() },
   me: vi.fn(async () => ({ timezone: "UTC" })),
-  tickets: { list: vi.fn(), create: vi.fn(), move: vi.fn(), approve: vi.fn() },
+  tickets: { list: vi.fn(), create: vi.fn(), move: vi.fn(), approve: vi.fn(), update: vi.fn() },
 }));
 vi.mock("../../../lib/query/rpc", () => ({ rpc: api }));
 vi.mock("../../WindowChrome", () => ({ WindowChrome: () => null }));
@@ -44,6 +44,8 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => {
     DropdownMenu: Container,
     DropdownMenuContent: Container,
     DropdownMenuTrigger: (props: ComponentProps<"button">) => <button type="button" {...props} />,
+    DropdownMenuSeparator: () => null,
+    DropdownMenuItem: (props: ComponentProps<"button">) => <button type="button" {...props} />,
     DropdownMenuRadioGroup: ({
       children,
       onValueChange,
@@ -140,6 +142,7 @@ beforeEach(() => {
   api.tickets.create.mockReset().mockResolvedValue({});
   api.tickets.move.mockReset().mockResolvedValue({});
   api.tickets.approve.mockReset().mockResolvedValue({});
+  api.tickets.update.mockReset().mockResolvedValue({});
   // The live stream stays open and quiet.
   api.boards.subscribe.mockReset().mockImplementation(async () =>
     (async function* () {
@@ -237,6 +240,51 @@ describe("BoardView", () => {
     expect(toggle().textContent).toBe("Hide closed");
     await click(toggle());
     expect(column("archived")).toBeNull();
+  });
+
+  it("archives a card from its menu and reloads the board", async () => {
+    await render();
+    api.tickets.list.mockResolvedValue({ tickets: rows().filter((row) => row.id !== "1") });
+    await click(card("1")!.querySelector("[data-testid='card-archive']"));
+    expect(api.tickets.update).toHaveBeenCalledWith({ id: "1", archived: true });
+    expect(card("1")).toBeNull();
+    expect(count("todo")).toBe("0");
+  });
+
+  it("lists archived tickets from the header and opens one", async () => {
+    await render();
+    api.tickets.list.mockImplementation(async (input: { scope?: string }) =>
+      input.scope === "archived"
+        ? { tickets: [ticket("9", { archivedAt: "2026-10-24T00:00:00.000Z" })] }
+        : { tickets: rows() },
+    );
+    const toggle = container.querySelector<HTMLButtonElement>("[data-testid='board-archived']")!;
+    expect(container.querySelector("[data-testid='board-archived-list']")).toBeNull();
+    await click(toggle);
+    expect(api.tickets.list).toHaveBeenCalledWith({ scope: "archived" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    const list = container.querySelector<HTMLElement>("[data-testid='board-archived-list']")!;
+    expect(list.textContent).toContain("Ticket 9");
+    expect(container.querySelector<HTMLElement>("[data-testid='board-columns']")!.hidden).toBe(
+      true,
+    );
+    await click(list.querySelector("button"));
+    expect(
+      container.querySelector("[data-testid='ticket-modal']")!.getAttribute("data-ticket"),
+    ).toBe("9");
+    await click(toggle);
+    expect(container.querySelector("[data-testid='board-archived-list']")).toBeNull();
+  });
+
+  it("says so when nothing is archived", async () => {
+    await render();
+    api.tickets.list.mockImplementation(async (input: { scope?: string }) =>
+      input.scope === "archived" ? { tickets: [] } : { tickets: rows() },
+    );
+    await click(container.querySelector("[data-testid='board-archived']"));
+    expect(container.querySelector("[data-testid='board-archived-list']")!.textContent).toBe(
+      "No archived tickets",
+    );
   });
 
   it("shows who is working, else the latest comment, with the owner and file count", async () => {

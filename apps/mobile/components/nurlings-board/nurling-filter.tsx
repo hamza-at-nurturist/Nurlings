@@ -5,19 +5,23 @@ import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { useMobileTokens } from "../../lib/native/native";
 import { BotAvatar } from "../bots/bot-avatar";
 
-/** All, then one avatar per Nurling; choosing one shows only its tickets. */
+/** All, then one avatar per Nurling; choosing one shows only its tickets. Closed and Archived after. */
 export function NurlingFilter({
   bots,
   value,
   onChange,
   showClosed = false,
   onToggleClosed,
+  showArchived = false,
+  onToggleArchived,
 }: {
   bots: Bot[];
   value: string | null;
   onChange: (id: string | null) => void;
   showClosed?: boolean;
   onToggleClosed?: () => void;
+  showArchived?: boolean;
+  onToggleArchived?: () => void;
 }) {
   const { t } = useLingui();
   const tokens = useMobileTokens();
@@ -85,6 +89,27 @@ export function NurlingFilter({
             ]}
           >
             {t`Closed`}
+          </Text>
+        </Pressable>
+      ) : null}
+      {onToggleArchived ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: showArchived }}
+          testID="board-archived"
+          onPress={onToggleArchived}
+          style={[styles.all, { backgroundColor: showArchived ? tokens.primary : "transparent" }]}
+        >
+          <Text
+            style={[
+              typeScale.caption,
+              {
+                fontWeight: fontWeight.medium,
+                color: showArchived ? tokens.primaryForeground : tokens.mutedForeground,
+              },
+            ]}
+          >
+            {t`Archived`}
           </Text>
         </Pressable>
       ) : null}

@@ -21,6 +21,7 @@ const UNCOVERED: Record<string, string> = {
   // The fork ships Android builds only, so its own screens have no iOS catalog run.
   "nurlings/board": "fork screen; this fork builds no iOS app",
   "nurlings/ticket": "fork screen; this fork builds no iOS app",
+  "this-phone": "Android only: iOS has no app usage action yet",
 };
 
 /** Route names under app/, without route groups, layouts, or Expo Router hooks. */
