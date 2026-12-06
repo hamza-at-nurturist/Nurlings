@@ -727,7 +727,7 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
   const chooser = rakazo.getByTestId("agent-import-rakazo-file");
   await chooser.setInputFiles(write("notes.json", { title: "Garden notes", items: [] }));
   await expect(panel.getByTestId("agent-import-error")).toHaveText(
-    "That isn't a bot export from Rakazo.",
+    ui("That isn't a bot export from Rakazo."),
   );
   await captureScreenshot(page, testInfo, "agent-import-rakazo-not-export");
   await chooser.setInputFiles(write("juniper-export.json", juniper));
