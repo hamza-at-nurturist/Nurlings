@@ -670,14 +670,14 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
     .click();
   const choice = other.getByTestId("export-bots");
   await choice.getByRole("checkbox", { name: "Garden team" }).click();
-  await expect(other.getByRole("button", { name: "Export 1 bot" })).toBeVisible();
+  await expect(other.getByRole("button", { name: ui("Export 1 bot") })).toBeVisible();
   await choice.getByRole("checkbox", { name: "Garden team" }).click();
   await choice.getByRole("checkbox", { name: "Chief" }).click();
   await expect(choice.getByRole("checkbox", { name: "Juniper" })).toBeChecked();
   await captureScreenshot(other, testInfo, "export-bots");
   const [download] = await Promise.all([
     other.waitForEvent("download"),
-    other.getByRole("button", { name: "Export 2 bots" }).click(),
+    other.getByRole("button", { name: ui("Export 2 bots") }).click(),
   ]);
   const zipped = testInfo.outputPath(download.suggestedFilename());
   await download.saveAs(zipped);
@@ -710,7 +710,7 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
     .getByTestId("space-settings")
     .getByRole("button", { name: ui("Export bots") })
     .click();
-  await other.getByRole("button", { name: "Export 3 bots" }).click();
+  await other.getByRole("button", { name: ui("Export 3 bots") }).click();
   await expect(other.getByRole("alertdialog").getByRole("alert")).toHaveText(
     "Too large to export: Juniper.",
   );
@@ -795,17 +795,17 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
   await expect(batch).toContainText(
     "Too many for one import. Untick some, then import the rest after.",
   );
-  await expect(batch.getByRole("button", { name: "Import 5 bots" })).toBeDisabled();
+  await expect(batch.getByRole("button", { name: ui("Import 5 bots") })).toBeDisabled();
   await captureScreenshot(page, testInfo, "agent-import-rakazo-too-much");
   await files.setInputFiles([write("otter-export.json", otter), write("heron-export.json", heron)]);
   await expect(batch.getByRole("checkbox", { name: "Otter" })).toBeChecked();
   await captureScreenshot(page, testInfo, "agent-import-rakazo-choose-bots");
   await clickAndWaitForRpc(
     page,
-    batch.getByRole("button", { name: "Import 2 bots" }),
+    batch.getByRole("button", { name: ui("Import 2 bots") }),
     "bots/importMany",
   );
-  await expect(batch).toContainText("Its instructions are longer than a bot can have.");
+  await expect(batch).toContainText(ui("Its instructions are longer than a bot can have."));
   await captureScreenshot(page, testInfo, "agent-import-rakazo-refused");
   await batch.getByRole("button", { name: "Done" }).click();
   await expect(page.getByPlaceholder("Message Otter")).toBeVisible();
@@ -824,7 +824,7 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
   await captureScreenshot(page, testInfo, "agent-import-rakazo-zip");
   await clickAndWaitForRpc(
     page,
-    zipBatch.getByRole("button", { name: "Import 2 bots" }),
+    zipBatch.getByRole("button", { name: ui("Import 2 bots") }),
     "bots/importMany",
   );
   await expect(page.getByPlaceholder("Message Juniper")).toBeVisible();
