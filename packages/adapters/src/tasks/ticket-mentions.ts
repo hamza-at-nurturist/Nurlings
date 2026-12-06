@@ -131,7 +131,7 @@ export async function wakeMentionedBot(
       where: { id: input.ticketId, spaceId: input.spaceId },
       include: { board: { select: { ticketPrefix: true } } },
     });
-    if (!ticket) return null;
+    if (!ticket || ticket.archivedAt) return null;
     const status = TicketStatusSchema.safeParse(ticket.status);
     if (!status.success || isTicketCompletedStatus(status.data)) return null;
     const isOwner = ticket.assigneeBotId === input.botId;

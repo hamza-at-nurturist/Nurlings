@@ -10,9 +10,11 @@ import { COMPUTER_DAMAGED_ERROR, COMPUTER_START_FAILED_ERROR } from "@rakazo/con
 import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
+import { NoneSandboxProvider } from "../../providers/computer/none/none-sandbox.js";
 import { VaultKeyUnavailableError } from "../../secrets/bot-secrets.js";
 import type * as TicketToolsModule from "../../tasks/ticket-tools.js";
 import * as runMessages from "../assembly/run-messages.js";
+import { COMPUTER_TOOL_NAMES } from "../tools/run-tool-selection.js";
 import { createRunExecutor } from "./executor.js";
 
 const sink = createTestSink();
@@ -53,6 +55,7 @@ async function runRoutine(
     takeoverReleased?: boolean;
     native?: boolean;
     nativeUnavailable?: boolean;
+    noSandbox?: boolean;
     toolFailure?: "abort" | "recover";
     attachments?: "file" | "image";
     steering?: boolean;
@@ -133,7 +136,7 @@ async function runRoutine(
     // A mutating tool's effect is written under the run's lease, in a transaction.
     $transaction: vi.fn(async (write: (tx: unknown) => unknown) => write(prisma)),
     $queryRaw: vi.fn(async () => []),
-    space: { findUnique: vi.fn(async () => null) },
+    space: { findUnique: vi.fn(async () => null), findFirst: vi.fn(async () => null) },
     spaceMember: { findUnique: vi.fn(async () => ({ id: "member-1" })) },
     run: {
       findUnique: vi.fn(async () => run),
@@ -311,7 +314,7 @@ async function runRoutine(
     prisma: withEmptyModels(prisma),
     deploymentModelKey: "fake-deployment-key",
     runtime: { describe: () => ({ capabilities: { scripted: false } }), run: runtimeRun },
-    sandbox,
+    sandbox: options.noSandbox ? new NoneSandboxProvider() : sandbox,
     home: { commit: vi.fn(async () => "fixture-revision") },
     memory: { read: async () => ({ documents: [] }) },
     memoryProviders: {
@@ -934,6 +937,33 @@ describe("run computer provisioning", () => {
     expect(finalizeRun).not.toHaveBeenCalled();
     expect(run.status).toBe("cancelled");
     expect(continueJobs(enqueue)).toEqual([]);
+  });
+
+  it("hides computer tools and prompts when the deployment uses NoneSandboxProvider", async () => {
+    const { finalizeRun, runtimeRun, toolResults } = await runRoutine(
+      [
+        { name: "shell", args: { command: "pwd" } },
+        { name: "render_plot", args: { spec: {} } },
+      ],
+      { noSandbox: true, attachments: "file" },
+    );
+
+    expect(provisionComputer).not.toHaveBeenCalled();
+    expect(finalizeRun).toHaveBeenCalledWith(expect.objectContaining({ outcome: "completed" }));
+    expect(toolResults).toEqual([
+      { error: "shell is not available because no computer is configured for this bot." },
+      { error: "render_plot is not available because no computer is configured for this bot." },
+    ]);
+    const request = runtimeRun.mock.calls[0]?.[0] as AgentRunRequest;
+    const offeredNames = request.tools.map((tool) => tool.name);
+    for (const name of COMPUTER_TOOL_NAMES) expect(offeredNames).not.toContain(name);
+    expect(request.instructions).not.toContain("You have a persistent");
+    expect(request.instructions).not.toContain("Use the computer");
+    expect(request.instructions).not.toContain("private home");
+    expect(request.instructions).not.toContain("request_takeover");
+    expect(request.instructions).not.toContain("render_plot");
+    expect(request.instructions).not.toContain("When your shell commands need a secret value");
+    expect(request.prompt).not.toContain("Attachments will be copied");
   });
 });
 

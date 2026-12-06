@@ -135,6 +135,7 @@ export function toTicketDto(row: TicketRow, ticketPrefix: string): Ticket {
     startHasTime: row.startHasTime,
     dueAt: row.dueAt ? row.dueAt.toISOString() : null,
     dueHasTime: row.dueHasTime,
+    archivedAt: row.archivedAt?.toISOString() ?? null,
   };
 }
 

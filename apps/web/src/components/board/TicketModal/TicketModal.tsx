@@ -3,7 +3,7 @@ import type { Bot, Ticket } from "@rakazo/contracts";
 import type { Viewer } from "@rakazo/core/nurlings-board";
 import { mergeActivity } from "@rakazo/core/nurlings-board";
 import { Button, Dialog, DialogContent } from "@rakazo/ui-web";
-import { Maximize2, Minimize2 } from "lucide-react";
+import { Archive, Maximize2, Minimize2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { authClient } from "../../../lib/auth/auth";
 import { isFileDrag } from "../../../lib/composer/pending-attachments";
@@ -99,6 +99,14 @@ export function TicketModal({
 
   const failure = error || activity.error;
   const approve = () => void save(() => rpc.tickets.approve({ id: ticket.id }));
+  // An archived ticket is read until it is restored: no reply, no approve.
+  const archived = Boolean(ticket.archivedAt);
+  const setArchived = (value: boolean) =>
+    void save(async () => {
+      await rpc.tickets.update({ id: ticket.id, archived: value });
+      // An archived ticket leaves the board, so the window closes with it.
+      if (value) onClose();
+    });
   const pane = (
     <>
       <TicketPane
@@ -121,14 +129,28 @@ export function TicketModal({
         }
         onUpdate={(patch) => void update(patch)}
       />
-      <DeleteTicket
-        ticketId={ticket.id}
-        refLabel={ticket.ref}
-        onDeleted={() => {
-          onClose();
-          void onChanged();
-        }}
-      />
+      <div className="flex flex-wrap gap-2">
+        {archived ? null : (
+          <Button
+            variant="text"
+            size="sm"
+            data-testid="ticket-archive"
+            disabled={busy}
+            onClick={() => setArchived(true)}
+          >
+            <Archive />
+            <Trans>Archive ticket</Trans>
+          </Button>
+        )}
+        <DeleteTicket
+          ticketId={ticket.id}
+          refLabel={ticket.ref}
+          onDeleted={() => {
+            onClose();
+            void onChanged();
+          }}
+        />
+      </div>
     </>
   );
   const feed = (
@@ -141,7 +163,16 @@ export function TicketModal({
       ownerBotId={ticket.assigneeBotId}
     />
   );
-  const reply = (
+  const reply = archived ? (
+    <Button
+      data-testid="ticket-restore"
+      className="w-full"
+      disabled={busy}
+      onClick={() => setArchived(false)}
+    >
+      <Trans>Restore</Trans>
+    </Button>
+  ) : (
     <ReplyBox
       ticketId={ticket.id}
       ownerBotId={ticket.assigneeBotId}
@@ -209,7 +240,7 @@ export function TicketModal({
               <span aria-hidden="true">/</span>
               <span className="font-medium text-foreground">{ticket.ref}</span>
               {ticket.needsUser ? <NeedsYou /> : null}
-              {ticket.status === "review" ? (
+              {ticket.status === "review" && !archived ? (
                 <Button
                   size="sm"
                   data-testid="ticket-approve"

@@ -13,17 +13,19 @@ export type CardMenuEntry = {
 export type CardMenuAction =
   | { type: "move"; status: TicketStatus }
   | { type: "approve" }
-  | { type: "open" };
+  | { type: "open" }
+  | { type: "archive" };
 
 const MOVE = "move:";
 
-/** The long-press menu: Move to (every status), Approve while In review, Open. */
+/** The long-press menu: Move to (every status), Approve while In review, Open, Archive. */
 export function cardMenu(
   card: { status: TicketStatus; canApprove: boolean },
   labels: {
     moveTo: string;
     approve: string;
     open: string;
+    archive: string;
     statuses: Record<TicketStatus, string>;
   },
 ): CardMenuEntry[] {
@@ -42,12 +44,14 @@ export function cardMenu(
       ? [{ id: "approve", title: labels.approve, image: "checkmark.circle" }]
       : []),
     { id: "open", title: labels.open, image: "arrow.up.right.square" },
+    { id: "archive", title: labels.archive, image: "archivebox" },
   ];
 }
 
 export function parseCardMenuAction(id: string): CardMenuAction | null {
   if (id === "approve") return { type: "approve" };
   if (id === "open") return { type: "open" };
+  if (id === "archive") return { type: "archive" };
   if (id.startsWith(MOVE)) {
     const status = TICKET_STATUSES.find((value) => value === id.slice(MOVE.length));
     return status ? { type: "move", status } : null;

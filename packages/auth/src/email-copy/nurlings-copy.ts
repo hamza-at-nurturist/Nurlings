@@ -4,9 +4,11 @@ import type { CopyByLocale } from "./validate.js";
 
 /**
  * The lifecycle emails' English wording for this product. A deployment that sets EMAIL_COPY_DIR
- * supplies its own instead; any other app language falls back to this English.
+ * supplies its own instead; any other app language falls back to this English. The model-credit
+ * and plugin-approved emails are about hosted billing and upstream's integration pages, so the
+ * product has no copy for them and they are not sent.
  */
-export const NURLINGS_EMAIL_COPY: Record<EmailCopyId, CopyByLocale> = {
+export const NURLINGS_EMAIL_COPY: Partial<Record<EmailCopyId, CopyByLocale>> = {
   welcome: {
     en: {
       subject: `Welcome to ${brand.name}`,
@@ -24,14 +26,6 @@ export const NURLINGS_EMAIL_COPY: Record<EmailCopyId, CopyByLocale> = {
       link: `Open ${brand.name}`,
       afterLink: "and choose Invite friends for your link.",
       signature: brand.company.name,
-    },
-  },
-  "model-connection": {
-    en: {
-      subject: `Connect a model to start using ${brand.name}`,
-      intro: `Your ${brand.name} plan has started, but your ${brand.bot.plural} can't reply until a model is connected.`,
-      connect: "Sign in with your {subscriptions} subscription, or paste an API key.",
-      button: "Connect a model",
     },
   },
   "agent-import": {

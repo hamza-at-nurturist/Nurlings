@@ -65,7 +65,7 @@ it("embeds one watch app with the correct sources, icon, and companion identity"
     expect(embed[0].files).toHaveLength(1);
     const sources = target.buildPhases.find(({ comment }) => comment === "Sources");
     expect(regenerated.hash.project.objects.PBXSourcesBuildPhase[sources.value].files).toHaveLength(
-      4,
+      5,
     );
     // The watch app is not registered in app.json, so the identity comes from the app's own.
     const watchBundleIdentifier = `${config.expo.ios.bundleIdentifier}.watchkitapp`;
@@ -85,8 +85,10 @@ it("embeds one watch app with the correct sources, icon, and companion identity"
     const bundleIdentifier = "com.example.rakazo-custom";
     addWatchTarget(regenerated, directory, NAME, {
       ...config.expo,
+      name: "My App",
       ios: { ...config.expo.ios, bundleIdentifier },
     });
+    expect(regenerated.writeSync()).toContain('INFOPLIST_KEY_CFBundleDisplayName = "My App";');
     for (const { buildSettings } of settings) {
       expect(buildSettings.INFOPLIST_KEY_WKCompanionAppBundleIdentifier).toBe(bundleIdentifier);
       expect(buildSettings.PRODUCT_BUNDLE_IDENTIFIER.replaceAll('"', "")).toBe(

@@ -7,8 +7,8 @@ import { deferred } from "@rakazo/core/test-async";
 import type { IpcMainInvokeEvent, WebContents } from "electron";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  CATALOGS,
   createLocaleHandler,
+  desktopDirection,
   desktopLocale,
   desktopMessages,
   errorDetail,
@@ -17,9 +17,12 @@ import {
   t,
   withDetail,
 } from "./i18n.js";
+import { CATALOGS } from "./locale-catalogs.js";
 import { ES_MESSAGES } from "./locales/es.js";
+import { HE_MESSAGES } from "./locales/he.js";
 import { PL_MESSAGES } from "./locales/pl.js";
 import { TH_MESSAGES } from "./locales/th.js";
+import { VI_MESSAGES } from "./locales/vi.js";
 import { readUiLocale, writeUiLocale } from "./setup/setup-store.js";
 
 const srcDir = path.resolve(import.meta.dirname, "..");
@@ -71,6 +74,8 @@ describe("desktop language", () => {
     [null, "pl-PL", "pl"],
     ["th", "en-US", "th"],
     [null, "th-TH", "th"],
+    ["vi", "en-US", "vi"],
+    [null, "vi-VN", "vi"],
     // The app offers languages the desktop has no catalog for yet; those read English.
     ["it", "es-CL", "en"],
     [null, "it-IT", "en"],
@@ -112,6 +117,22 @@ describe("desktop language", () => {
     expect(t("Rakazo {version} is ready to install.", { version: "1.2.0" })).toBe(
       `${brand.name} 1.2.0 พร้อมติดตั้งแล้ว`,
     );
+  });
+
+  it("uses the Vietnamese catalog at startup and interpolates native messages", () => {
+    expect(startDesktopLocale("vi-VN", "en-US")).toBe("vi");
+    expect(Object.keys(desktopMessages())).toHaveLength(Object.keys(VI_MESSAGES).length);
+    expect(t("Check for Updates…")).toBe("Kiểm tra cập nhật…");
+    expect(t("Rakazo {version} is ready to install.", { version: "1.2.0" })).toBe(
+      `${brand.name} 1.2.0 đã sẵn sàng để cài.`,
+    );
+  });
+
+  it("uses Hebrew text and rtl when that catalog loads", () => {
+    expect(startDesktopLocale("he", "en-US")).toBe("he");
+    expect(desktopDirection()).toBe("rtl");
+    expect(Object.keys(desktopMessages())).toHaveLength(Object.keys(HE_MESSAGES).length);
+    expect(t("Check for Updates…")).toBe("בדיקת עדכונים…");
   });
 
   it("saves a language the app window reports and rebuilds the menus when it changes", async () => {
