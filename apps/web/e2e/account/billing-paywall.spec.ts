@@ -1,3 +1,4 @@
+import { brand } from "@nurlings/brand";
 import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { BillingStatus } from "@rakazo/contracts";
@@ -225,9 +226,9 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
       },
     }),
   );
-  await expect(settings.getByText(ui("Research bot"), { exact: true })).toBeHidden();
+  await expect(settings.getByText("Research bot", { exact: true })).toBeHidden();
   await settings.getByRole("button", { name: "Hours by computer" }).click();
-  await expect(settings.getByText(ui("Research bot"), { exact: true })).toBeVisible();
+  await expect(settings.getByText("Research bot", { exact: true })).toBeVisible();
   await expect(settings.getByText("3.5 hr", { exact: true })).toBeInViewport({ ratio: 1 });
   await captureScreenshot(page, testInfo, "billing-hours-by-computer");
   await settings.getByRole("button", { name: "Hours by computer" }).click();
@@ -504,7 +505,7 @@ test("an early user whose free period ended can still self-host", async ({ page 
   await page.reload();
   await expect(page.getByRole("link", { name: "self-host" })).toHaveAttribute(
     "href",
-    "https://rakazo.com/docs/self-host",
+    brand.urls.site,
   );
   await captureScreenshot(page, testInfo, "billing-free-period-ended");
 });

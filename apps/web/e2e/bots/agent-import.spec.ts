@@ -138,7 +138,7 @@ test("imports an OpenClaw folder and another assistant's document as new bots", 
   const panel = await openImport(page);
   // One step at a time: only where the agent comes from, with no Back on the first step.
   await expect(panel.getByRole("button")).toHaveCount(6);
-  for (const name of ["OpenClaw", "Hermes", "Grok Bot", "Rakazo", "Another assistant"]) {
+  for (const name of ["OpenClaw", "Hermes", "Grok Bot", ui("Rakazo"), "Another assistant"]) {
     await expect(origin(panel, name)).toBeVisible();
   }
   await captureScreenshot(page, testInfo, "agent-import-choose");
@@ -664,7 +664,10 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
   });
   await other.goto("/app?settings=spaces");
   await other.getByRole("button", { name: /^Manage / }).click();
-  await other.getByTestId("space-settings").getByRole("button", { name: "Export bots" }).click();
+  await other
+    .getByTestId("space-settings")
+    .getByRole("button", { name: ui("Export bots") })
+    .click();
   const choice = other.getByTestId("export-bots");
   await choice.getByRole("checkbox", { name: "Garden team" }).click();
   await expect(other.getByRole("button", { name: "Export 1 bot" })).toBeVisible();
@@ -703,7 +706,10 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
   });
   await other.goto("/app?settings=spaces");
   await other.getByRole("button", { name: /^Manage / }).click();
-  await other.getByTestId("space-settings").getByRole("button", { name: "Export bots" }).click();
+  await other
+    .getByTestId("space-settings")
+    .getByRole("button", { name: ui("Export bots") })
+    .click();
   await other.getByRole("button", { name: "Export 3 bots" }).click();
   await expect(other.getByRole("alertdialog").getByRole("alert")).toHaveText(
     "Too large to export: Juniper.",
@@ -716,7 +722,7 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);
   const panel = await openImport(page);
-  await origin(panel, "Rakazo").click();
+  await origin(panel, ui("Rakazo")).click();
   const rakazo = panel.getByTestId("agent-import-rakazo");
   const chooser = rakazo.getByTestId("agent-import-rakazo-file");
   await chooser.setInputFiles(write("notes.json", { title: "Garden notes", items: [] }));
@@ -769,7 +775,7 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
     bot: { ...otter.bot, name: "Heron", instructions: "x".repeat(BOT_INSTRUCTIONS_MAX_LENGTH + 1) },
   };
   const again = await openImport(page);
-  await origin(again, "Rakazo").click();
+  await origin(again, ui("Rakazo")).click();
   const batch = again.getByTestId("agent-import-rakazo");
   const files = batch.getByTestId("agent-import-rakazo-file");
   await files.setInputFiles(
@@ -809,7 +815,7 @@ test("imports bots from their Rakazo exports", async ({ page, browser }, testInf
 
   // The .zip of both garden bots lists each of them, ticked.
   const fromZip = await openImport(page);
-  await origin(fromZip, "Rakazo").click();
+  await origin(fromZip, ui("Rakazo")).click();
   const zipBatch = fromZip.getByTestId("agent-import-rakazo");
   await zipBatch.getByTestId("agent-import-rakazo-file").setInputFiles(zipped);
   for (const name of ["Juniper", "Otter"]) {

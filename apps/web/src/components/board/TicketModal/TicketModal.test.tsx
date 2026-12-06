@@ -724,6 +724,7 @@ it("archives the ticket from beside Delete and reads the board again", async () 
     await act(async () => q(page.container, '[data-testid="ticket-archive"]').click());
     expect(api.tickets.update).toHaveBeenCalledWith({ id: "t1", archived: true });
     expect(page.onChanged).toHaveBeenCalledOnce();
+    expect(page.onClose).toHaveBeenCalledOnce();
   } finally {
     await page.cleanup();
   }
@@ -741,6 +742,7 @@ it("shows Restore instead of the reply box and Approve on an archived ticket", a
     await act(async () => q(page.container, '[data-testid="ticket-restore"]').click());
     expect(api.tickets.update).toHaveBeenCalledWith({ id: "t1", archived: false });
     expect(page.onChanged).toHaveBeenCalledOnce();
+    expect(page.onClose).not.toHaveBeenCalled();
   } finally {
     await page.cleanup();
   }

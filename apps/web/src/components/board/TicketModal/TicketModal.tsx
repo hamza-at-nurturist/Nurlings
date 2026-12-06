@@ -102,7 +102,11 @@ export function TicketModal({
   // An archived ticket is read until it is restored: no reply, no approve.
   const archived = Boolean(ticket.archivedAt);
   const setArchived = (value: boolean) =>
-    void save(() => rpc.tickets.update({ id: ticket.id, archived: value }));
+    void save(async () => {
+      await rpc.tickets.update({ id: ticket.id, archived: value });
+      // An archived ticket leaves the board, so the window closes with it.
+      if (value) onClose();
+    });
   const pane = (
     <>
       <TicketPane
