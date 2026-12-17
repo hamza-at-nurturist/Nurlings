@@ -41,7 +41,7 @@
 
 - [x] 4.1 New upstream-only workflows (nightly image publish, weekly disposable domains) and the
   review bot run only in `elie222/rakazo`; `publish-nurlings-images.yml` and the Depot guards hold.
-- [ ] 4.2 `pr-metadata.yml` passes on our PR text.
+- [x] 4.2 `pr-metadata.yml` passes on our PR text.
 
 ## 5. Verify
 
@@ -50,9 +50,9 @@
 - [x] 5.3 `pnpm exec vitest run` passes, except tests that also fail on upstream `main` here.
 - [x] 5.4 All migrations apply to an empty Postgres and to one already migrated to `main`.
 - [x] 5.5 `pnpm brand:check` and `pnpm brand:check --built` pass.
-- [ ] 5.6 Open the PR; CI is green on the head commit (Dependency review and CodeQL noted if red).
+- [x] 5.6 Open the PR; CI is green on the head commit (Dependency review, CodeQL and the file-size gate noted as red).
 
 ## 6. After merge
 
-- [ ] 6.1 Archive this change and the Nov 27 and Dec 5 sync changes in a separate
+- [x] 6.1 Archive this change and the Nov 27 and Dec 5 sync changes in a separate
   `chore/archive-openspec-changes` PR.

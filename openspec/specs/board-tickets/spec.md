@@ -989,3 +989,130 @@ mention wakes for a Nurling SHALL act only when its owner has the board on.
 
 - **WHEN** a ticket is assigned to a Nurling whose owner has the board off and the deployment has not turned it on
 - **THEN** no wake, date reminder or mention wake is queued for that Nurling
+
+### Requirement: Archive and restore a ticket
+
+The user SHALL be able to archive a ticket from a card's menu and beside Delete on the ticket, and
+to restore an archived ticket. A Nurling SHALL be able to archive or restore a ticket through
+`ticket_update` with `archived`. Archiving SHALL keep the ticket's status, owner, dates, comments,
+files and activity. Restoring a ticket that is To do, In progress or Blocked SHALL wake its owner,
+unless the owner is the Nurling that restored it or the ticket's start is still in the future.
+
+#### Scenario: The user archives a ticket
+
+- **WHEN** the user chooses Archive on a ticket in To do
+- **THEN** the ticket leaves the board, and its status, owner and activity are unchanged
+
+#### Scenario: The user restores a ticket
+
+- **WHEN** the user restores an archived ticket in To do that has an owner
+- **THEN** the ticket returns to its column and the owner is woken once
+
+#### Scenario: Restoring a finished ticket
+
+- **WHEN** the user restores an archived ticket in Done
+- **THEN** the ticket returns to Done and no Nurling is woken
+
+#### Scenario: A Nurling restores its own ticket
+
+- **WHEN** a Nurling restores a ticket it owns with `ticket_update`
+- **THEN** the ticket returns to the board and that Nurling is not woken again
+
+### Requirement: Archived tickets stay off the board
+
+The board, its column counts, the Nurling filter and the default `board_tickets` listing SHALL leave
+archived tickets out. The board header SHALL offer an Archived view that lists archived tickets,
+and opening one SHALL show the ticket with a Restore button in place of the reply box and no
+Approve.
+
+#### Scenario: Column count
+
+- **WHEN** To do holds three tickets and one of them is archived
+- **THEN** To do shows two cards and a count of 2
+
+#### Scenario: Archived view
+
+- **WHEN** the user opens Archived from the board header
+- **THEN** the archived tickets are listed, and opening one shows Restore instead of the reply box
+
+#### Scenario: A Nurling lists tickets
+
+- **WHEN** a Nurling calls `board_tickets` without `archived`
+- **THEN** archived tickets are not returned, and calling it with `archived: true` returns only them
+
+### Requirement: Archived tickets do not wake or remind
+
+While a ticket is archived, a start that arrives, a due heads-up and an overdue push SHALL NOT wake
+or notify anyone, and a comment or mention on it SHALL be saved without waking any Nurling.
+Reminders whose time passed while the ticket was archived SHALL NOT be sent when it is restored;
+reminders still in the future SHALL fire as usual after it is restored.
+
+#### Scenario: Due passes while archived
+
+- **WHEN** an archived ticket's due passes and it is restored the next day
+- **THEN** no heads-up or overdue push is sent for that due
+
+#### Scenario: Start still ahead on restore
+
+- **WHEN** a ticket with a start next week is archived and restored today
+- **THEN** the restore wakes no one, and the owner is woken when the start arrives
+
+#### Scenario: Mention on an archived ticket
+
+- **WHEN** a Nurling comments on an archived ticket and mentions another Nurling
+- **THEN** the comment is saved and the mentioned Nurling is not woken
+
+### Requirement: The Board is a workspace app in the rail
+
+On web and desktop the Board SHALL be the `board` workspace app at `/app/board`, shown in the app
+rail as "Board", first after Chats, whenever the account has the board on. It SHALL open the
+fork's board (two-pane ticket modal, wakes, mentions, files, archive and restore). Other workspace
+apps (Mail, Calendar, CRM) SHALL appear only when the account turns them on in Labs and SHALL NOT
+replace or hide the Board.
+
+#### Scenario: Board on, no other apps
+
+- **WHEN** an account has only the board on
+- **THEN** the rail shows Chats and Board, and Board opens the fork's board
+
+#### Scenario: Other apps turned on
+
+- **WHEN** the account also turns on Mail and CRM in Labs
+- **THEN** the rail shows Chats, Board, Mail and CRM, and Board still opens the fork's board
+
+#### Scenario: Board off
+
+- **WHEN** neither the account nor the deployment has the board on
+- **THEN** the rail shows no Board tile
+
+### Requirement: The Board follows the shared space-change signal
+
+The web Board and the open ticket SHALL refresh when the Space's shared change stream reports a
+board change, with no separate board stream.
+
+#### Scenario: A Nurling moves a ticket
+
+- **WHEN** a Nurling moves a ticket to In review while the Board is open
+- **THEN** the card moves without a reload
+
+#### Scenario: A comment on the open ticket
+
+- **WHEN** a Nurling comments on the ticket open in the modal
+- **THEN** the comment appears in its activity without a reload
+
+### Requirement: Board Nurlings follow per-bot access
+
+Mention suggestions and the owner picker SHALL list only Nurlings the user can use. Mentioning or
+assigning a Nurling the user cannot use SHALL be refused and SHALL wake no one. Owner wakes, date
+reminders and mention wakes SHALL NOT run a Nurling the ticket's user can no longer use; the ticket
+keeps its owner.
+
+#### Scenario: A Nurling the user cannot use
+
+- **WHEN** a Space has a Nurling with access limited to other members
+- **THEN** that Nurling is not offered in the user's mention list or owner picker
+
+#### Scenario: Access removed after assignment
+
+- **WHEN** a ticket's owner becomes a Nurling its user can no longer use and its start time arrives
+- **THEN** no wake runs and the ticket keeps its owner
