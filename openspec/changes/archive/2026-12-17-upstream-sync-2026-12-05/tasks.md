@@ -39,8 +39,8 @@
 - [x] 4.3 `pnpm exec vitest run` passes, except tests that also fail on upstream `main` in this sandbox.
 - [x] 4.4 All migrations apply to an empty Postgres.
 - [x] 4.5 `pnpm brand:check` and `pnpm brand:check --built` pass.
-- [ ] 4.6 Open the PR; CI is green on the head commit (Dependency review and CodeQL noted if red).
+- [x] 4.6 Open the PR; CI is green on the head commit (Dependency review and CodeQL noted if red).
 
 ## 5. After merge
 
-- [ ] 5.1 Archive this change (and the Nov 27 one) in a separate `chore/` PR.
+- [x] 5.1 Archive this change (and the Nov 27 one) in a separate `chore/` PR.
