@@ -107,6 +107,9 @@ on an empty Postgres and on one already migrated to `main`.
 
 ## Decisions for the maintainer
 
+Approved with all four proposed answers: "Board", first after Chats, self-update off, and the
+archive PR covering the 11-27, 12-05 and 12-17 changes.
+
 1. **Board name in the rail.** Keep "Board" (proposed, matches our specs and the mobile Board
    button) or take upstream's "Tasks".
 2. **Board position in the rail.** First after Chats (proposed) or upstream's order: Mail,

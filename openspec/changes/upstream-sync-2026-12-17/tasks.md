@@ -3,7 +3,9 @@
 ## 1. Before the merge
 
 - [x] 1.1 Write this change and validate it with `openspec validate upstream-sync-2026-12-17 --strict`.
-- [ ] 1.2 Maintainer approves the proposal and answers the four decisions.
+- [x] 1.2 Maintainer approves the proposal and answers the four decisions: label "Board",
+  Board first after Chats, update button code taken with self-update off, archive PR covers
+  `upstream-sync-2026-11-27`, `upstream-sync-2026-12-05` and this change.
 
 ## 2. Merge
 
