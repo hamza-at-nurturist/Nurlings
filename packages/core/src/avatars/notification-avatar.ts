@@ -1,9 +1,10 @@
-import { BotAvatarValueSchema, isBotAvatarFileUrl, parseBotAvatarValue } from "@rakazo/contracts";
-import { lightTokens } from "@rakazo/ui-tokens";
+import { BotAvatarValueSchema, botAvatarPhoto, parseBotAvatarValue } from "@rakazo/contracts";
+import { tokensForAppearance } from "@rakazo/ui-tokens";
 import { avatarIdentitySeed, ORGANIC_AVATAR_VIEWBOX, organicAvatarPath } from "./avatar-shape.js";
 import { botEyeInk, resolvePersonaColorDef } from "./bot-avatar-colors.js";
 import type { OrganicBotAvatarFrame } from "./bot-avatar-shapes.js";
 import { organicBotAvatarFrame } from "./bot-avatar-shapes.js";
+import { illustratedAvatar } from "./illustrated-avatar.js";
 import {
   LOGO_AVATAR_BODY_Y,
   LOGO_AVATAR_EYES,
@@ -13,22 +14,26 @@ import {
 } from "./logo-avatar-art.js";
 import { logoAvatarTraits } from "./logo-avatar-traits.js";
 
-/** A static notification portrait, with the same identity, saved photo and silhouette as chat. */
-export function notificationAvatarSource(bot: {
-  id: string;
-  color: string;
-  avatarSet?: string | null;
-}): string {
-  if (isBotAvatarFileUrl(bot.color)) return bot.color;
+/**
+ * A static notification portrait, with the same identity, saved photo and silhouette as chat.
+ * Eyes cut out of a body show the page behind it, which `page` names.
+ */
+export function notificationAvatarSource(
+  bot: { id: string; color: string; avatarSet?: string | null },
+  page: "light" | "dark" = "light",
+): string {
+  const photo = botAvatarPhoto(bot.color);
+  if (photo) return photo;
+  const portrait = illustratedAvatar(bot.avatarSet ?? undefined, bot.color, bot.id);
+  if (portrait) return `data:image/svg+xml,${encodeURIComponent(portrait)}`;
   const parsed = BotAvatarValueSchema.safeParse(bot.color).success
     ? parseBotAvatarValue(bot.color)
     : null;
-  if (parsed?.kind === "image") return parsed.imageUrl;
   const color = resolvePersonaColorDef(
     bot.id,
     parsed && "color" in parsed ? parsed.color : bot.color,
   ).hex;
-  // A push has no page behind cut-out eyes, so the eyes are inked as on a light page.
+  const tokens = tokensForAppearance(page);
   let viewBox: string;
   let body: string;
   if (bot.avatarSet === "rakazo" && parsed?.kind !== "shape") {
@@ -38,7 +43,7 @@ export function notificationAvatarSource(bot: {
       .map((cx) => `<ellipse cx="${cx}" cy="${cy}" rx="${width / 2}" ry="${height / 2}"/>`)
       .join("");
     viewBox = LOGO_AVATAR_VIEWBOX;
-    body = `<g transform="translate(0 ${LOGO_AVATAR_BODY_Y})"><path d="${LOGO_BODY_PATH}" fill="${fill}"/><g fill="${logoAvatarEyeInk(fill, lightTokens)}">${eyes}</g></g>`;
+    body = `<g transform="translate(0 ${LOGO_AVATAR_BODY_Y})"><path d="${LOGO_BODY_PATH}" fill="${fill}"/><g fill="${logoAvatarEyeInk(fill, tokens)}">${eyes}</g></g>`;
   } else {
     // The fork's organic avatar, as chat draws it: a shape with its own body (the brand blob and
     // the original bodies) keeps that body and eyes; every other bot draws the body its id picks.
@@ -46,7 +51,7 @@ export function notificationAvatarSource(bot: {
     const seed = avatarIdentitySeed(bot.id);
     viewBox = ORGANIC_AVATAR_VIEWBOX;
     const tilt = frame ? "" : ` transform="rotate(${(seed % 9) - 4})"`;
-    body = `<g transform="scale(0.857)"><path d="${frame?.path ?? organicAvatarPath(seed)}" fill="${color}"/><g${tilt}>${pillEyes(frame, botEyeInk(color, lightTokens))}</g></g>`;
+    body = `<g transform="scale(0.857)"><path d="${frame?.path ?? organicAvatarPath(seed)}" fill="${color}"/><g${tilt}>${pillEyes(frame, botEyeInk(color, tokens))}</g></g>`;
   }
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="${viewBox}">${body}</svg>`)}`;
 }

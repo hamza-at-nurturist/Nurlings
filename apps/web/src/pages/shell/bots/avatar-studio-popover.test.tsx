@@ -2,17 +2,12 @@
 
 import type { BotAvatarSet } from "@rakazo/contracts";
 import { DEFAULT_BOT_AVATAR_COLOR } from "@rakazo/ui-web";
-import type { ReactNode } from "react";
 import { act, useState } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@lingui/react/macro", () => ({
-  Trans: ({ children }: { children: ReactNode }) => children,
-}));
-
-import { AvatarStudioPopover } from "./avatar-studio-popover";
+import { AvatarStudioPopover, BotLookPicker } from "./avatar-studio-popover";
 
 // A Nurlings build offers one icon set; these tests exercise the set switcher, so offer both.
 vi.mock("@rakazo/contracts", async (importOriginal) => ({
@@ -132,6 +127,53 @@ describe("selectable bot icon sets", () => {
     await click("Rakazo");
     expect(changed).toHaveBeenLastCalledWith(DEFAULT_BOT_AVATAR_COLOR, "rakazo");
     expect(document.querySelector(`img[src="${photo}"]`)).toBeNull();
+  });
+
+  it("leaves plain defaults unpinned when clicked again and keeps accessories auto-expanded on edit", async () => {
+    await render("#FF781C", "graphic");
+    await click("Customize bot avatar");
+    expect(button("No headwear").getAttribute("aria-pressed")).toBe("true");
+    expect(button("No accessory").getAttribute("aria-pressed")).toBe("true");
+    const choices = document.querySelectorAll<HTMLButtonElement>(
+      'button[aria-pressed="true"]:has(img)',
+    );
+    expect(choices).toHaveLength(2);
+    for (const choice of choices) await act(async () => choice.click());
+    expect(changed).not.toHaveBeenCalled();
+    const alternative = document.querySelector<HTMLButtonElement>(
+      'button[aria-pressed="false"]:has(img)',
+    );
+    await act(async () => alternative!.click());
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it("collapses accessories on creation until expanded, with none selected by default", async () => {
+    await act(async () =>
+      root.render(
+        <BotLookPicker
+          value="#FF781C"
+          identity="new-bot"
+          organicIdentities={["preview-1"]}
+          avatarSet="matte"
+          onChange={(next) => changed(next)}
+        />,
+      ),
+    );
+    const toggle = button("Accessories");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    await click("Accessories");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(button("No headwear").getAttribute("aria-pressed")).toBe("true");
+    expect(button("No accessory").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("keeps accessories when reselecting the bot's own shape", async () => {
+    await render("#FF781C::wear_coffee.wizard.pilot", "organic");
+    await click("Customize bot avatar");
+    await act(async () =>
+      document.querySelector<HTMLButtonElement>('[data-testid="avatar-studio-default"]')!.click(),
+    );
+    expect(changed).not.toHaveBeenCalled();
   });
 
   it("keeps explicit original shapes and their chosen set while changing colour", async () => {

@@ -310,11 +310,3 @@ export const CommentTicketInput = z
     message: "Write a comment or attach a file",
   });
 export type CommentTicketInput = z.infer<typeof CommentTicketInput>;
-
-export const BoardEventSchema = z.object({
-  spaceId: Id,
-  boardId: Id.optional(),
-  ticketId: Id.optional(),
-  createdAt: z.string(),
-});
-export type BoardEvent = z.infer<typeof BoardEventSchema>;

@@ -80,6 +80,7 @@ describe("MCP server health", () => {
         return current === value;
       });
     const prisma = {
+      spacePolicy: { findUnique: async () => null, findMany: async () => [] },
       space: {
         findUnique: async () => (options.organizationRole ? { organizationId: "org-1" } : null),
       },
@@ -109,6 +110,7 @@ describe("MCP server health", () => {
         findUnique: vi.fn(async () => ({ email: "owner@rakazo.test", emailVerified: true })),
         findUniqueOrThrow: vi.fn(async () => ({
           email: "owner@rakazo.test",
+          emailVerified: true,
           name: "Owner",
           secrets: [],
         })),
@@ -125,7 +127,14 @@ describe("MCP server health", () => {
       prisma,
       secrets: { put: vi.fn(), load: vi.fn() },
       remoteConnectors: { resolveHostname: async () => [{ address: "203.0.113.10", family: 4 }] },
-      mcpOAuth: { summaryFor, summaryForCiphertext: summaryFor },
+      mcpOAuth: {
+        summaryFor,
+        summaryForCiphertext: summaryFor,
+        inspectOAuthRequirements: async () => ({
+          oauthClientRequired: false,
+          authorizationServer: null,
+        }),
+      },
       mcp: { probe },
       env: {
         defaultProvider: "fake",
@@ -335,6 +344,38 @@ describe("MCP server health", () => {
       expect(tested.health.checkedAt).not.toBeNull();
     });
 
+    it.each([
+      { failureAt: 4, expected: "ok" },
+      { failureAt: 6, expected: "error" },
+    ])(
+      "orders a manual failure at $failureAt against discovery at 5",
+      async ({ failureAt, expected }) => {
+        const h = harness({
+          probe: async () => {
+            Object.assign(h.row() as Row, {
+              healthStatus: "ok",
+              healthToolCount: 3,
+              healthCheckedAt: new Date(5),
+            });
+            return { status: "error", message: "timeout", observedAt: new Date(failureAt) };
+          },
+        });
+        const tested = await h.client.mcp.servers.test({ id: "server-1" });
+        expect(tested.health.status).toBe(expected);
+        expect(h.row()?.healthStatus).toBe(expected);
+      },
+    );
+
+    it("preserves the previous observation when shutdown interrupts a manual probe", async () => {
+      const h = harness({
+        row: baseRow({ healthStatus: "ok", healthToolCount: 4 }),
+        probe: async () => ({ status: "unknown" }),
+      });
+      const tested = await h.client.mcp.servers.test({ id: "server-1" });
+      expect(tested.health).toMatchObject({ status: "ok", toolCount: 4 });
+      expect(h.updateMany).not.toHaveBeenCalled();
+    });
+
     it("refuses another user's server without probing it", async () => {
       const { clientFor, probe } = harness();
 
@@ -537,6 +578,20 @@ describe("MCP server health", () => {
 
       expect(probe).toHaveBeenCalledTimes(1);
       expect(row()?.healthStatus).toBe("ok");
+    });
+
+    it("returns a newer health observation when the installing write loses", async () => {
+      const { client, updateMany, row } = harness({ row: null });
+      updateMany.mockImplementationOnce(async () => {
+        Object.assign(row()!, {
+          healthStatus: "ok",
+          healthToolCount: 7,
+          healthCheckedAt: new Date(),
+        });
+        return { count: 0 };
+      });
+      const created = await client.mcp.servers.create(stdioInput);
+      expect(created.health).toMatchObject({ status: "ok", toolCount: 7 });
     });
 
     it("probes a new remote server without claiming it is installing", async () => {
@@ -1052,6 +1107,45 @@ describe("MCP server health", () => {
         healthMessage: "HTTP 500",
       });
     });
+
+    it("records needs-client health when probing an uncredentialed remote server that lacks DCR, while open servers probe ok", async () => {
+      const probe = vi.fn(async () => ({ status: "ok" as const, toolCount: 2, tools: [] }));
+      const inspectOAuthRequirements = vi.fn(
+        async (): Promise<{
+          oauthClientRequired: boolean;
+          authorizationServer: string | null;
+        }> => ({
+          oauthClientRequired: true,
+          authorizationServer: "https://accounts.google.com",
+        }),
+      );
+      const h = harness({
+        row: baseRow({
+          transport: "streamable_http",
+          endpoint: "https://mail.example.test/mcp",
+          command: null,
+          secretId: null,
+          headers: {},
+        }),
+        probe,
+      });
+      Object.assign(h.deps, {
+        mcpOAuth: { ...(h.deps.mcpOAuth as object), inspectOAuthRequirements },
+      });
+
+      const tested = await h.clientFor().mcp.servers.test({ id: "server-1" });
+      expect(tested.health.status).toBe("error");
+      expect(tested.health.code).toBe(MCP_OAUTH_CLIENT_REQUIRED);
+      expect(probe).not.toHaveBeenCalled();
+
+      inspectOAuthRequirements.mockResolvedValueOnce({
+        oauthClientRequired: false,
+        authorizationServer: null,
+      });
+      const open = await h.clientFor().mcp.servers.test({ id: "server-1" });
+      expect(open.health.status).toBe("ok");
+      expect(probe).toHaveBeenCalledTimes(1);
+    });
   });
 });
 
@@ -1066,8 +1160,10 @@ describe("private API connectors", () => {
       createdAt: new Date(0),
     }));
     const prisma = {
+      spacePolicy: { findUnique: async () => null, findMany: async () => [] },
       space: { findUnique: async () => null },
       capabilityInstall: { create },
+      $queryRaw: vi.fn(async () => []),
       $transaction: vi.fn(async (run: (tx: unknown) => Promise<unknown>) => run(prisma)),
     } as unknown as PrismaClient;
     const deps = {

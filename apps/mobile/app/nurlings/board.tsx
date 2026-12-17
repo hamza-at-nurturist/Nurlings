@@ -80,8 +80,8 @@ export default function BoardScreen() {
         (cause) => setError(errorText(cause)),
       );
     },
-    onChange: (event) => {
-      revisions.bump(event.ticketId);
+    onChange: () => {
+      revisions.bump();
       void reload().catch(() => undefined);
     },
     onError: (cause) => setError(errorText(cause)),

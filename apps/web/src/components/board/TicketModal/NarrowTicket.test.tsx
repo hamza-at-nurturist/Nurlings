@@ -18,7 +18,12 @@ const api = vi.hoisted(() => ({
     runs: vi.fn(),
   },
 }));
-vi.mock("../../../lib/query/rpc", () => ({ rpc: api }));
+vi.mock("../../../lib/query/rpc", () => ({
+  rpc: api,
+  selectedSpaceId: () => null,
+  withSpaceHeaders: (init?: HeadersInit) => new Headers(init),
+  recheckSessionOnUnauthorized: () => {},
+}));
 vi.mock("../../../lib/bootstrap", () => ({ getMaxUploadSizeBytes: () => undefined }));
 vi.mock("../../../lib/auth/auth", () => ({
   authClient: { useSession: () => ({ data: { user: { id: "user-1", name: "Ada" } } }) },
@@ -290,7 +295,11 @@ describe("narrow ticket sheet", () => {
       file("a1", "front.jpg", "image/jpeg"),
       file("a2", "summary.pdf", "application/pdf"),
     ]);
-    api.artifacts.get.mockResolvedValue({ contentBase64: btoa("jpg"), mimeType: "image/jpeg" });
+    // Images load over HTTP now, not through the RPC.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(new Blob(["jpg"], { type: "image/jpeg" }))),
+    );
     vi.stubGlobal(
       "URL",
       Object.assign(URL, { createObjectURL: () => "blob:front", revokeObjectURL: () => {} }),
@@ -299,7 +308,11 @@ describe("narrow ticket sheet", () => {
     expect(byTestId("ticket-images")?.className).toContain("grid-cols-3");
     expect(byTestId("ticket-file")?.textContent).toContain("summary.pdf");
     const thumbnail = body().querySelector("[data-testid='ticket-image'][aria-label='front.jpg']");
-    expect(thumbnail?.querySelector("img")?.getAttribute("src")).toBe("blob:front");
+    await act(() =>
+      vi.waitFor(() =>
+        expect(thumbnail?.querySelector("img")?.getAttribute("src")).toBe("blob:front"),
+      ),
+    );
     await click(thumbnail);
     const viewer = byTestId("ticket-image-viewer");
     expect(viewer?.querySelector("img[alt='front.jpg']")).toBeTruthy();

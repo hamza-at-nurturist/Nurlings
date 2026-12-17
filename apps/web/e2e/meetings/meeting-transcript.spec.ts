@@ -46,6 +46,9 @@ test(
     await expect(
       transcript.getByText("I will check the final copy.", { exact: true }),
     ).toBeVisible();
+    await expect(
+      transcript.getByText("Attended by Alex Rivera, Sam Chen, and Jordan Lee", { exact: true }),
+    ).toBeVisible();
     await captureScreenshot(page, testInfo, "meeting-transcript");
 
     await page.keyboard.press("Escape");

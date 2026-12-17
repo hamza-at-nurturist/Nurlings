@@ -1,0 +1,18 @@
+{
+  "apps/mobile/lib/brand-splash-timeline.test.ts": 1,
+  "apps/mobile/lib/nurlings-board/board-links.test.tsx": 2,
+  "packages/adapters/src/messaging/automated-messages.test.ts": 2,
+  "packages/adapters/src/runs/executor/executor-approval-replay.test.ts": 1,
+  "packages/adapters/src/runtime/context/history-compaction.test.ts": 1,
+  "packages/adapters/src/tools/builtin-skills-fork.test.ts": 1,
+  "packages/contracts/src/artifacts/board.test.ts": 2,
+  "packages/contracts/src/bots/bot-avatar.test.ts": 1,
+  "packages/contracts/src/clients/content-security-policy.test.ts": 2,
+  "packages/core/src/avatars/avatar-shape.test.ts": 1,
+  "packages/core/src/avatars/avatar-state.test.ts": 2,
+  "packages/core/src/avatars/bot-avatar-shapes.test.ts": 1,
+  "packages/core/src/computers/artifact-sandbox.test.ts": 1,
+  "packages/core/src/deployment/compose-update.test.ts": 2,
+  "packages/core/src/runs/run-state.test.ts": 1,
+  "packages/db/src/bots/approval-settings.test.ts": 1
+}

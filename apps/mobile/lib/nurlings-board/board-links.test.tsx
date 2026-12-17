@@ -2,6 +2,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { enabledWorkspaceApps, WORKSPACE_APPS } from "@rakazo/contracts";
 import type { ReactNode } from "react";
 import { act, createElement } from "react";
 import type { Root } from "react-dom/client";
@@ -157,10 +158,17 @@ describe("entries open the Nurlings Board", () => {
   });
 
   it("opens from Settings, behind the same flag", () => {
+    // Settings lists the enabled workspace apps; the Board leads them and opens the Nurlings
+    // Board. The "board" lab is the same flag the server reports as ticketBoardEnabled.
     const account = readFileSync(path.join(mobileRoot, "app/(settings)/account.tsx"), "utf8");
-    expect(account.replace(/\s+/g, " ")).toContain(
-      `title: t\`Board\`, href: "${NURLINGS_BOARD_PATH}",`,
-    );
+    const flat = account.replace(/\s+/g, " ");
+    expect(flat).toContain("...enabledWorkspaceApps(me?.labs).map(");
+    expect(flat).toContain("href: app.mobilePath as Href,");
+    expect(WORKSPACE_APPS[0]).toMatchObject({ id: "board", mobilePath: NURLINGS_BOARD_PATH });
+    expect(enabledWorkspaceApps(["board"]).map((app) => app.mobilePath)).toEqual([
+      NURLINGS_BOARD_PATH,
+    ]);
+    expect(enabledWorkspaceApps([])).toEqual([]);
   });
 
   it("opens the ticket from a push tap and from a rakazo://ticket link", () => {

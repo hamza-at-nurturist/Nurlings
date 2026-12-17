@@ -429,21 +429,30 @@ export async function updateTicket(
     });
     // Assigning or restoring waits for a start still to come; ending that wait wakes the owner now.
     // An archived ticket wakes no one.
+    const released = dated.startReleased && isTicketDateOpen(row.status);
     const wake =
       !row.archivedAt &&
       (((reassigned || (restored && isTicketDateOpen(row.status))) &&
         !isTicketStartPending(row, now)) ||
-        (dated.startReleased && isTicketDateOpen(row.status)));
-    return { row, wake };
+        released);
+    return { row, wake, reassigned, restoreOnly: !reassigned && !released };
   });
   if (!result) return { error: "Ticket not found." };
   if (typeof result === "string") return { error: result };
+  // A new assignee was checked above. A restore keeps the assignee, so it wakes
+  // that bot only when it belongs to the acting user.
+  const wakeAssignee =
+    result.wake &&
+    result.row.assigneeBotId !== input.botId &&
+    (!result.restoreOnly ||
+      (result.row.assigneeBotId !== null &&
+        (await ownBotInSpace(deps, input, result.row.assigneeBotId))));
   await deps.onTicketChange?.({
     spaceId: input.spaceId,
     boardId: board.id,
     ticketId: result.row.id,
     assigneeBotId: result.row.assigneeBotId,
-    wakeAssignee: result.wake && result.row.assigneeBotId !== input.botId,
+    wakeAssignee,
   });
   return { ticket: toTicketDto(result.row, board.ticketPrefix) };
 }

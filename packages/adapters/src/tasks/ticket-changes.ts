@@ -57,12 +57,7 @@ export function createTicketChangeNotifier(deps: {
       }
     } finally {
       // After the wakes, so the board's reload already sees the queued runs.
-      await deps.boardEvents
-        .notify(change.spaceId, {
-          boardId: change.boardId,
-          ticketId: change.ticketId,
-        })
-        .catch(() => undefined);
+      await deps.boardEvents.notify(change.spaceId).catch(() => undefined);
     }
     if (change.mentionedUser && change.commentBotId && change.userId) {
       const { ref, body } = change.mentionedUser;

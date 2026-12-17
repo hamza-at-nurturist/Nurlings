@@ -1,10 +1,10 @@
 import { brand } from "@nurlings/brand";
 import type { BotAvatarSet, BotColorDef } from "@rakazo/contracts";
 import {
-  BOT_AVATAR_SHAPE_COUNT,
   BOT_COLOR_LIST,
   BOT_COLORS,
-  isBotAvatarFileUrl,
+  isIllustratedSet,
+  parseBotAvatarValue,
 } from "@rakazo/contracts";
 import type { LogoAvatarActivity } from "@rakazo/core";
 import {
@@ -18,13 +18,14 @@ import {
   SHIPPED_BOT_AVATAR_SHAPES,
 } from "@rakazo/core";
 import type { ComponentProps } from "react";
-import { memo, useMemo, useState } from "react";
+import { lazy, memo, Suspense, useMemo, useState } from "react";
 import {
   useBotAvatarActivity,
   useBotAvatarLive,
   useBotAvatarStateNames,
 } from "./bot-avatar-activity.js";
 import { BrandMark } from "./brand-mark.js";
+import { useAvatarMotionVisibility } from "./hooks/use-avatar-motion-visibility.js";
 import { cn } from "./lib/utils.js";
 import { LogoAvatar } from "./logo-avatar.js";
 import { OrganicAvatar } from "./organic-avatar.js";
@@ -42,6 +43,14 @@ export const BOT_MASCOT_SHAPES = SHIPPED_SHAPE_KEYS.map(
 
 const FALLBACK_SHAPE_PATH = BOT_SHAPES.hex ?? "";
 
+const IllustratedAvatar = lazy(() =>
+  import("./illustrated-avatar.js").catch(() => ({
+    default: ({ color, identity, size }: BotAvatarProps) => (
+      <BotAvatar color={color} identity={identity} size={size} activity="idle" />
+    ),
+  })),
+);
+
 export function parseBotAvatar(
   rawColor: string,
   _identity?: string,
@@ -51,25 +60,17 @@ export function parseBotAvatar(
   isImage: boolean;
   imageUrl?: string;
 } {
-  if (!rawColor) return { color: "#F97316", isImage: false };
-  // Only data: image URLs are rendered. Arbitrary http(s)/blob values in `color`
-  // must not become <img src> (SSRF / tracking when other members view the bot). The server's own
-  // avatar file route is the one URL form allowed.
-  if (rawColor.startsWith("data:image/") || isBotAvatarFileUrl(rawColor)) {
-    return { color: "#F97316", isImage: true, imageUrl: rawColor };
+  // Only data: image URLs and the server's own avatar file route are rendered. Arbitrary
+  // http(s)/blob values in `color` must not become <img src> (tracking when other members view
+  // the bot).
+  const parsed = parseBotAvatarValue(rawColor);
+  if (parsed.kind === "image") {
+    return { color: "#F97316", isImage: true, imageUrl: parsed.imageUrl };
   }
-  if (rawColor.includes("::shape_")) {
-    const parts = rawColor.split("::shape_");
-    const rawShapeIdx = parts[1] ?? "0";
-    const parsedShapeIdx = /^\d+$/.test(rawShapeIdx) ? Number(rawShapeIdx) : 0;
-    const shapeIdx = Number.isSafeInteger(parsedShapeIdx) ? parsedShapeIdx : 0;
-    return {
-      color: parts[0] || "#F97316",
-      shapeIndex: shapeIdx % BOT_AVATAR_SHAPE_COUNT,
-      isImage: false,
-    };
+  if (parsed.kind === "shape") {
+    return { color: parsed.color, shapeIndex: parsed.shapeIndex, isImage: false };
   }
-  return { color: rawColor, isImage: false };
+  return { color: parsed.kind === "color" ? parsed.color : rawColor || "#F97316", isImage: false };
 }
 
 const AVATAR_HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -99,7 +100,7 @@ export interface BotAvatarProps {
 }
 
 export const BotAvatar = memo(function BotAvatar({
-  color,
+  color = "#F97316",
   avatarSet,
   activity,
   size = 36,
@@ -122,22 +123,40 @@ export const BotAvatar = memo(function BotAvatar({
     [effectiveId, parsed.color],
   );
 
+  // An illustrated set draws a portrait (this fork offers none, but a bot may still carry one).
+  const portrait = isIllustratedSet(avatarSet) && parseBotAvatarValue(color).kind === "color";
+  const moving = portrait && size >= 32;
+  const { ref, visible, reducedMotion } = useAvatarMotionVisibility<HTMLDivElement>(moving);
+  const imageUrl = parsed.isImage ? parsed.imageUrl : undefined;
   // A photo that cannot load falls back to the bot's default look.
-  if (parsed.isImage && parsed.imageUrl && parsed.imageUrl !== failedImage) {
+  if (portrait || (imageUrl && imageUrl !== failedImage)) {
     return (
       <div
+        ref={ref}
         className={cn("rakazo-bot-avatar relative shrink-0 select-none", className)}
         data-working={isWorking}
         style={{ width: size, height: size }}
       >
-        <div className="rakazo-bot-avatar-picture relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-border bg-secondary">
-          <img
-            src={parsed.imageUrl}
-            alt=""
-            className="h-full w-full object-cover"
-            onError={() => setFailedImage(parsed.imageUrl)}
-          />
-        </div>
+        {portrait ? (
+          <Suspense fallback={null}>
+            <IllustratedAvatar
+              animate={moving && visible && !reducedMotion}
+              avatarSet={avatarSet}
+              color={color}
+              identity={effectiveId}
+              size={size}
+            />
+          </Suspense>
+        ) : (
+          <div className="rakazo-bot-avatar-picture relative flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-border bg-secondary">
+            <img
+              src={imageUrl}
+              alt=""
+              className="h-full w-full object-cover"
+              onError={() => setFailedImage(imageUrl)}
+            />
+          </div>
+        )}
         {isWorking ? (
           <svg
             className="rakazo-bot-avatar-ring rakazo-bot-avatar-ring-working absolute pointer-events-none"
@@ -226,38 +245,6 @@ function LiveLogoAvatar({
 }: ComponentProps<typeof LogoAvatar> & { status?: string }) {
   const activity = useBotAvatarActivity(props.identity ?? "", status);
   return <LogoAvatar {...props} activity={activity} />;
-}
-
-export function BotShapePreview({
-  identity,
-  label,
-  color,
-  selected,
-  onClick,
-}: {
-  /** The organic body this identity draws; with a `::shape_N` color, that shape's own body. */
-  identity?: string;
-  label: string;
-  color: string;
-  selected?: boolean;
-  onClick?: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      aria-pressed={selected ?? false}
-      className={cn(
-        "relative flex size-11 items-center justify-center rounded-xl transition-transform hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover",
-        selected
-          ? "ring-2 ring-primary ring-offset-2 ring-offset-popover bg-white/10"
-          : "hover:bg-white/5",
-      )}
-    >
-      <BotAvatar color={color} identity={identity} size={32} />
-    </button>
-  );
 }
 
 export function Wordmark({ className }: { className?: string }) {

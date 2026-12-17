@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { brand } from "@nurlings/brand";
 import { describe, expect, it } from "vitest";
-import { brandSetupHtml, brandSetupScript, brandSetupStyles, SETUP_LOGO } from "./brand-setup.js";
+import {
+  brandOfflineText,
+  brandSetupHtml,
+  brandSetupScript,
+  brandSetupStyles,
+  SETUP_LOGO,
+} from "./brand-setup.js";
 
 const read = (file: string) => readFileSync(path.resolve(import.meta.dirname, file), "utf8");
 const html = read("setup-renderer/setup.html");
@@ -90,6 +96,25 @@ describe("brandSetupScript", () => {
 
   it("does not rewrite the word bot or other prose rules", () => {
     expect(brandSetupScript("const bot = 1; // a bot")).toBe("const bot = 1; // a bot");
+  });
+});
+
+describe("brandOfflineText", () => {
+  it.each(["offline-renderer/offline.html", "offline-renderer/offline.js"])(
+    "brands the product name in %s and nothing else",
+    (file) => {
+      const text = read(file);
+      expect(text).toContain("Rakazo");
+      const branded = brandOfflineText(text, file);
+      expect(branded).not.toContain("Rakazo");
+      expect(branded.replaceAll(brand.name, "Rakazo")).toBe(text);
+    },
+  );
+
+  it("refuses text whose upstream name it cannot rewrite", () => {
+    expect(() => brandOfflineText("Rakazo", "offline.html", { ...brand, name: "Rakazo" })).toThrow(
+      /upstream text remains/,
+    );
   });
 });
 

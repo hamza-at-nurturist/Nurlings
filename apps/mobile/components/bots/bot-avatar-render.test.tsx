@@ -13,24 +13,18 @@ import {
 import type { ColorTokens } from "@rakazo/ui-tokens";
 import { botEyeColor, tokensForAppearance } from "@rakazo/ui-tokens";
 import type { ReactNode } from "react";
-import { act, createElement, useRef } from "react";
+import { act, createElement } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { nativeMotion, nativeProps } from "../../lib/bots/avatar-animation.test-support";
 import { AvatarScreenFocus } from "../../lib/bots/avatar-life";
 import { mobileLogoAvatarActivity } from "../../lib/bots/logo-avatar-activity";
 import { setAvatarFinish } from "../../lib/preferences/avatar-finish";
 import type { BotAvatarProps } from "./bot-avatar";
 import { BotAvatar } from "./bot-avatar";
 
-const nativeProps = vi.hoisted(() => [] as Array<() => Record<string, unknown>>);
 const mobileTokens = vi.hoisted(() => ({ current: undefined as ColorTokens | undefined }));
-const nativeMotion = vi.hoisted(() => ({
-  reduced: true,
-  styles: [] as Array<() => { transform: unknown[] }>,
-  timings: [] as number[],
-}));
-
 vi.mock("react-native", () => ({
   View: ({
     children,
@@ -67,71 +61,6 @@ vi.mock("react-native", () => ({
     ),
   Image: ({ source }: { source: { uri: string } }) => createElement("img", { src: source.uri }),
 }));
-
-vi.mock("react-native-reanimated", () => {
-  const passthrough = ({ children }: { children?: ReactNode }) =>
-    createElement("div", null, children);
-  return {
-    default: {
-      View: passthrough,
-      createAnimatedComponent: (component: unknown) => component,
-    },
-    cancelAnimation: () => undefined,
-    Easing: { linear: (value: number) => value, inOut: (value: unknown) => value, cubic: 0 },
-    ReduceMotion: { Never: "never" },
-    withSpring: (value: unknown) => value,
-    useAnimatedProps: (sample: () => Record<string, unknown>) => {
-      nativeProps.push(sample);
-      return {};
-    },
-    useDerivedValue: (sample: () => unknown) => ({ value: sample() }),
-    useAnimatedStyle: (sample: () => { transform: unknown[] }) => {
-      nativeMotion.styles.push(sample);
-      return {};
-    },
-    useReducedMotion: () => nativeMotion.reduced,
-    useSharedValue: <T,>(value: T) => useRef({ value }).current,
-    withRepeat: (value: unknown) => value,
-    withTiming: (value: unknown, options?: { duration: number }) => {
-      const duration = options?.duration ?? 0;
-      nativeMotion.timings.push(duration);
-      return value === 1 && duration > 0 && duration < 1000 ? 0.4 : value;
-    },
-  };
-});
-
-vi.mock("react-native-svg", () => {
-  const element =
-    (tag: string) =>
-    ({
-      children,
-      ...props
-    }: {
-      children?: ReactNode;
-      d?: string;
-      fill?: string;
-      stopColor?: string;
-    }) =>
-      createElement(
-        tag,
-        { "data-d": props.d, "data-fill": props.fill, "data-stop-color": props.stopColor },
-        children,
-      );
-  return {
-    default: element("svg"),
-    Circle: element("circle"),
-    Ellipse: element("ellipse"),
-    G: element("g"),
-    Path: element("path"),
-    Rect: element("rect"),
-    Defs: element("defs"),
-    ClipPath: element("clipPath"),
-    Mask: element("mask"),
-    LinearGradient: element("linearGradient"),
-    RadialGradient: element("radialGradient"),
-    Stop: element("stop"),
-  };
-});
 
 vi.mock("../native/native-symbol", () => ({
   NativeSymbol: ({ color }: { color: string }) => createElement("i", { "data-color": color }),
@@ -206,7 +135,7 @@ describe("BotAvatar", () => {
 
   function render(
     color: string,
-    avatarSet?: "organic" | "rakazo",
+    avatarSet?: BotAvatarProps["avatarSet"],
     props: Partial<BotAvatarProps> = {},
     focused = true,
   ) {
@@ -230,6 +159,26 @@ describe("BotAvatar", () => {
     );
     return container;
   }
+
+  it("hides the working indicator while an illustrated bot is composing", () => {
+    const view = render("#3EC5A8", "graphic", { status: "running", composing: true });
+    expect(view.querySelector('[aria-label="Working"]')).toBeNull();
+  });
+
+  it("distinguishes an active illustrated bot from its typing dots", () => {
+    const props = {
+      status: "running",
+      motion: "running" as const,
+      avatarSet: "matte" as const,
+      color: "#3EC5A8",
+    };
+    const view = render(props.color, props.avatarSet, props);
+    expect(view.querySelector('[aria-label="Working"]')).not.toBeNull();
+    act(() => root?.render(<BotAvatar {...props} composing />));
+    expect(view.querySelector("svg")).toBeNull();
+    expect(view.querySelector('[aria-label="Working"]')).toBeNull();
+    expect(view.firstElementChild?.childElementCount).toBe(3);
+  });
 
   // The filled bodies. The clip (no fill) and the gradient shade that give an organic body depth are not bodies.
   const bodies = (view: HTMLElement) =>

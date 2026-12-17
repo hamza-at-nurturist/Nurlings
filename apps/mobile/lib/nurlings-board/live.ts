@@ -1,4 +1,4 @@
-import type { BoardEvent, Bot } from "@rakazo/contracts";
+import type { Bot } from "@rakazo/contracts";
 import type { Viewer } from "@rakazo/core/nurlings-board";
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,12 +9,12 @@ import { subscribeBoard } from "./subscribe";
 
 /**
  * Runs the board subscription while the screen is focused and the app is on screen. `onOpen`
- * fires each time it (re)connects, so the screen can reload what it missed; `onChange` fires for
- * every board event. Only the focused screen holds a connection.
+ * fires each time it (re)connects, so the screen can reload what it missed; `onChange` fires each
+ * time the board changes (the shared "board" Space change, which names no ticket). Only the focused screen holds a connection.
  */
 export function useBoardStream(handlers: {
   onOpen: () => void;
-  onChange: (event: BoardEvent) => void;
+  onChange: () => void;
   onError: (cause: unknown) => void;
 }): void {
   const focused = useIsFocused();
@@ -27,7 +27,7 @@ export function useBoardStream(handlers: {
     void keepBoardSubscribed({
       subscribe: subscribeBoard,
       onOpen: () => ref.current.onOpen(),
-      onEvent: (event) => ref.current.onChange(event as BoardEvent),
+      onEvent: () => ref.current.onChange(),
       onError: (cause) => ref.current.onError(cause),
       signal: controller.signal,
     });

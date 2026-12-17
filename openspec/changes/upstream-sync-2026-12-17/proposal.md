@@ -38,12 +38,12 @@ keeps the next merge cheap.
 
 ### Commit counts
 
-| Group                                                          | Commits                |
-| -------------------------------------------------------------- | ---------------------- |
-| Total in `2bea28f1b..50c5b36a5`                                | 1,231 (1,105 + 126 merges) |
-| Skipped whole (website and Apple Watch only)                   | 12                     |
-| Taken in part (their Exact, Watch, website or changelog slice is left out) | 56         |
-| Taken whole                                                    | 1,037                  |
+| Group                                                                      | Commits                    |
+| -------------------------------------------------------------------------- | -------------------------- |
+| Total in `2bea28f1b..50c5b36a5`                                            | 1,231 (1,105 + 126 merges) |
+| Skipped whole (website and Apple Watch only)                               | 12                         |
+| Taken in part (their Exact, Watch, website or changelog slice is left out) | 56                         |
+| Taken whole                                                                | 1,037                      |
 
 The 12 skipped: 10 `apps/www` marketing commits (footer, homepage, FAQ, docs list, changelog page,
 status link, card grid) and 2 Apple Watch call commits. Two website commits are pure fixes and are
@@ -53,33 +53,33 @@ and their Exact files stay deleted.
 
 ### Taken
 
-| Area                 | Upstream change                                                                                        | Fork notes                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Releases v0.21–v0.33 | Version bumps                                                                                          | `CHANGELOG.md` stays ours.                                                                     |
-| Workspace apps       | App rail, sidebar page pins, Collections (CRM lists, records, board view), Calendar, Bot Mail, New menu, empty states | Opt-in Labs; our board keeps its place (see design).                         |
-| Voice                | GPT Live, Gemini Live, xAI, self-hosted Realtime; bots call the user and phone businesses               | Rebrand any "Rakazo" in call copy and caller names.                                            |
-| Meetings             | Calendar auto-join, CalDAV, in-person recording                                                        | Two new strings name the product; rebranded.                                                   |
-| Desktop / mobile     | Point and Ask, iPhone Home Screen widgets                                                              | Tray, permission and widget copy rebranded.                                                    |
-| Messaging            | Linq WhatsApp/iMessage/RCS/SMS, DB-backed setup UI, per-channel Slack bots, routines from any chat app, delivery receipts | Our Messaging settings and link codes keep working on the new screen.  |
-| Organizations        | Per-bot access and roles, email domains, guests, Space policies, MCP tool limits, unified inbox         | Board mentions and owners follow bot access.                                                   |
-| Skills and tools     | Script-backed skills, skills.sh, sandboxed tool scripts, MCP presets, Device Flow, several MCP accounts | Taken.                                                                                          |
-| Self-hosting         | Admin setup, Vaultwarden, local CLI models, Compose log limits, Postgres wait, API stop grace           | Update button and updater default stay off (decision 3).                                        |
-| Languages            | Arabic, Indonesian, Italian, Ukrainian                                                                 | Brand check covers every locale.                                                               |
-| Security             | Dependency and code security patches                                                                   | Taken.                                                                                          |
-| Live-flow tests      | New flows in `packages/testkit`                                                                        | Taken.                                                                                          |
+| Area                 | Upstream change                                                                                                           | Fork notes                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Releases v0.21–v0.33 | Version bumps                                                                                                             | `CHANGELOG.md` stays ours.                                            |
+| Workspace apps       | App rail, sidebar page pins, Collections (CRM lists, records, board view), Calendar, Bot Mail, New menu, empty states     | Opt-in Labs; our board keeps its place (see design).                  |
+| Voice                | GPT Live, Gemini Live, xAI, self-hosted Realtime; bots call the user and phone businesses                                 | Rebrand any "Rakazo" in call copy and caller names.                   |
+| Meetings             | Calendar auto-join, CalDAV, in-person recording                                                                           | Two new strings name the product; rebranded.                          |
+| Desktop / mobile     | Point and Ask, iPhone Home Screen widgets                                                                                 | Tray, permission and widget copy rebranded.                           |
+| Messaging            | Linq WhatsApp/iMessage/RCS/SMS, DB-backed setup UI, per-channel Slack bots, routines from any chat app, delivery receipts | Our Messaging settings and link codes keep working on the new screen. |
+| Organizations        | Per-bot access and roles, email domains, guests, Space policies, MCP tool limits, unified inbox                           | Board mentions and owners follow bot access.                          |
+| Skills and tools     | Script-backed skills, skills.sh, sandboxed tool scripts, MCP presets, Device Flow, several MCP accounts                   | Taken.                                                                |
+| Self-hosting         | Admin setup, Vaultwarden, local CLI models, Compose log limits, Postgres wait, API stop grace                             | Update button and updater default stay off (decision 3).              |
+| Languages            | Arabic, Indonesian, Italian, Ukrainian                                                                                    | Brand check covers every locale.                                      |
+| Security             | Dependency and code security patches                                                                                      | Taken.                                                                |
+| Live-flow tests      | New flows in `packages/testkit`                                                                                           | Taken.                                                                |
 
 ### Skipped or kept off
 
-| Item                                                                 | What we do                                                                              |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Exact app (`apps/exact`), `release-exact.yml`                        | Stay deleted.                                                                           |
-| Apple Watch (watch calls, complications, watch key)                  | Native sources come in unwired, as before; the server route is inert without a watch.   |
-| App store, footer, marketplace, Creators, affiliate, managed-hosting links; rakazo.com agent discovery | `apps/www` stays ours except the two fixes above.              |
-| Tailscale deploy changes                                             | Not added to our compose files.                                                         |
-| Snap / winget, npm CLI publish, nightly multi-arch images            | Upstream-only.                                                                          |
-| Review bot config (Greptile, CodeRabbit, Qodo)                       | Config files follow upstream; the review workflow stays upstream-only.                  |
-| Upstream avatar packs chooser, mascot accessories, style previews    | Hidden; Glint \| Flat stays the only style setting.                                     |
-| Seat billing, onboarding checkout, starter credits                   | Inert without Stripe settings.                                                          |
+| Item                                                                                                   | What we do                                                                            |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Exact app (`apps/exact`), `release-exact.yml`                                                          | Stay deleted.                                                                         |
+| Apple Watch (watch calls, complications, watch key)                                                    | Native sources come in unwired, as before; the server route is inert without a watch. |
+| App store, footer, marketplace, Creators, affiliate, managed-hosting links; rakazo.com agent discovery | `apps/www` stays ours except the two fixes above.                                     |
+| Tailscale deploy changes                                                                               | Not added to our compose files.                                                       |
+| Snap / winget, npm CLI publish, nightly multi-arch images                                              | Upstream-only.                                                                        |
+| Review bot config (Greptile, CodeRabbit, Qodo)                                                         | Config files follow upstream; the review workflow stays upstream-only.                |
+| Upstream avatar packs chooser, mascot accessories, style previews                                      | Hidden; Glint \| Flat stays the only style setting.                                   |
+| Seat billing, onboarding checkout, starter credits                                                     | Inert without Stripe settings.                                                        |
 
 ## Migrations
 

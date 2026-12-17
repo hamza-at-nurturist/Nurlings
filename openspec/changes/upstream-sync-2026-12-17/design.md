@@ -9,15 +9,15 @@ menu that opens each app's `mobilePath`. Upstream also renamed its board to Task
 
 What we do:
 
-| Piece                    | Fork rule                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Route                    | `/app/board` stays the board's web path and renders `BoardPage`, which returns our `BoardView`. `UpstreamBoardPage` takes the merge and stays unrouted. |
-| Enabled                  | The `board` Lab, or `TICKET_BOARD_ENABLED=true` for every account, as today.                                                                       |
-| Label                    | "Board" (decision 1). One change in `workspaceAppLabel("board")`, so web, desktop and mobile agree.                                                |
-| Order                    | Board first after Chats (decision 2): `board` moves to the front of `WORKSPACE_APPS`.                                                             |
-| Mobile                   | The board's `mobilePath` is `/nurlings/board`, so the workspace menu, like the home header button, opens our screen. Upstream's `/board` stays unlinked. |
-| Mail, Calendar, CRM      | Taken as upstream built them: off until the account turns them on in Labs. They never replace or hide the board.                                  |
-| Ticket deep links        | Unchanged: web `/app/board?ticket=`, mobile `/nurlings/ticket`.                                                                                   |
+| Piece               | Fork rule                                                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Route               | `/app/board` stays the board's web path and renders `BoardPage`, which returns our `BoardView`. `UpstreamBoardPage` takes the merge and stays unrouted.  |
+| Enabled             | The `board` Lab, or `TICKET_BOARD_ENABLED=true` for every account, as today.                                                                             |
+| Label               | "Board" (decision 1). One change in `workspaceAppLabel("board")`, so web, desktop and mobile agree.                                                      |
+| Order               | Board first after Chats (decision 2): `board` moves to the front of `WORKSPACE_APPS`.                                                                    |
+| Mobile              | The board's `mobilePath` is `/nurlings/board`, so the workspace menu, like the home header button, opens our screen. Upstream's `/board` stays unlinked. |
+| Mail, Calendar, CRM | Taken as upstream built them: off until the account turns them on in Labs. They never replace or hide the board.                                         |
+| Ticket deep links   | Unchanged: web `/app/board?ticket=`, mobile `/nurlings/ticket`.                                                                                          |
 
 If the maintainer picks "Tasks" or upstream's order, the label or order change is dropped and
 nothing else moves.
@@ -84,3 +84,23 @@ style setting: the pack chooser and previews are not rendered, and the organic-o
 - `apps/www` stays ours except the two pure fixes in the proposal.
 - New upstream-only workflows get the `github.repository == 'elie222/rakazo'` guard the fork already
   uses.
+
+## Merge notes
+
+Smaller calls made while resolving the merge, kept here so the next sync knows why:
+
+- iOS self-signed build overrides, snap and winget publishing, and the self-hosted support prompt
+  stay out, matching the skipped areas.
+- Board appears once in the rail; it is not repeated in the new Apps menu.
+- The desktop offline window, Point and Ask window titles and the macOS permission prompts (English,
+  Spanish, Polish) take their names from `@nurlings/brand`.
+- Ticket uploads take upstream's streamed upload path; size and type checks are unchanged.
+- The Coolify compose gets the new optional env keys but no updater URL or token; the compose-env
+  test treats that stack as having no updater, which keeps self-update off there.
+- The mobile `preview` profile takes upstream's localhost guard for device builds without joining
+  the release profiles' placeholder checks.
+- Our organic avatars follow the pointer with their own code, so upstream's shared gaze test runs
+  against the logo avatars that still use the shared hook. Reselecting the Default look keeps a
+  bot's accessories, as upstream's "Own shape" does.
+- New links to upstream's self-host docs point at the same pages in our repo's `docs/`.
+- Ratchet baselines grow only for fork files the new upstream ratchets now count.

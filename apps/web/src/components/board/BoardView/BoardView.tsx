@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Bot, TicketListItem, TicketStatus } from "@rakazo/contracts";
-import { isRetryableError, retryDelayMs, WORKING_RUN_STATUSES } from "@rakazo/core";
+import { followStream, WORKING_RUN_STATUSES } from "@rakazo/core";
 import type { QuickAddTicket } from "@rakazo/core/nurlings-board";
 import { boardColumns, isMoveTarget } from "@rakazo/core/nurlings-board";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -46,7 +46,6 @@ export function BoardView() {
   }, [showArchived, reloadArchived]);
 
   useEffect(() => {
-    let currentController: AbortController | undefined;
     let active = true;
     void Promise.all([rpc.tickets.list({}), rpc.bots.list(), rpc.me()])
       .then(([result, owners, me]) => {
@@ -58,53 +57,29 @@ export function BoardView() {
       .catch((cause) => {
         if (active) setError(errorText(cause));
       });
-    let cancelRetry: (() => void) | undefined;
-    void (async () => {
-      while (active) {
-        const controller = new AbortController();
-        currentController = controller;
-        let failure: unknown;
-        try {
-          const stream = await rpc.boards.subscribe(undefined, { signal: controller.signal });
-          if (!active) return;
-          const result = await rpc.tickets.list({});
-          if (!active) return;
-          setTickets(result.tickets);
-          setCommentRefresh((previous) => ({
-            ...previous,
-            "*": (previous["*"] ?? 0) + 1,
-          }));
-          setError("");
-          for await (const event of stream) {
-            if (!active) return;
-            setCommentRefresh((previous) => ({
-              ...previous,
-              [event.ticketId ?? "*"]: (previous[event.ticketId ?? "*"] ?? 0) + 1,
-            }));
-            const result = await rpc.tickets.list({});
+    // Board writes publish the shared "board" Space change; each (re)open sends it once to catch up.
+    const stop = followStream(
+      (signal) => rpc.notifications.subscribe(undefined, { signal }),
+      (frame) => {
+        if (!active || frame.type !== "board") return;
+        setError("");
+        setCommentRefresh((previous) => ({ ...previous, "*": (previous["*"] ?? 0) + 1 }));
+        void rpc.tickets
+          .list({})
+          .then((result) => {
             if (active) setTickets(result.tickets);
-          }
-        } catch (cause) {
-          failure = cause;
-          if (active) setError(errorText(cause));
-        } finally {
-          controller.abort();
-        }
-        if (!active || !isRetryableError(failure)) return;
-        await new Promise<void>((resolve) => {
-          const timer = setTimeout(resolve, retryDelayMs(failure, 1_000));
-          cancelRetry = () => {
-            clearTimeout(timer);
-            resolve();
-          };
-        });
-        cancelRetry = undefined;
-      }
-    })();
+          })
+          .catch((cause) => {
+            if (active) setError(errorText(cause));
+          });
+      },
+      () => {
+        if (active) setError(t`Live board updates are unavailable.`);
+      },
+    );
     return () => {
       active = false;
-      currentController?.abort();
-      cancelRetry?.();
+      stop();
     };
   }, []);
 

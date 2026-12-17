@@ -9,8 +9,12 @@ export const INBOUND_DELIVERY_ROUTES = {
   "POST /api/meetings/events": "the meeting provider’s timestamped body signature",
   "POST /api/v1/email/inbound": "the mail relay's shared secret as a bearer token",
   "ALL /api/v1/messaging/webhook/:provider": "the platform's signature, checked by its adapter",
+  "ALL /api/v1/messaging/webhook/:provider/:installationId":
+    "the platform's signature, checked by its adapter",
   "POST /api/v1/phone/webhook": "the platform's signature, checked by its adapter",
   "POST /api/v1/billing/webhook": "the billing provider's signature, checked by its adapter",
+  "POST /api/phone-calls/events": "the telephony provider's signature over the URL and body",
+  "POST /api/phone-calls/inbound": "the telephony provider's signature over the URL and body",
 } as const satisfies Readonly<Record<string, string>>;
 
 /**
@@ -59,11 +63,18 @@ export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   "GET /api/v1/pages/shared/:token/images/:imageId":
     "public to anyone holding the page's share link, for a picture its current version shows",
   "GET /api/v1/integration-claims": "public: approved claims, read when the marketing site builds",
+  "GET /api/v1/plugin-submissions/approved":
+    "public: approved plugins, read when the marketing site builds",
+  "GET /api/v1/plugin-submissions/:id/share":
+    "public: share page for an approved plugin, when share cards are configured",
+  "GET /api/v1/plugin-submissions/:id/share.jpg":
+    "public: congratulations card image for an approved plugin, when share cards are configured",
   "POST /api/v1/plugin-submissions": "public: anyone may submit a plugin, limited per address",
   "POST /api/v1/plugin-submissions/preview":
     "public: reads a public GitHub repository anonymously, limited per address",
   "GET /api/v1/assets/mermaid.js": "public: a script that is the same for every caller",
   "GET /api/v1/assets/page-runtime.js": "public: a script that is the same for every caller",
+  "GET /api/v1/assets/chart-runtime.js": "public: a script that is the same for every caller",
   "GET /api/v1/openapi.json": "public: the API's description, the same for every caller",
   "GET /.well-known/apple-app-site-association":
     "public: the apps this domain's passkeys work in, from configuration",
@@ -72,6 +83,7 @@ export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   "GET /.well-known/oauth-authorization-server": "public: MCP sign-in server metadata",
   "GET /.well-known/oauth-protected-resource": "public: MCP resource metadata",
   "GET /.well-known/oauth-protected-resource/api/mcp": "public: MCP resource metadata",
+  "POST /api/monitoring/desktop-sso": "public: rate-limited anonymous sign-in diagnostics only",
   "GET /api/monitoring/config": "public: where clients send error reports, from configuration",
   "POST /api/monitoring/tunnel": "public: forwards an error report to the configured project only",
   "POST /api/monitoring/native/:surface/api/0/envelope/":
