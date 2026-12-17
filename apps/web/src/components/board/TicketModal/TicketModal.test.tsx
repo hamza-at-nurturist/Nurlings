@@ -21,7 +21,16 @@ const api = vi.hoisted(() => ({
 const session = vi.hoisted(() => ({
   data: { user: { id: "user-1", name: "Ada", image: null as string | null } },
 }));
-vi.mock("../../../lib/query/rpc", () => ({ rpc: api }));
+vi.mock("../../../lib/query/rpc", () => ({ rpc: api, selectedSpaceId: () => null }));
+// Uploads stream over HTTP; the stand-in records them on the same fake as the other calls.
+vi.mock("../../../lib/pages/artifact-open", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../lib/pages/artifact-open")>()),
+  uploadArtifactFile: (
+    target: { botId: string },
+    _file: Blob,
+    meta: { name: string; mimeType: string },
+  ) => api.artifacts.create({ ...target, name: meta.name, mimeType: meta.mimeType }),
+}));
 vi.mock("../../../lib/bootstrap", () => ({ getMaxUploadSizeBytes: () => undefined }));
 vi.mock("../../../lib/composer/prepare-image", () => ({
   canPrepareImage: () => false,
@@ -60,6 +69,11 @@ vi.mock("@rakazo/ui-web", () => {
       />
     ),
     Badge: (props: ComponentProps<"span">) => <span {...props} />,
+    SectionHeading: ({
+      children,
+      variant: _variant,
+      ...rest
+    }: ComponentProps<"div"> & { variant?: string }) => <div {...rest}>{children}</div>,
     Button: (props: ComponentProps<"button"> & { size?: string }) => {
       const { size: _size, ...rest } = props;
       return <button {...rest} />;

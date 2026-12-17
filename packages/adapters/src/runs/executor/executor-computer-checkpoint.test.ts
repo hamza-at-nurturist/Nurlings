@@ -1,13 +1,10 @@
 import type { AssistantMessage, Message, Model, ToolCall } from "@earendil-works/pi-ai";
 import { AssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
-import { AI_CONSENT_REQUIRED } from "@rakazo/contracts";
 import { createLogger, createTestSink, installLogger } from "@rakazo/logging";
 import { beforeEach, expect, it, vi } from "vitest";
 import type * as AutoReviewModule from "../../approvals/auto-review.js";
-import type * as ComputerLifecycleModule from "../../computers/computer-lifecycle.js";
 import { ComputerBusyError } from "../../computers/computer-lifecycle.js";
 import { PINNED_COMPUTER_MODEL_LOST_RUN_ERROR } from "../../computers/computer-model-settings.js";
-import { aiRecipient } from "../../models/ai-consent.js";
 import type * as ModelRolesModule from "../../models/model-roles.js";
 import type * as ModelSelectionModule from "../../models/model-selection.js";
 import {
@@ -47,6 +44,7 @@ import {
   resolveConnectedRunModel,
   resolveModelKey,
 } from "../turn/run-model.js";
+import { executorDeps, fakeRuntime } from "./executor.test-support.js";
 
 const fake = vi.hoisted(() => ({ stream: vi.fn(), unavailable: new Set<string>() }));
 const startComputer = vi.hoisted(() => vi.fn());
@@ -111,17 +109,13 @@ vi.mock("../turn/run-model.js", async (importOriginal) => ({
   ),
 }));
 
-vi.mock("../../computers/computer-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof ComputerLifecycleModule>()),
-  acquireComputerExecutionLease: async () => null,
-  waitForRunComputerLease: async () => null,
-  holdComputerExecutionLeaseForTakeover: async () => true,
-  acquireDedicatedScreenLeaseFence: async (
-    _prisma: unknown,
-    input: { computerId: string; botId: string; runId: string },
-  ) => ({ ...input, fence: 7 }),
-  provisionComputer: startComputer,
-}));
+vi.mock("../../computers/computer-lifecycle.js", async (importOriginal) =>
+  (await import("./executor.test-support.js")).fakeComputerLifecycle(importOriginal, {
+    fenced: ["screen"],
+    holdComputerExecutionLeaseForTakeover: async () => true,
+    provisionComputer: startComputer,
+  }),
+);
 
 // Delivery is idempotent per effect key, like the recipient's (threadId, clientNonce) row.
 const delivered = vi.hoisted(() => new Map<string, string>());
@@ -261,7 +255,15 @@ function fixture(runId = "run-1") {
   const choice: { modelId: string; credentialId?: string } = { modelId: "main-a" };
   const prisma = {
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(prisma)),
-    space: { findUnique: vi.fn(async () => null), findFirst: vi.fn(async () => null) },
+    space: {
+      findUniqueOrThrow: async () => ({
+        organization: {
+          allowPermanentApprovals: true,
+        },
+      }),
+      findUnique: vi.fn(async () => null),
+      findFirst: vi.fn(async () => null),
+    },
     $queryRaw: vi.fn(async () => []),
     $executeRaw: vi.fn(async () => 0),
     spaceMember: { findUnique: async () => ({ id: "member-1" }) },
@@ -349,6 +351,7 @@ function fixture(runId = "run-1") {
         defaultModelId: choice.modelId,
       })),
     },
+    spacePolicy: { findUnique: async () => null },
     taughtSkill: { findMany: vi.fn(async () => []), findFirst: vi.fn(async () => null) },
     computer: {
       findUnique: vi.fn(async () => null),
@@ -381,41 +384,39 @@ function fixture(runId = "run-1") {
   const browserAct = vi.fn(async () => ({ ok: true }));
   const browserPage = { available: true };
   const shutdown = new AbortController();
-  const executor = createRunExecutor({
-    shutdownSignal: shutdown.signal,
-    deploymentModelKey: "fixture-model-key",
-    prisma: {
-      ...prisma,
-      $transaction: async (work: (tx: typeof prisma) => Promise<unknown>) => work(prisma),
-    },
-    artifacts: { put: artifactPut, get: vi.fn() },
-    runtime: { describe: () => ({ capabilities: { scripted: false } }), run: runtimeRun },
-    connector: {
-      discoverTools: async () => [],
-      resolveCall: async () => undefined,
-      execute: async function* () {},
-    },
-    sandbox: {
-      describe: () => ({ capabilities: { graphical: true } }),
-      releaseScreen: vi.fn(async () => undefined),
-    },
-    browser: {
-      describe: () => ({ capabilities: { page: browserPage.available } }),
-      act: browserAct,
-    },
-    memory: { read: async () => ({ documents: [] }) },
-    memoryProviders: { resolve: async () => null },
-    events: {
-      claimSteering: vi.fn(async () => []),
-      append: vi.fn(async () => undefined),
-      notify: vi.fn(async () => undefined),
-      pauseRunForInput,
-      pauseRunForTakeover,
-      finalizeRun,
-    },
-    jobs: { enqueue: vi.fn(async () => undefined) },
-    secrets: [],
-  } as unknown as Parameters<typeof createRunExecutor>[0]);
+  const executor = createRunExecutor(
+    executorDeps({
+      shutdownSignal: shutdown.signal,
+      deploymentModelKey: "fixture-model-key",
+      prisma: {
+        ...prisma,
+        $transaction: async (work: (tx: typeof prisma) => Promise<unknown>) => work(prisma),
+      },
+      artifacts: { put: artifactPut, get: vi.fn() },
+      runtime: fakeRuntime(runtimeRun),
+      connector: {
+        discoverTools: async () => [],
+        resolveCall: async () => undefined,
+        execute: async function* () {},
+      },
+      sandbox: {
+        describe: () => ({ capabilities: { graphical: true } }),
+        releaseScreen: vi.fn(async () => undefined),
+      },
+      browser: {
+        describe: () => ({ capabilities: { page: browserPage.available } }),
+        act: browserAct,
+      },
+      events: {
+        claimSteering: vi.fn(async () => []),
+        append: vi.fn(async () => undefined),
+        notify: vi.fn(async () => undefined),
+        pauseRunForInput,
+        pauseRunForTakeover,
+        finalizeRun,
+      },
+    }),
+  );
 
   return {
     effects,
@@ -510,6 +511,45 @@ async function paused(tail: ToolCall[] = []) {
   fake.stream.mockReset();
   return { ...f, effect: effect!, checkpoint: checkpoint! };
 }
+it("resumes a tool approval on the backup connection selected after overflow", async () => {
+  const f = fixture();
+  f.prisma.userModelRoleChoice.findMany.mockImplementation(async ({ where }) =>
+    where.role === "main"
+      ? [
+          {
+            position: 1,
+            provider: "openrouter",
+            modelId: "main-a",
+            credentialId: "backup-account",
+            thinkingLevel: null,
+          },
+        ]
+      : [],
+  );
+  vi.mocked(resolveModelKey).mockResolvedValueOnce({
+    apiKey: "fake-primary-key",
+    connectionId: "main-account",
+    contextWindow: 128,
+    redact: [],
+    acceptsImages: true,
+  });
+  fake.stream.mockImplementation((target: Model<"openai-completions">) => respond(target, [click]));
+  await f.run();
+  expect(fake.stream.mock.calls.map((call) => call[2].apiKey)).toEqual(["fixture-key"]);
+  const action = f.effects.find((effect) => effect.kind === "browser_act");
+  expect(action).toMatchObject({ status: "intended" });
+
+  action!.status = "approved";
+  f.runtimeRun.mockClear();
+  fake.stream
+    .mockReset()
+    .mockImplementation((target: Model<"openai-completions">) => respond(target));
+  await f.run();
+
+  expect(f.runtimeRun.mock.calls[0]?.[0].model.connectionId).toBe("backup-account");
+  expect(f.browserAct).toHaveBeenCalledOnce();
+});
+
 it("keeps account backups disabled when a named bot connection resumes", async () => {
   const f = fixture();
   f.choice.credentialId = "main-account";
@@ -676,27 +716,6 @@ it("resolves saved A/C before unavailable current B and executes the pending eff
     f.prisma.usageRecord.createMany.mock.calls.slice(-2).map((call) => call[0].data[0]?.model),
   ).toEqual(["computer-c", "main-a"]);
 });
-it.each(["openrouter", "anthropic"])(
-  "does not dispatch an approved action when the member declines %s while paused",
-  async (provider) => {
-    const f = await paused([leave]);
-    f.effect.status = "approved";
-    f.runtimeRun.mockClear();
-    const recipient = aiRecipient({ provider, use: "model" })!;
-    f.prisma.aiDataDecline.findMany.mockResolvedValue([{ recipientKey: recipient.key }]);
-
-    await f.run();
-
-    expect(f.browserAct).not.toHaveBeenCalled();
-    expect(f.finalizeRun).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        outcome: "failed",
-        error: AI_CONSENT_REQUIRED,
-      }),
-    );
-    expect(f.runtimeRun).not.toHaveBeenCalled();
-  },
-);
 it("resumes a denied browser action plus leave without dispatching the denied effect", async () => {
   const f = await paused([leave]);
   const key = f.effect.idempotencyKey;

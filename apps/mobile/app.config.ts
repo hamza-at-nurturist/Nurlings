@@ -1,3 +1,4 @@
+import { isLoopbackAddress, isLoopbackHost, normalizeHost } from "@rakazo/contracts/network-host";
 import type { ConfigContext, ExpoConfig } from "expo/config";
 // Expo loads this file with Node's type stripping, which needs the explicit extension that
 // TypeScript only allows with allowImportingTsExtensions.
@@ -10,25 +11,13 @@ const RELEASE_PROFILES = new Set([
   "android-preview-apk",
   "diagnostic",
 ]);
+/** EAS profiles that install on physical devices, so they need a reachable API URL. */
+const DEVICE_PROFILES = new Set([...RELEASE_PROFILES, "preview"]);
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  if (RELEASE_PROFILES.has(process.env.EAS_BUILD_PROFILE ?? "")) {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL;
-    if (!apiUrl) {
-      throw new Error(
-        "EXPO_PUBLIC_API_URL must be set in the EAS production environment before building a release.",
-      );
-    }
-
-    let parsed: URL;
-    try {
-      parsed = new URL(apiUrl);
-    } catch {
-      throw new Error("EXPO_PUBLIC_API_URL must be a valid URL.");
-    }
-    if (parsed.protocol !== "https:") {
-      throw new Error("EXPO_PUBLIC_API_URL must use HTTPS for production builds.");
-    }
+  const releaseContext = releaseApiUrlContext();
+  if (releaseContext) {
+    assertDeviceApiUrl(process.env.EXPO_PUBLIC_API_URL, releaseContext);
   }
 
   let result = brandExpoConfig(config as ExpoConfig);
@@ -95,6 +84,58 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return result;
 };
 
+/** Identifies EAS device profiles and Xcode iOS device Release builds that need a live API URL. */
+function releaseApiUrlContext(): string | null {
+  const profile = env("EAS_BUILD_PROFILE");
+  if (profile && DEVICE_PROFILES.has(profile)) {
+    return `EAS ${profile} environment`;
+  }
+  if (process.env.CONFIGURATION === "Release" && process.env.PLATFORM_NAME === "iphoneos") {
+    return "Xcode iOS device Release build";
+  }
+  return null;
+}
+
+function assertDeviceApiUrl(rawApiUrl: string | undefined, releaseContext: string): void {
+  const apiUrl = rawApiUrl?.trim();
+  if (!apiUrl) {
+    throw new Error(
+      `EXPO_PUBLIC_API_URL must be set in the ${releaseContext} before building for physical devices.`,
+    );
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(apiUrl);
+  } catch {
+    throw new Error("EXPO_PUBLIC_API_URL must be a valid URL.");
+  }
+
+  if (parsed.protocol !== "https:") {
+    throw new Error("EXPO_PUBLIC_API_URL must use HTTPS for physical-device builds.");
+  }
+
+  // Match the mobile client's endpoint normalizer, which requires an explicit `https://` prefix;
+  // WHATWG `new URL()` accepts forms like `https:app.example.com` or `https:///host` that fail
+  // runtime normalization or native URL parsing and fall back to localhost.
+  if (/\s/.test(rawApiUrl ?? "") || !/^https:\/\/[^/\\]/i.test(apiUrl) || !parsed.hostname) {
+    throw new Error("EXPO_PUBLIC_API_URL must be a valid https:// URL.");
+  }
+
+  const host = normalizeHost(parsed.hostname);
+  if (
+    isLoopbackHost(host) ||
+    isLoopbackAddress(parsed.hostname) ||
+    host === "0.0.0.0" ||
+    host === "::" ||
+    host === "::ffff:0:0"
+  ) {
+    throw new Error(
+      "EXPO_PUBLIC_API_URL must not target localhost or a loopback address for physical-device builds.",
+    );
+  }
+}
+
 /** The default server's host when native passkeys can use it: HTTPS and a domain name. */
 function passkeyRpId(apiUrl: string | undefined): string | null {
   let url: URL;
@@ -107,4 +148,9 @@ function passkeyRpId(apiUrl: string | undefined): string | null {
   if (url.protocol !== "https:" || !host.includes(".")) return null;
   if (host.startsWith("[") || /^\d+(\.\d+){3}$/.test(host)) return null;
   return host;
+}
+
+function env(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value || undefined;
 }

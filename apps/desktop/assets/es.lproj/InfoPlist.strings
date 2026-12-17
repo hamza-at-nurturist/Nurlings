@@ -1,2 +1,10 @@
 "NSMicrophoneUsageDescription" = "Nurlings usa el micrófono para el dictado y las llamadas de voz con tus Nurlings.";
 "NSSpeechRecognitionUsageDescription" = "Nurlings convierte lo que dices en texto para el dictado y las llamadas de voz con tus Nurlings.";
+"NSCalendarsFullAccessUsageDescription" = "Permite que Nurlings lea y añada eventos en los calendarios que elijas para tus Nurlings.";
+"NSCalendarsUsageDescription" = "Permite que Nurlings lea y añada eventos en los calendarios que elijas para tus Nurlings.";
+"NSRemindersFullAccessUsageDescription" = "Permite que Nurlings lea, añada y complete recordatorios en las listas que elijas para tus Nurlings.";
+"NSRemindersUsageDescription" = "Permite que Nurlings lea, añada y complete recordatorios en las listas que elijas para tus Nurlings.";
+"NSContactsUsageDescription" = "Permite que Nurlings busque personas en tus contactos para tus Nurlings.";
+"NSAppleEventsUsageDescription" = "Permite que Nurlings use las apps de tu Mac para tus Nurlings cuando confirmes cada solicitud.";
+"NSLocationUsageDescription" = "Permite que Nurlings comparta tu ubicación con tus Nurlings cuando lo apruebes.";
+"NSLocationWhenInUseUsageDescription" = "Permite que Nurlings comparta tu ubicación con tus Nurlings cuando lo apruebes.";

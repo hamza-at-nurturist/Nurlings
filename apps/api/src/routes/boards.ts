@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { approveTicket, commentTicket, createTicket, updateTicket } from "@rakazo/adapters";
-import type { BoardEvent, TicketAttachment } from "@rakazo/contracts";
+import type { TicketAttachment } from "@rakazo/contracts";
 import { parseTicketRef, TICKET_COMPLETED_STATUSES } from "@rakazo/contracts";
 import { escapeSearchWildcards } from "@rakazo/core";
 import type { Board as BoardRow, Prisma, PrismaClient } from "@rakazo/db";
@@ -21,7 +21,6 @@ import {
 } from "@rakazo/db";
 import { resolveSendAttachments } from "../content/artifacts.js";
 import type { RouterContext } from "./context.js";
-import { HEARTBEAT, withHeartbeats } from "./shared.js";
 
 async function resolveSpaceBoard(
   prisma: PrismaClient,
@@ -96,17 +95,6 @@ export function boardsRoutes(ctx: RouterContext) {
           row = await deps.prisma.board.update({ where: { id: board.id }, data });
         }
         return toBoardDto(row);
-      }),
-      subscribe: boardEnabled.boards.subscribe.handler(async function* ({ context }) {
-        const spaceId = context.actor.spaceId;
-        // Board signals are transient, so a heartbeat stands in for liveness and
-        // gives the client a periodic catch-up reload if a push was missed.
-        const events = withHeartbeats(context, (signal) =>
-          deps.boardEvents.follow(spaceId, signal),
-        );
-        for await (const next of events) {
-          yield next === HEARTBEAT ? { spaceId, createdAt: new Date().toISOString() } : next;
-        }
       }),
     },
     tickets: {
@@ -202,7 +190,7 @@ export function boardsRoutes(ctx: RouterContext) {
         });
         if (!ticket) throw new ORPCError("NOT_FOUND", { message: "Ticket not found." });
         await deps.prisma.ticket.delete({ where: { id: ticket.id } });
-        await deps.boardEvents.notify(spaceId, { boardId: ticket.boardId }).catch(() => undefined);
+        await deps.boardEvents.notify(spaceId).catch(() => undefined);
         return { ok: true as const };
       }),
       approve: boardEnabled.tickets.approve.handler(async ({ context, input }) => {
@@ -229,6 +217,8 @@ export function boardsRoutes(ctx: RouterContext) {
               context.actor,
               ticket.assigneeBotId,
               input.artifactIds,
+              // A ticket is shared with the whole space, so a member's private file never goes on it.
+              null,
             )
           ).blocks;
         }

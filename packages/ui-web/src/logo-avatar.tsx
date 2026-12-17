@@ -11,6 +11,7 @@ import { botEyeColor, tokens } from "@rakazo/ui-tokens";
 import type { CSSProperties } from "react";
 import { memo, useId, useMemo } from "react";
 import { useAvatarFinish } from "./avatar-finish.js";
+import { useAvatarGaze } from "./hooks/use-avatar-gaze.js";
 import { useAvatarMotionVisibility } from "./hooks/use-avatar-motion-visibility.js";
 import { useLogoAvatarLayers } from "./hooks/use-logo-avatar-layers.js";
 import { cn } from "./lib/utils.js";
@@ -19,6 +20,9 @@ import "./logo-avatar.css";
 
 /** Generated vector logo renderer. BotAvatar owns set selection and custom images. */
 const eyes = LOGO_AVATAR_EYES;
+const VIEWBOX_WIDTH = Number(LOGO_AVATAR_VIEWBOX.split(" ")[2]);
+/** The point between the eyes, which a turned head narrows them around. */
+const EYES_ORIGIN = `${(eyes.leftCx + eyes.rightCx) / 2}px ${eyes.cy}px`;
 
 export const LogoAvatar = memo(function LogoAvatar({
   activity = "idle",
@@ -58,6 +62,15 @@ export const LogoAvatar = memo(function LogoAvatar({
     activity,
     canMove && visible && !reducedMotion,
     canMove,
+  );
+  // Only the newest layer turns, once it is the idle one.
+  const newest = layers.at(-1);
+  const gazeKey = newest?.key;
+  useAvatarGaze(
+    ref,
+    canMove && visible && !reducedMotion && activity === "idle" && newest?.activity === "idle",
+    VIEWBOX_WIDTH,
+    gazeKey,
   );
   const eyeInk = logoAvatarEyeInk(traits.color, tokens);
   return (
@@ -122,7 +135,10 @@ export const LogoAvatar = memo(function LogoAvatar({
               if (event.target === event.currentTarget) finish(layer.key, event.animationName);
             }}
           >
-            <g className="logo-avatar-body">
+            <g
+              className="logo-avatar-body"
+              data-avatar-gaze={layer.key === gazeKey ? "head" : undefined}
+            >
               <g transform={`translate(0 ${LOGO_AVATAR_BODY_Y})`}>
                 <LogoAvatarBody
                   id={`${id}-${layer.key}`}
@@ -130,7 +146,11 @@ export const LogoAvatar = memo(function LogoAvatar({
                   originalOrange={traits.originalOrange}
                   flat={flat}
                 />
-                <g className="logo-avatar-gaze">
+                <g
+                  className="logo-avatar-gaze"
+                  data-avatar-gaze={layer.key === gazeKey ? "eyes" : undefined}
+                  style={{ transformOrigin: EYES_ORIGIN }}
+                >
                   <g className="logo-avatar-scan">
                     {[eyes.leftCx, eyes.rightCx].map((x, index) => (
                       <g

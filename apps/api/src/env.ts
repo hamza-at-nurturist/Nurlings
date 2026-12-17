@@ -26,7 +26,7 @@ import {
   workspaceSaveLimits,
 } from "@rakazo/adapters";
 import type { OidcConfig, SocialAuthConfig } from "@rakazo/auth";
-import { oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
+import { API_KEY_RATE_LIMIT, oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
 import type { LabFeature, MinimumClientBuilds, NavLink } from "@rakazo/contracts";
 import {
   isPrivateNetworkHost,
@@ -39,6 +39,7 @@ import {
   attachmentCountFromEnv,
   parseEnvFlag,
   phoneCallSettings,
+  positiveIntFromEnv,
   SIGNUPS_ENABLED_VALUES,
   signupsOpen,
   uploadSizeFromEnv,
@@ -57,6 +58,7 @@ import {
 import { getLogger, monitoringPseudonymSecret } from "@rakazo/logging";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { parseCreditCodes } from "./billing/credit-codes.js";
+import { MAX_API_KEYS_PER_ACCOUNT } from "./bot-access/api-key-routes.js";
 import type { DeploymentVoice } from "./voice/deployment-config.js";
 import { deploymentVoiceFromEnv } from "./voice/deployment-config.js";
 
@@ -73,8 +75,10 @@ export interface AppEnv extends MessagingEnvironmentValues {
   social?: SocialAuthConfig;
   /** Bearer token the identity provider presents to provision accounts over SCIM. */
   scimBearerToken?: string;
+  enrollmentOrganizationId?: string;
   nodeEnv: string;
   desktopStackToken?: string;
+  desktopPhonePairing?: boolean;
   databaseUrl: string;
   realtimeDatabaseUrl: string;
   authSecret: string;
@@ -96,6 +100,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   clientIpHeader: string;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
+  blockDisposableEmails?: boolean;
   encryptionKey: string;
   contentEncryption: boolean;
   dataDir: string;
@@ -123,10 +128,18 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** What one computer save may copy; the worker reads the same setting. */
   workspaceSaveLimits: WorkspaceExportLimits;
   maxAttachmentsPerMessage: number;
+  /** Maximum API keys one account may hold (MAX_API_KEYS_PER_ACCOUNT, default 50). */
+  maxApiKeysPerAccount: number;
+  /** Requests one API key or MCP OAuth client may make per minute (API_KEY_REQUESTS_PER_MINUTE, default 60). */
+  apiKeyRequestsPerMinute: number;
   /** Bot replies longer than this are read aloud as a summary; unset reads every reply in full. */
   voiceSummaryMinChars: number | undefined;
   sandboxSupervisorUrl: string;
   sandboxSupervisorToken: string | undefined;
+  /** Opt-in private URL of the Compose updater sidecar (RAKAZO_UPDATER_URL). */
+  updaterUrl: string | undefined;
+  /** Shared bearer token for the updater sidecar (RAKAZO_UPDATER_TOKEN). */
+  updaterToken: string | undefined;
   screenProxySecret: string;
   sandboxProvider: string;
   cloudAgentProvider: string;
@@ -146,6 +159,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   composioApiKey: string | undefined;
   /** Optional integrations.sh-compatible catalog base URL. */
   integrationsCatalogUrl: string | undefined;
+  pluginShareCardsUrl: string | undefined;
   pipedreamClientId: string | undefined;
   pipedreamClientSecret: string | undefined;
   pipedreamProjectId: string | undefined;
@@ -256,10 +270,27 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       throw new Error("OIDC_ISSUER must be an HTTPS issuer URL");
     }
   }
+  // Some providers publish client-scoped keys under a non-standard discovery document; the
+  // issuer above still binds the verified ID token.
+  const discoveryUrl = optional(source.OIDC_DISCOVERY_URL);
+  if (discoveryUrl) {
+    try {
+      const url = new URL(discoveryUrl);
+      if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash)
+        throw new Error();
+    } catch {
+      throw new Error("OIDC_DISCOVERY_URL must be an HTTPS URL");
+    }
+    if (!issuer || !clientId || !clientSecret)
+      throw new Error(
+        "OIDC_DISCOVERY_URL requires OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET",
+      );
+  }
   for (const key of [
     "RAKAZO_FIRST_ACCOUNT_SETUP",
     "AUTH_PASSWORD_ENABLED",
     "AUTH_BREACHED_PASSWORD_CHECK_ENABLED",
+    "BLOCK_DISPOSABLE_EMAILS",
     "OIDC_ALLOW_SIGNUP_BYPASS",
   ]) {
     const value = source[key];
@@ -297,6 +328,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
           issuer,
           clientId,
           clientSecret,
+          discoveryUrl,
           name: optional(source.OIDC_NAME) ?? "SSO",
           scopes: (optional(source.OIDC_SCOPES) ?? "openid email profile")
             .split(/[\s,]+/)
@@ -317,6 +349,16 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   const scimBearerToken = optional(source.SCIM_BEARER_TOKEN);
   if (scimBearerToken && (scimBearerToken.length < 32 || /\s/.test(scimBearerToken)))
     throw new Error("SCIM_BEARER_TOKEN must be at least 32 characters with no spaces");
+  const enrollmentOrganizationId = optional(source.AUTH_ENROLLMENT_ORGANIZATION_ID);
+  if (
+    enrollmentOrganizationId &&
+    ((!oidc && !scimBearerToken) ||
+      source.RAKAZO_DESKTOP_STACK_TOKEN ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(enrollmentOrganizationId))
+  )
+    throw new Error(
+      "AUTH_ENROLLMENT_ORGANIZATION_ID requires one organization ID and self-hosted OIDC or SCIM",
+    );
   const authSecret = resolveAuthSecret(source);
   const webOrigin = webOriginFromEnv(source);
   const sandboxProvider = resolveSandboxProvider(source);
@@ -329,10 +371,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     oidc,
     social,
     scimBearerToken,
+    enrollmentOrganizationId,
     nodeEnv: source.NODE_ENV ?? "",
     databaseUrl: required(source, "DATABASE_URL"),
     realtimeDatabaseUrl: source.REALTIME_DATABASE_URL ?? required(source, "DATABASE_URL"),
     desktopStackToken: optional(source.RAKAZO_DESKTOP_STACK_TOKEN),
+    desktopPhonePairing: source.RAKAZO_DESKTOP_PHONE_PAIRING === "true",
     authSecret,
     authUrl: absoluteHttpOrigin(source.BETTER_AUTH_URL, webOrigin, "BETTER_AUTH_URL"),
     webOrigin,
@@ -352,6 +396,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     firstAccountSetup,
     signupsEnabled: source.SIGNUPS_ENABLED,
     signupAllowlist: source.SIGNUP_ALLOWLIST,
+    blockDisposableEmails: source.BLOCK_DISPOSABLE_EMAILS === "true",
     encryptionKey: resolveEncryptionKey(source),
     contentEncryption: resolveContentEncryption(source),
     dataDir: source.DATA_DIR ?? "./data",
@@ -367,6 +412,18 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     maxUploadSizeBytes: uploadSizeFromEnv(source),
     workspaceSaveLimits: workspaceSaveLimits(source),
     maxAttachmentsPerMessage: attachmentCountFromEnv(source),
+    maxApiKeysPerAccount: positiveIntFromEnv(
+      "MAX_API_KEYS_PER_ACCOUNT",
+      source.MAX_API_KEYS_PER_ACCOUNT,
+      MAX_API_KEYS_PER_ACCOUNT,
+      2_147_483_647,
+    ),
+    apiKeyRequestsPerMinute: positiveIntFromEnv(
+      "API_KEY_REQUESTS_PER_MINUTE",
+      source.API_KEY_REQUESTS_PER_MINUTE,
+      API_KEY_RATE_LIMIT.maxRequests,
+      2_147_483_647,
+    ),
     deploymentVoice: deploymentVoiceFromEnv(
       source.DEPLOYMENT_VOICE,
       source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
@@ -375,6 +432,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     sandboxSupervisorUrl: source.SANDBOX_SUPERVISOR_URL ?? "http://127.0.0.1:7091",
     sandboxSupervisorToken:
       sandboxProvider === "docker" ? resolveSupervisorToken(source) : undefined,
+    updaterUrl: updaterUrlFromEnv(source.RAKAZO_UPDATER_URL),
+    updaterToken: optional(source.RAKAZO_UPDATER_TOKEN),
     screenProxySecret: resolveScreenProxySecret(source),
     sandboxProvider,
     cloudAgentProvider,
@@ -394,6 +453,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     },
     composioApiKey: source.COMPOSIO_API_KEY,
     integrationsCatalogUrl: optional(source.INTEGRATIONS_CATALOG_URL),
+    pluginShareCardsUrl: optional(source.PLUGIN_SHARE_CARDS_URL),
     pipedreamClientId: optional(source.PIPEDREAM_CLIENT_ID),
     pipedreamClientSecret: optional(source.PIPEDREAM_CLIENT_SECRET),
     pipedreamProjectId: optional(source.PIPEDREAM_PROJECT_ID),
@@ -523,6 +583,21 @@ function applePrivateKey(source: NodeJS.ProcessEnv): string | undefined {
   } catch (cause) {
     throw new Error("APPLE_PRIVATE_KEY_FILE could not be read", { cause });
   }
+}
+
+function updaterUrlFromEnv(raw: string | undefined): string | undefined {
+  const value = optional(raw);
+  if (!value) return undefined;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
+  }
+  return value.replace(/\/+$/, "");
 }
 
 function optional(value: string | undefined): string | undefined {

@@ -2,11 +2,12 @@ import { useLingui } from "@lingui/react/macro";
 import type { AccountChatPreferencesPatch, BotAvatarFinish } from "@rakazo/contracts";
 import { APP_LOCALE_LABELS } from "@rakazo/core";
 import { appIconLabel } from "@rakazo/i18n/app-icon";
+import { serverAdminCopy } from "@rakazo/i18n/server-admin";
+import * as Clipboard from "expo-clipboard";
 import * as Notifications from "expo-notifications";
 import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Alert, AppState, Platform, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, AppState, Platform, Text, View } from "react-native";
 import { supportsComposerHardwareEnter } from "../../components/composer/composer-keyboard";
 import { NativeSegmentedControl } from "../../components/native/native-segmented-control";
 import {
@@ -14,8 +15,8 @@ import {
   SettingsLabel,
   SettingsRow,
   SettingsSwitch,
-  useStackedSettings,
 } from "../../components/settings/settings-group";
+import { SettingsScreen } from "../../components/settings/settings-screen";
 import { currentApiBase, selectedSpaceId } from "../../lib/api/api";
 import { useLiveStream } from "../../lib/api/roster-signals";
 import { loadSessionToken } from "../../lib/api/session";
@@ -35,7 +36,6 @@ import {
   subscribeComposerModelPicker,
 } from "../../lib/composer/composer-model-picker-preference";
 import { useUiLocale } from "../../lib/i18n/i18n";
-import { useSideInsets } from "../../lib/layout/side-insets";
 import {
   getHapticsEnabled,
   loadHapticsPreference,
@@ -70,19 +70,20 @@ import { createQueuedSave } from "../../lib/query/queued-save";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { ACCOUNT_SETTINGS } from "../../lib/query/settings-target";
 import { createSettingsPageStyles } from "../../lib/settings/settings-page-styles";
+import { useOrganizations } from "../../lib/spaces/organizations";
 
 let hapticsSaveVersion = 0;
 
 export default function General() {
-  const sideInsets = useSideInsets();
   const { t } = useLingui();
   const locale = useUiLocale();
   const router = useRouter();
   const styles = useThemedStyles(createSettingsPageStyles);
-  const stacked = useStackedSettings();
   // Read on every visit, so a failed read retries when the page is shown again.
+  const organizations = useOrganizations().data?.organizations;
   const meRead = accountRpcQuery("me");
   const { data: me, isLoading: loadingAccount } = useScreenQuery(meRead);
+  const admin = me?.serverAdminSetup && serverAdminCopy(me.serverAdminSetup, me.email);
   useLiveStream(useIsFocused());
   const botStyle = useSave({
     target: ACCOUNT_SETTINGS,
@@ -239,169 +240,209 @@ export default function General() {
   }
 
   return (
-    <SafeAreaView edges={["bottom"]} style={styles.screen}>
-      <ScrollView
-        style={sideInsets}
-        contentContainerStyle={[styles.content, stacked && styles.compactContent]}
-        contentInsetAdjustmentBehavior="automatic"
-      >
-        <View accessibilityLabel={t`Appearance`} style={styles.section}>
-          <SettingsLabel>{t`Appearance`}</SettingsLabel>
+    <SettingsScreen>
+      <View accessibilityLabel={t`Appearance`} style={styles.section}>
+        <SettingsLabel>{t`Appearance`}</SettingsLabel>
+        <NativeSegmentedControl
+          accessibilityLabel={t`Appearance`}
+          onChange={(value) => void setAppearancePreference(value)}
+          options={[
+            { value: "system", label: t`System` },
+            { value: "light", label: t`Light` },
+            { value: "dark", label: t`Dark` },
+          ]}
+          value={appearance}
+        />
+      </View>
+
+      {me ? (
+        // Glint | Flat is the fork's only bot style setting; upstream's packs and Custom stay hidden.
+        <View accessibilityLabel={t`Bot style`} style={styles.section}>
+          <SettingsLabel>{t`Bot style`}</SettingsLabel>
           <NativeSegmentedControl
-            accessibilityLabel={t`Appearance`}
-            onChange={(value) => void setAppearancePreference(value)}
+            accessibilityLabel={t`Bot style`}
+            disabled={botStyle.pending}
+            onChange={updateBotStyle}
             options={[
-              { value: "system", label: t`System` },
-              { value: "light", label: t`Light` },
-              { value: "dark", label: t`Dark` },
+              { value: "glint", label: t`Glint` },
+              { value: "flat", label: t`Flat` },
             ]}
-            value={appearance}
+            value={(botStyle.pending ? botStyle.input : me.botAvatarFinish) ?? "glint"}
           />
         </View>
+      ) : null}
 
-        {me ? (
-          <View accessibilityLabel={t`Bot style`} style={styles.section}>
-            <SettingsLabel>{t`Bot style`}</SettingsLabel>
-            <NativeSegmentedControl
-              accessibilityLabel={t`Bot style`}
-              disabled={botStyle.pending}
-              onChange={updateBotStyle}
-              options={[
-                { value: "glint", label: t`Glint` },
-                { value: "flat", label: t`Flat` },
-              ]}
-              value={(botStyle.pending ? botStyle.input : me.botAvatarFinish) ?? "glint"}
-            />
-          </View>
-        ) : null}
-
+      {admin ? (
         <SettingsGroup>
           <SettingsRow
-            accessibilityRole="button"
-            accessibilityLabel={t`Language`}
-            accessibilityValue={{ text: APP_LOCALE_LABELS[locale] }}
-            chevron="right"
-            onPress={() => router.push("/language")}
-            title={t`Language`}
-            value={APP_LOCALE_LABELS[locale]}
+            title={admin.title}
+            detail={admin.detail}
+            onPress={
+              admin.command
+                ? () => {
+                    const command = admin.command;
+                    if (!command) return;
+                    Alert.alert(admin.action, [admin.instructions, command].join("\n\n"), [
+                      { text: t`Cancel`, style: "cancel" },
+                      {
+                        text: t`Copy command`,
+                        onPress: () =>
+                          void Clipboard.setStringAsync(command).catch(() =>
+                            Alert.alert(t`Couldn't copy command`),
+                          ),
+                      },
+                    ]);
+                  }
+                : undefined
+            }
+            chevron={admin.command ? "right" : undefined}
           />
-          {appIcon?.supported ? (
-            <SettingsRow
-              accessibilityRole="button"
-              accessibilityLabel={t`App icon`}
-              accessibilityValue={{ text: appIconLabel(appIcon.icon) }}
-              chevron="right"
-              onPress={() => router.push("/app-icon")}
-              title={t`App icon`}
-              value={appIconLabel(appIcon.icon)}
-            />
-          ) : null}
-          <SettingsSwitch label={t`Haptics`} value={hapticsEnabled} onChange={updateHaptics} />
         </SettingsGroup>
+      ) : null}
+      <SettingsGroup>
+        <SettingsRow
+          accessibilityRole="button"
+          accessibilityLabel={t`Language`}
+          accessibilityValue={{ text: APP_LOCALE_LABELS[locale] }}
+          chevron="right"
+          onPress={() => router.push("/language")}
+          title={t`Language`}
+          value={APP_LOCALE_LABELS[locale]}
+        />
+        {appIcon?.supported ? (
+          <SettingsRow
+            accessibilityRole="button"
+            accessibilityLabel={t`App icon`}
+            accessibilityValue={{ text: appIconLabel(appIcon.icon) }}
+            chevron="right"
+            onPress={() => router.push("/app-icon")}
+            title={t`App icon`}
+            value={appIconLabel(appIcon.icon)}
+          />
+        ) : null}
+        <SettingsSwitch label={t`Haptics`} value={hapticsEnabled} onChange={updateHaptics} />
+      </SettingsGroup>
 
-        {Platform.OS === "android" ? (
-          <SettingsGroup accessibilityLabel={t`Notifications`} label={t`Notifications`}>
-            {notificationPermission === "denied" ? (
-              <SettingsRow
-                accessibilityRole="button"
-                detail={t`Android blocked notifications.`}
-                onPress={() => void openLiveNotificationSettings()}
-                title={t`Notifications`}
-              />
-            ) : null}
-            <SettingsSwitch
-              label={t`Live working status`}
-              value={notifications.liveConnection}
-              disabled={!notificationsReady}
-              onChange={(liveConnection) =>
-                void updateNotifications({ ...notifications, liveConnection })
-              }
-            />
-            <SettingsSwitch
-              label={t`Agent messages`}
-              detail={t`Replies and completed work`}
-              value={notifications.messages}
-              disabled={!notificationsReady}
-              onChange={(messages) => void updateNotifications({ ...notifications, messages })}
-            />
-            <SettingsSwitch
-              label={t`Scheduled tasks`}
-              value={notifications.scheduledTasks}
-              disabled={!notificationsReady}
-              onChange={(scheduledTasks) =>
-                void updateNotifications({ ...notifications, scheduledTasks })
-              }
-            />
-            <SettingsSwitch
-              label={t`Needs attention`}
-              detail={t`Questions, approvals, takeover`}
-              value={notifications.needsAttention}
-              disabled={!notificationsReady}
-              onChange={(needsAttention) =>
-                void updateNotifications({ ...notifications, needsAttention })
-              }
-            />
-            {soundSwitch}
-            {hasLiveUpdateSettings() ? (
-              <SettingsRow
-                accessibilityRole="button"
-                onPress={() => void openPromotedNotificationSettings()}
-                title={t`Live update settings`}
-              />
-            ) : null}
+      {Platform.OS === "android" ? (
+        <SettingsGroup accessibilityLabel={t`Notifications`} label={t`Notifications`}>
+          {notificationPermission === "denied" ? (
             <SettingsRow
               accessibilityRole="button"
+              detail={t`Android blocked notifications.`}
               onPress={() => void openLiveNotificationSettings()}
-              title={t`Notification settings`}
-            />
-            {notificationError ? <Text style={styles.error}>{notificationError}</Text> : null}
-          </SettingsGroup>
-        ) : soundSwitch ? (
-          <SettingsGroup accessibilityLabel={t`Notifications`} label={t`Notifications`}>
-            {soundSwitch}
-          </SettingsGroup>
-        ) : null}
-
-        <SettingsGroup>
-          <SettingsSwitch
-            label={t`Stream replies`}
-            value={me?.chatPreferences?.streamReplies ?? deviceStreamReplies}
-            disabled={chatSaveDisabled}
-            onChange={(checked) => {
-              if (me?.chatPreferences) chatSave.run({ streamReplies: checked });
-              else void setResponseStreamingPreference(checked ? "on" : "off");
-            }}
-          />
-          <SettingsSwitch
-            label={t`Model picker in chat`}
-            value={me?.chatPreferences?.composerModelPicker ?? deviceModelPicker}
-            disabled={chatSaveDisabled}
-            onChange={(checked) => {
-              if (me?.chatPreferences) chatSave.run({ composerModelPicker: checked });
-              else void setComposerModelPicker(checked);
-            }}
-          />
-          {supportsComposerHardwareEnter ? (
-            <SettingsSwitch
-              label={t`Send with Enter`}
-              detail={t`Hardware keyboard`}
-              value={enterToSend}
-              onChange={(checked) => void setComposerEnterToSendPreference(checked)}
+              title={t`Notifications`}
             />
           ) : null}
           <SettingsSwitch
-            label={t`Load web images automatically`}
-            value={loadRemoteImages}
-            onChange={(checked) => void setRemoteImagesPreference(checked ? "on" : "off")}
+            label={t`Live working status`}
+            value={notifications.liveConnection}
+            disabled={!notificationsReady}
+            onChange={(liveConnection) =>
+              void updateNotifications({ ...notifications, liveConnection })
+            }
           />
+          <SettingsSwitch
+            label={t`Agent messages`}
+            detail={t`Replies and completed work`}
+            value={notifications.messages}
+            disabled={!notificationsReady}
+            onChange={(messages) => void updateNotifications({ ...notifications, messages })}
+          />
+          <SettingsSwitch
+            label={t`Scheduled tasks`}
+            value={notifications.scheduledTasks}
+            disabled={!notificationsReady}
+            onChange={(scheduledTasks) =>
+              void updateNotifications({ ...notifications, scheduledTasks })
+            }
+          />
+          <SettingsSwitch
+            label={t`Needs attention`}
+            detail={t`Questions, approvals, takeover`}
+            value={notifications.needsAttention}
+            disabled={!notificationsReady}
+            onChange={(needsAttention) =>
+              void updateNotifications({ ...notifications, needsAttention })
+            }
+          />
+          {soundSwitch}
+          {hasLiveUpdateSettings() ? (
+            <SettingsRow
+              accessibilityRole="button"
+              onPress={() => void openPromotedNotificationSettings()}
+              title={t`Live update settings`}
+            />
+          ) : null}
           <SettingsRow
             accessibilityRole="button"
-            chevron="right"
-            onPress={() => router.push("/ai-data-sharing")}
-            title={t`AI data sharing`}
+            onPress={() => void openLiveNotificationSettings()}
+            title={t`Notification settings`}
+          />
+          {notificationError ? <Text style={styles.error}>{notificationError}</Text> : null}
+        </SettingsGroup>
+      ) : soundSwitch ? (
+        <SettingsGroup accessibilityLabel={t`Notifications`} label={t`Notifications`}>
+          {soundSwitch}
+        </SettingsGroup>
+      ) : null}
+
+      {organizations &&
+      organizations.length > 1 &&
+      me?.chatPreferences?.unifiedInbox !== undefined ? (
+        <SettingsGroup label={t`Inbox`}>
+          <SettingsSwitch
+            label={t`Unified inbox`}
+            value={me.chatPreferences.unifiedInbox}
+            disabled={chatSaveDisabled}
+            onChange={(unifiedInbox) => chatSave.run({ unifiedInbox })}
           />
         </SettingsGroup>
-      </ScrollView>
-    </SafeAreaView>
+      ) : null}
+      <SettingsGroup>
+        <SettingsSwitch
+          label={t`Stream replies`}
+          value={me?.chatPreferences?.streamReplies ?? deviceStreamReplies}
+          disabled={chatSaveDisabled}
+          onChange={(checked) => {
+            if (me?.chatPreferences) chatSave.run({ streamReplies: checked });
+            else void setResponseStreamingPreference(checked ? "on" : "off");
+          }}
+        />
+        <SettingsSwitch
+          label={t`Model picker in chat`}
+          value={me?.chatPreferences?.composerModelPicker ?? deviceModelPicker}
+          disabled={chatSaveDisabled}
+          onChange={(checked) => {
+            if (me?.chatPreferences) chatSave.run({ composerModelPicker: checked });
+            else void setComposerModelPicker(checked);
+          }}
+        />
+        {supportsComposerHardwareEnter ? (
+          <SettingsSwitch
+            label={t`Send with Enter`}
+            detail={t`Hardware keyboard`}
+            value={enterToSend}
+            onChange={(checked) => void setComposerEnterToSendPreference(checked)}
+          />
+        ) : null}
+        <SettingsSwitch
+          label={t`Load web images automatically`}
+          value={loadRemoteImages}
+          onChange={(checked) => void setRemoteImagesPreference(checked ? "on" : "off")}
+        />
+        <SettingsRow
+          accessibilityRole="button"
+          chevron="right"
+          onPress={() => router.push("/agent-import")}
+          title={t`Import an agent`}
+        />
+        <SettingsRow
+          accessibilityRole="button"
+          chevron="right"
+          onPress={() => router.push("/ai-data-sharing")}
+          title={t`AI data sharing`}
+        />
+      </SettingsGroup>
+    </SettingsScreen>
   );
 }

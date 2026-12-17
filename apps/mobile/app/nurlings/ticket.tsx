@@ -110,9 +110,7 @@ function TicketView({ ticketId }: { ticketId: string }) {
 
   useBoardStream({
     onOpen: () => revisions.bump(ticketId),
-    onChange: (event) => {
-      if (!event.ticketId || event.ticketId === ticketId) revisions.bump(ticketId);
-    },
+    onChange: () => revisions.bump(ticketId),
     onError: () => undefined,
   });
 

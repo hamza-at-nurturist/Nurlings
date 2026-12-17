@@ -1,14 +1,8 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { AuthInteraction, Credential, OAuthCredential } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
-import { brand } from "@nurlings/brand";
-import type {
-  ModelCredentialFailedState,
-  ModelCredentialRetireReason,
-  SecretStore,
-} from "@rakazo/adapter-kit";
+import type { SecretStore } from "@rakazo/adapter-kit";
 import type { ModelOAuthBegin, ModelSignInCancelReason, SettingsScope } from "@rakazo/contracts";
-import { canonicalPiProviderId } from "@rakazo/contracts";
 import { retry } from "@rakazo/core";
 import type { Prisma, PrismaClient } from "@rakazo/db";
 import { runAsSystem, runAsTenant } from "@rakazo/db";
@@ -45,7 +39,7 @@ import {
 export const CHATGPT_OAUTH_PROVIDER = "openai-codex";
 export const COPILOT_OAUTH_PROVIDER = "github-copilot";
 export const XAI_OAUTH_PROVIDER = "xai";
-export const ANTHROPIC_OAUTH_PROVIDER = "anthropic";
+const ANTHROPIC_OAUTH_PROVIDER = "anthropic";
 
 /** Providers Rakazo offers a subscription sign-in for, by id. */
 export const SUBSCRIPTION_SIGN_IN_PROVIDERS = Object.fromEntries(

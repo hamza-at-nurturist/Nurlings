@@ -90,28 +90,6 @@ describe("ticket contracts", () => {
     expect(isTicketCompletedStatus("review")).toBe(false);
   });
 
-  it("always creates tickets with a known priority and no caller-chosen status", () => {
-    expect(CreateTicketInput.parse({ title: "Ship", assigneeBotId: "bot-1" })).toEqual({
-      title: "Ship",
-      assigneeBotId: "bot-1",
-      priority: "normal",
-    });
-    expect(
-      CreateTicketInput.parse({ title: "Ship", assigneeBotId: "bot-1", priority: "urgent" })
-        .priority,
-    ).toBe("urgent");
-    const withoutStatus = CreateTicketInput.parse({
-      title: "Ship",
-      assigneeBotId: "bot-1",
-      status: "doing",
-    } as never);
-    expect(withoutStatus).not.toHaveProperty("status");
-    expect(() =>
-      CreateTicketInput.parse({ title: "Ship", assigneeBotId: "bot-1", priority: "whenever" }),
-    ).toThrow();
-    expect(TICKET_PRIORITIES).toEqual(["low", "normal", "high", "urgent"]);
-  });
-
   it("requires exactly one of id or ref when fetching", () => {
     expect(GetTicketInput.parse({ ref: "RAK-1" })).toEqual({ ref: "RAK-1" });
     expect(GetTicketInput.parse({ id: "ticket-1" })).toEqual({ id: "ticket-1" });

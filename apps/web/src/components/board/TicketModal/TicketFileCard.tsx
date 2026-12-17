@@ -49,8 +49,8 @@ export function TicketFileCard({
         type="button"
         onClick={() => {
           setError(null);
-          void downloadArtifact({ botId: file.botId }, file.id, file.name, file.mimeType).catch(
-            () => setError(t`Could not download ${file.name}. Try again.`),
+          void downloadArtifact({ botId: file.botId }, file.id, file.name).catch(() =>
+            setError(t`Could not download ${file.name}. Try again.`),
           );
         }}
         className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-left text-body text-foreground hover:bg-accent"

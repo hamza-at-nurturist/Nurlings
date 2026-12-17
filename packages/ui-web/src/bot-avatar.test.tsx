@@ -14,12 +14,12 @@ import { AvatarFinishProvider } from "./avatar-finish.js";
 import {
   BOT_COLORS,
   BotAvatar,
-  BotShapePreview,
   DEFAULT_BOT_AVATAR_COLOR,
   defaultBotAvatarValue,
   parseBotAvatar,
   resolvePersonaColorDef,
 } from "./bot-avatar.js";
+import { BotShapePreview } from "./components/ui/bot-shape-preview.js";
 
 describe("BotAvatar", () => {
   // Button sizes any SVG without a size class, which beats width/height attributes but not inline styles.

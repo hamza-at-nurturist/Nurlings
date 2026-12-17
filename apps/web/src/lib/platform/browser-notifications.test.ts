@@ -249,5 +249,8 @@ describe("browser notifications", () => {
 });
 
 it("uses a readable fallback for opaque notification names", () => {
-  expect(browserNotificationMessage(event(), "__TestTok1__").title).toBe("Bot");
+  // Nurlings brands "Bot" once its catalog loads, so the fallback is whatever the catalog says.
+  expect(browserNotificationMessage(event(), "__TestTok1__").title).toBe(
+    i18n._({ id: "Bot", message: "Bot" }),
+  );
 });

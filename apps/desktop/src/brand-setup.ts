@@ -63,6 +63,18 @@ export function brandSetupScript(script: string, identity: SetupBrand = brand): 
 }
 
 /**
+ * The offline window, shown when a saved server cannot be reached, is static too: only its
+ * product name changes while it is copied.
+ */
+export function brandOfflineText(text: string, file: string, identity: SetupBrand = brand): string {
+  const branded = renamed(text, identity);
+  if (/Rakazo/.test(branded)) {
+    throw new Error(`Cannot brand ${file}: upstream text remains after the rewrite.`);
+  }
+  return branded;
+}
+
+/**
  * Spacing and the navy plate for the logo, so the animation's white blob reads on any theme.
  * Upstream's stylesheet stays untouched and the window allows no inline style.
  */

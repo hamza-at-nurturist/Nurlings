@@ -91,6 +91,7 @@ function inboxBot(): Bot {
     voiceId: null,
     autoSpeak: false,
     replyMode: "chat",
+    conversationMode: "shared",
     modelProvider: "openai",
     modelId: "gpt-4.1",
     thinkingLevel: null,
@@ -341,7 +342,7 @@ function SubscriptionShot() {
         onTimezoneChange={async () => undefined}
         labs={[]}
         labsAvailable={[]}
-        onLabsChange={async () => undefined}
+        onLabToggle={async () => undefined}
         onClose={() => undefined}
       />
     </main>

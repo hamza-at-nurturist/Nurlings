@@ -32,6 +32,7 @@ import {
   usesLogoAvatar,
 } from "@rakazo/core";
 import { useAvatarState, useToolSwap } from "@rakazo/core/avatar-state-react";
+import { illustratedAvatar } from "@rakazo/core/illustrated-avatar";
 import { botEyeColor } from "@rakazo/ui-tokens";
 import { AVATAR_DEPTH, AVATAR_ILLUSTRATION } from "@rakazo/ui-tokens/avatar-illustration";
 import { memo, useEffect, useId, useMemo, useRef, useSyncExternalStore } from "react";
@@ -52,6 +53,7 @@ import Svg, {
   Path,
   Rect,
   Stop,
+  SvgXml,
 } from "react-native-svg";
 import type { AvatarLife } from "../../lib/bots/avatar-life";
 import {
@@ -77,6 +79,7 @@ import {
   ToolSlot,
 } from "../avatar-props";
 import { NativeSymbol } from "../native/native-symbol";
+import { ActivityDots } from "./activity-dots";
 import { LogoAvatar } from "./logo-avatar";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -165,8 +168,25 @@ export interface BotAvatarProps {
   progress?: number | null;
 }
 
+export function AvatarArtwork({ xml, size }: { xml: string; size: number }) {
+  return <SvgXml xml={xml} width={size} height={size} />;
+}
+
 /** Missing set metadata deliberately preserves every existing avatar. */
 export const BotAvatar = memo(function BotAvatar(props: BotAvatarProps) {
+  const portrait = illustratedAvatar(props.avatarSet, props.color, props.identity || props.color);
+  if (portrait) {
+    const { size = 54, muted = false, status } = props;
+    const writing = props.composing || props.activity === "writing";
+    if (writing && props.motion === "running") return <ActivityDots typing size={size} />;
+    return (
+      <View style={{ width: size, height: size }}>
+        <AvatarArtwork xml={portrait} size={size} />
+        {isRunWorking(status) && !writing ? <WorkingDot size={size} muted={muted} /> : null}
+        {muted ? <MutedBadge size={size} /> : null}
+      </View>
+    );
+  }
   if (usesLogoAvatar(props)) {
     return <RakazoBotAvatar {...props} />;
   }

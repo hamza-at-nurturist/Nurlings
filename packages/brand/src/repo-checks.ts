@@ -130,12 +130,14 @@ const SERVER_TEXT_FILES = [
   "packages/auth/src/referral-email.tsx",
   "packages/auth/src/plugin-submission-email.tsx",
   "apps/api/src/messaging/messaging-inbound.ts",
+  "apps/api/src/messaging/messaging-channel-events.ts",
+  "apps/api/src/messaging/intake/direct-intake.ts",
   "apps/api/src/messaging/team-chat-bridge.ts",
   "packages/core/src/deployment/self-update.ts",
   "packages/adapters/src/runtime/pi/models/pi-models.ts",
   "packages/adapters/src/runtime/pi/models/pi-oauth.ts",
   "packages/adapters/src/models/model-provider-registry.ts",
-  "packages/adapters/src/mcp/mcp-oauth.ts",
+  "packages/adapters/src/mcp/oauth/mcp-oauth-provider.ts",
   // Prompts sent to models: the fallback system prompts, helper prompt, approval resume text, and
   // the summarizer, safety-checker and engagement-judge instructions.
   "packages/adapters/src/runtime/pi/pi-runtime.ts",

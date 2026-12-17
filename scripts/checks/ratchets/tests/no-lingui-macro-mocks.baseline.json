@@ -1,0 +1,7 @@
+{
+  "apps/web/src/components/board/BoardView/BoardView.test.tsx": 1,
+  "apps/web/src/components/board/TicketModal/ClampedDescription.test.tsx": 1,
+  "apps/web/src/components/board/TicketModal/NarrowTicket.test.tsx": 1,
+  "apps/web/src/components/board/TicketModal/TicketModal.test.tsx": 1,
+  "apps/web/src/pages/shell/bot-panel-expand.test.tsx": 1
+}

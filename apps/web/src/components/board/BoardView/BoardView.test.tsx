@@ -7,7 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
-  boards: { subscribe: vi.fn() },
+  notifications: { subscribe: vi.fn() },
   bots: { list: vi.fn() },
   me: vi.fn(async () => ({ timezone: "UTC" })),
   tickets: { list: vi.fn(), create: vi.fn(), move: vi.fn(), approve: vi.fn(), update: vi.fn() },
@@ -144,7 +144,7 @@ beforeEach(() => {
   api.tickets.approve.mockReset().mockResolvedValue({});
   api.tickets.update.mockReset().mockResolvedValue({});
   // The live stream stays open and quiet.
-  api.boards.subscribe.mockReset().mockImplementation(async () =>
+  api.notifications.subscribe.mockReset().mockImplementation(async () =>
     (async function* () {
       await new Promise(() => {});
     })(),
@@ -223,6 +223,25 @@ describe("BoardView", () => {
     expect(card("5")).toBeTruthy();
     expect(card("6")).toBeTruthy();
     expect(column("done").textContent).not.toContain("older");
+  });
+
+  it("reloads the cards on the shared board change signal and ignores other kinds", async () => {
+    let send: (frame: { type: string }) => void = () => {};
+    api.notifications.subscribe.mockImplementation(async () =>
+      (async function* () {
+        for (;;) yield await new Promise<{ type: string }>((resolve) => (send = resolve));
+      })(),
+    );
+    await render();
+    const reads = api.tickets.list.mock.calls.length;
+    await act(async () => send({ type: "pages" }));
+    await flush();
+    expect(api.tickets.list.mock.calls.length).toBe(reads);
+    api.tickets.list.mockResolvedValue({ tickets: rows().slice(1) });
+    await act(async () => send({ type: "board" }));
+    await flush();
+    expect(api.tickets.list.mock.calls.length).toBe(reads + 1);
+    expect(count("todo")).toBe("0");
   });
 
   it("hides the Closed column until Show closed is pressed", async () => {

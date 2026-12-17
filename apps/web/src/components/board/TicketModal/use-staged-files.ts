@@ -4,12 +4,12 @@ import { inferAttachmentMimeType } from "@rakazo/core";
 import { useCallback, useState } from "react";
 import { getMaxUploadSizeBytes } from "../../../lib/bootstrap";
 import {
-  readFileAsBase64,
   revokePendingAttachmentPreviews,
   usePendingAttachmentPreviewCleanup,
 } from "../../../lib/composer/pending-attachments";
 import { canPrepareImage, prepareImage } from "../../../lib/composer/prepare-image";
-import { rpc } from "../../../lib/query/rpc";
+import { uploadArtifactFile } from "../../../lib/pages/artifact-open";
+import { selectedSpaceId } from "../../../lib/query/rpc";
 
 export type StagedFile = { id: string; file: File; previewUrl?: string };
 
@@ -82,13 +82,14 @@ export function useStagedFiles() {
         const mimeType = inferAttachmentMimeType(item.file.name, item.file.type);
         if (!mimeType) throw new Error(t`Unsupported file type: ${item.file.name}`);
         const file = await prepareImage(item.file);
-        const contentBase64 = await readFileAsBase64(file);
-        const artifact = await rpc.artifacts.create({
-          botId,
-          name: item.file.name,
-          mimeType,
-          contentBase64,
-        });
+        // Streamed like the chat composer's uploads. The nonce is stable per staged file, so a
+        // retried send gets back the file this upload already made.
+        const artifact = await uploadArtifactFile(
+          { botId },
+          file,
+          { name: item.file.name, mimeType, clientNonce: `ticket-attachment:${botId}:${item.id}` },
+          selectedSpaceId(),
+        );
         ids.push(artifact.id);
       }
       return ids;
