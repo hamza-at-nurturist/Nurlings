@@ -14,7 +14,7 @@
 - [x] 2.3 Add the data-only migration that moves stored `rakazo` account defaults and bot sets to
   `organic`. Verify: `bot-avatar-set.postgres.test.ts` applies it to rows on `rakazo` and reads back
   `organic`, with other sets and pins untouched.
-- [ ] 2.4 Fix any test that asserted a stored `rakazo` set is returned as `rakazo`; the web
+- [x] 2.4 Fix any test that asserted a stored `rakazo` set is returned as `rakazo`; the web
   set-switcher tests keep upstream's reading in their existing contracts mock. Verify: the
   affected package suites pass locally and CI is green.
 
@@ -22,4 +22,4 @@
 
 - [ ] 3.1 After the next deploy, a Nurling that Chief made on the logo set draws an organic body on web and
   mobile. Verify: maintainer checks the home screen.
-- [ ] 3.2 Archive the change. Verify: `openspec archive chief-nurling-avatar` succeeds.
+- [x] 3.2 Archive the change. Verify: `openspec archive chief-nurling-avatar` succeeds.
