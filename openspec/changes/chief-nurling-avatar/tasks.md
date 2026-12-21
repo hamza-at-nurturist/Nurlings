@@ -19,6 +19,6 @@
 
 ## 3. After merge
 
-- [ ] 3.1 After the next deploy, the Nurling Chief made (Quota) draws an organic body on web and
+- [ ] 3.1 After the next deploy, a Nurling that Chief made on the logo set draws an organic body on web and
   mobile. Verify: maintainer checks the home screen.
 - [ ] 3.2 Archive the change. Verify: `openspec archive chief-nurling-avatar` succeeds.
