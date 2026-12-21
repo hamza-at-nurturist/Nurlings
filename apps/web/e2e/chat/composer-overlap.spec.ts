@@ -13,7 +13,12 @@ import {
 const model = "e2e-long-model-name-for-composer-layout";
 
 async function selectLongModel(page: Page) {
-  await signup(page, `composer-layout-${randomUUID()}@rakazo.test`, "password12", "Composer Layout");
+  await signup(
+    page,
+    `composer-layout-${randomUUID()}@rakazo.test`,
+    "password12",
+    "Composer Layout",
+  );
   await completeOnboarding(page);
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);

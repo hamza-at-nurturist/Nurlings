@@ -702,7 +702,7 @@ describe("pr-digest", () => {
       const run = "https://github.com/example/project/actions/runs/123";
       const own = { context: "PR metadata #1", state: "failure", target_url: run };
       const digest = createHash("sha256")
-        .update(JSON.stringify(["abc", "main", "Title", "Original"]) + "\n")
+        .update(`${JSON.stringify(["abc", "main", "Title", "Original"])}\n`)
         .digest("hex");
       const success = { ...own, state: "success", description: `PR metadata ${digest}` };
       const passed = runDigest({ statuses: [[sibling, success]] });

@@ -65,7 +65,8 @@ describe("createRepos.listBots", () => {
       expect(
         bots.map((bot) => ({ id: bot.id, color: bot.color, avatarSet: bot.avatarSet })),
       ).toEqual(
-        rows.map((row) => ({ id: row.id, color: row.color, avatarSet: avatarSet ?? "organic" })),
+        // The logo set is not offered in this build, so a stored one reads back as Original.
+        rows.map((row) => ({ id: row.id, color: row.color, avatarSet: "organic" })),
       );
     },
   );

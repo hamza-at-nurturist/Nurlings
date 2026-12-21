@@ -1352,13 +1352,14 @@ describe("export.bot", () => {
   });
 
   it.each(["#8B5CF6::shape_3", "data:image/png;base64,aGVsbG8="])(
-    "exports the selected set and untouched avatar value (%s)",
+    "exports the stored set as this build reads it and the untouched avatar value (%s)",
     async (color) => {
       const manifest = await exportManifest("team", await homeWith({}), {
         color,
         avatarSet: "rakazo",
       });
-      expect(manifest.bot).toMatchObject({ color, avatarSet: "rakazo" });
+      // The logo set is not offered in this build, so a stored one exports as Original.
+      expect(manifest.bot).toMatchObject({ color, avatarSet: "organic" });
     },
   );
 

@@ -11,7 +11,12 @@ export const DEFAULT_NEW_BOT_AVATAR_SET: BotAvatarSet = "organic";
  */
 export const SELECTABLE_BOT_AVATAR_SETS: readonly BotAvatarSet[] = ["organic"];
 
+/**
+ * A stored or sent "rakazo" reads as the original shapes, so no bot is created on, or picker shows,
+ * the logo set this build does not offer.
+ */
 export function resolveBotAvatarSet(value?: string | null): BotAvatarSet {
+  if (value === "rakazo") return "organic";
   return BotAvatarSetSchema.options.find((set) => set === value) ?? "organic";
 }
 

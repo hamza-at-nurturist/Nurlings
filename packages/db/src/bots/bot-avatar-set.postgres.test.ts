@@ -56,4 +56,56 @@ describePostgres("avatar-set migration and persistence (PostgreSQL)", () => {
       await pool.end();
     }
   });
+
+  it("moves stored logo sets to Original and leaves other sets and pins alone", async () => {
+    const pool = new Pool({ connectionString: databaseUrl });
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      // Temporary tables shadow public."user" and public.bots; real rows are never touched.
+      await client.query(
+        'CREATE TEMP TABLE "user" (id TEXT PRIMARY KEY, "botAvatarSet" TEXT NOT NULL) ON COMMIT DROP',
+      );
+      await client.query(
+        'CREATE TEMP TABLE bots (id TEXT PRIMARY KEY, "avatarSet" TEXT NOT NULL, "avatarSetPinned" BOOLEAN NOT NULL) ON COMMIT DROP',
+      );
+      await client.query(
+        `INSERT INTO "user" (id, "botAvatarSet") VALUES ('logo', 'rakazo'), ('original', 'organic'), ('birds', 'birds')`,
+      );
+      await client.query(
+        `INSERT INTO bots (id, "avatarSet", "avatarSetPinned") VALUES
+          ('logo', 'rakazo', false), ('logo-pinned', 'rakazo', true),
+          ('original', 'organic', true), ('birds', 'birds', false)`,
+      );
+      await client.query(
+        await readFile(
+          new URL(
+            "../../prisma/migrations/20270207160000_bot_avatar_set_logo_to_original/migration.sql",
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+      );
+      expect(
+        (await client.query('SELECT id, "botAvatarSet" FROM "user" ORDER BY id')).rows,
+      ).toEqual([
+        { id: "birds", botAvatarSet: "birds" },
+        { id: "logo", botAvatarSet: "organic" },
+        { id: "original", botAvatarSet: "organic" },
+      ]);
+      expect(
+        (await client.query('SELECT id, "avatarSet", "avatarSetPinned" FROM bots ORDER BY id'))
+          .rows,
+      ).toEqual([
+        { id: "birds", avatarSet: "birds", avatarSetPinned: false },
+        { id: "logo", avatarSet: "organic", avatarSetPinned: false },
+        { id: "logo-pinned", avatarSet: "organic", avatarSetPinned: true },
+        { id: "original", avatarSet: "organic", avatarSetPinned: true },
+      ]);
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+      await pool.end();
+    }
+  });
 });
