@@ -79,7 +79,8 @@ describe("per-bot avatar sets", () => {
     expect(resolveBotAvatarSet(null)).toBe("organic");
     expect(resolveBotAvatarSet("future-set")).toBe("organic");
     expect(resolveBotAvatarSet("organic")).toBe("organic");
-    expect(resolveBotAvatarSet("rakazo")).toBe("rakazo");
+    // The logo set is not offered in this build, so a stored one reads as the original shapes.
+    expect(resolveBotAvatarSet("rakazo")).toBe("organic");
   });
 
   it("accepts an explicit set on create/update and rejects unrecognised writes", () => {

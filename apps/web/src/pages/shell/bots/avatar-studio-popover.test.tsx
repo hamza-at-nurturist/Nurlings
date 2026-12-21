@@ -9,11 +9,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AvatarStudioPopover, BotLookPicker } from "./avatar-studio-popover";
 
-// A Nurlings build offers one icon set; these tests exercise the set switcher, so offer both.
-vi.mock("@rakazo/contracts", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@rakazo/contracts")>()),
-  SELECTABLE_BOT_AVATAR_SETS: ["organic", "rakazo"],
-}));
+// A Nurlings build offers one icon set and reads a stored logo set as Original; these tests
+// exercise the set switcher, so offer both and keep each set as stored.
+vi.mock("@rakazo/contracts", async (importOriginal) => {
+  const contracts = await importOriginal<typeof import("@rakazo/contracts")>();
+  return {
+    ...contracts,
+    SELECTABLE_BOT_AVATAR_SETS: ["organic", "rakazo"],
+    resolveBotAvatarSet: (value?: string | null) =>
+      contracts.BotAvatarSetSchema.options.find((set) => set === value) ?? "organic",
+  };
+});
 
 let container: HTMLDivElement;
 let root: Root;

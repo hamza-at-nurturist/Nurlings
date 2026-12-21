@@ -123,11 +123,31 @@ describePostgres("new bot avatars (PostgreSQL)", () => {
         where: { id: original.id },
         data: { avatarSet: "rakazo" },
       });
+      // This build does not offer the logo set, so a stored one reads back as Original.
       const reloaded = await runAsTenant(owner, () => repos.listBots(actor()));
       expect(reloaded.find((bot) => bot.id === original.id)).toMatchObject({
-        avatarSet: "rakazo",
+        avatarSet: "organic",
         color,
       });
+    }
+  });
+
+  it("creates a bot on Original when the account default is still the logo set", async () => {
+    const repos = createRepos(prisma);
+    const system = asSystem(prisma);
+    await system.user.update({ where: { id: owner.userId }, data: { botAvatarSet: "rakazo" } });
+    try {
+      // The bot tool that lets one bot create another passes no set, so the default decides.
+      const created = await runAsTenant(owner, () =>
+        repos.createBot(actor(), botInput("Made by another bot")),
+      );
+      expect(created.avatarSet).toBe("organic");
+      expect(await system.bot.findUnique({ where: { id: created.id } })).toMatchObject({
+        avatarSet: "organic",
+        avatarSetPinned: false,
+      });
+    } finally {
+      await system.user.update({ where: { id: owner.userId }, data: { botAvatarSet: "organic" } });
     }
   });
 

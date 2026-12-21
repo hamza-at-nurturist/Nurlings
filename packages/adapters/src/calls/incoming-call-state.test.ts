@@ -22,6 +22,8 @@ describe("incoming-call stream snapshots", () => {
     expect(await loadUserIncomingCalls(prisma, "user-1")).toEqual([
       {
         ...bot,
+        // The logo set is not offered in this build, so a stored one reads as Original.
+        avatarSet: "organic",
         incomingCall: {
           callId: call.callId,
           reason: call.reason,
