@@ -1,0 +1,6 @@
+/* The tick of a task that finishes while it is on screen. */
+@keyframes ticket-icon-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

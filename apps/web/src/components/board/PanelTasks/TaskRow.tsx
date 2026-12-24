@@ -4,8 +4,8 @@ import { Button } from "@rakazo/ui-web";
 import { formatRelativeTime } from "../../../lib/locale/relative-time";
 import { useTicketStatusLabels } from "../../../pages/space/ticket-status";
 import { Shimmer } from "../../ai/primitives";
+import { TicketIcon } from "../TicketIcon";
 import { CardDates } from "../TicketModal/CardDates";
-import { STATUS_DOT } from "../TicketModal/Properties";
 
 /** One task: its status mark and title, then where it stands. Wide panels put both on one line. */
 export function TaskRow({
@@ -27,9 +27,10 @@ export function TaskRow({
       data-testid={`panel-task-${ticket.id}`}
       className="relative -mx-2.5 flex items-start gap-2.5 rounded-lg px-2.5 py-2 hover:bg-accent/50"
     >
-      <span
-        aria-hidden="true"
-        className={`mt-1.5 size-2 shrink-0 rounded-full ${STATUS_DOT[ticket.status]}`}
+      <TicketIcon
+        status={ticket.status}
+        working={Boolean(ticket.workingBotId)}
+        className="mt-0.5"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 @min-[40rem]:flex-row @min-[40rem]:items-baseline @min-[40rem]:gap-3">
         <button

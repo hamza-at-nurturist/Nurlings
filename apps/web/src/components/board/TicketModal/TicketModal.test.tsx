@@ -60,6 +60,7 @@ vi.mock("@rakazo/ui-web", () => {
   const Choose = createContext<(value: string) => void>(() => {});
   const Opens = createContext<(open: boolean) => void>(() => {});
   return {
+    cn: (...names: unknown[]) => names.filter(Boolean).join(" "),
     BotAvatar: (props: { color: string; identity?: string; status?: string; size?: number }) => (
       <span
         data-testid="bot-avatar"

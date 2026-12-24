@@ -77,8 +77,21 @@ test("a Nurling's panel lists its Board tickets and opens them beside the chat",
   await expect(layer.getByTestId("ticket-status")).toContainText("In progress");
   await setStatus(page, "In review");
   await captureScreenshot(page, testInfo, "panel-task-open");
+  // A task linked in chat shows where it stands now.
+  const linked = page.getByTestId("transcript").getByRole("link", { name: titles[0]! });
+  await layer.getByRole("button", { name: "Back", exact: true }).click();
+  const row = layer.getByRole("listitem").filter({ hasText: titles[0]! });
+  const ticketId = (await row.getAttribute("data-testid"))!.replace("panel-task-", "");
+  const composer = page.getByRole("combobox", { name: /^Message/ });
+  await composer.fill(`Is [${titles[0]}](/app/board?ticket=${ticketId}) ready?`);
+  await composer.press("Enter");
+  await expect(linked.last().getByRole("img", { name: "In review" })).toBeVisible();
+  await captureScreenshot(page, testInfo, "panel-task-chat-link");
+  await linked.last().click();
+  await expect(view).toBeVisible();
   await layer.getByTestId("panel-task-approve").click();
   await expect(layer.getByTestId("ticket-status")).toContainText("Done");
+  await expect(linked.last().getByRole("img", { name: "Done" })).toBeVisible();
 
   await layer.getByRole("button", { name: "Open full ticket" }).click();
   const full = page.getByRole("dialog", { name: titles[0]! });
@@ -92,4 +105,15 @@ test("a Nurling's panel lists its Board tickets and opens them beside the chat",
   await expect(layer).toHaveCount(0);
   await expect(section).toBeVisible();
   await captureScreenshot(page, testInfo, "panel-tasks-section");
+
+  // A busy Nurling keeps the next task's run waiting, so its icon stays on "working".
+  await composer.fill("keep working");
+  await composer.press("Enter");
+  await expect(page.getByTestId("transcript")).toContainText("still working");
+  await field.fill("Research suppliers");
+  await field.press("Enter");
+  await section.getByRole("button", { name: "Tasks", exact: true }).click();
+  const busy = list.getByRole("listitem").filter({ hasText: "Research suppliers" });
+  await expect(busy.locator('[data-ticket-icon="working"]')).toBeVisible();
+  await captureScreenshot(page, testInfo, "panel-task-working");
 });

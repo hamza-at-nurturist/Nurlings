@@ -19,6 +19,7 @@ import { statusLabels } from "../../lib/nurlings-board/labels";
 import { BotAvatar } from "../bots/bot-avatar";
 import { TimeSeparator } from "../thread/time-separator";
 import { FileRow, ImageThumb } from "./ticket-files";
+import { TicketIcon } from "./ticket-icon";
 
 /** The feed: comments as cards, everything else as a quiet line, newest at the bottom. */
 export function ActivityFeed({
@@ -208,11 +209,16 @@ export function ActivityFeed({
             {item.kind === "comment" ? (
               renderComment(item.comment)
             ) : line ? (
-              <Text
-                style={[typeScale.caption, { color: tokens.mutedForeground, paddingHorizontal: 4 }]}
-              >
-                {lineText(line)}
-              </Text>
+              <View style={styles.line}>
+                {"status" in line ? (
+                  <View style={styles.lineIcon}>
+                    <TicketIcon icon={line.status as TicketStatus} tokens={tokens} />
+                  </View>
+                ) : null}
+                <Text style={[typeScale.caption, { color: tokens.mutedForeground, flexShrink: 1 }]}>
+                  {lineText(line)}
+                </Text>
+              </View>
             ) : null}
           </View>
         );
@@ -236,6 +242,9 @@ export function ActivityFeed({
 const styles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: 16, paddingVertical: 12 },
   card: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 12, gap: 8 },
+  line: { flexDirection: "row", gap: 6, paddingHorizontal: 4 },
+  // On the first line of a wrapped sentence.
+  lineIcon: { paddingTop: 2 },
   author: { flexDirection: "row", alignItems: "center", gap: 8 },
   initial: {
     width: 22,

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { TicketLinkMarkContext } from "@rakazo/chat-ui/link-marks";
 import { MarkdownLinkPromptProvider } from "@rakazo/chat-ui/web";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -6,6 +7,7 @@ import { useMemo } from "react";
 import { useTrustedLinkSites } from "../../lib/integrations/trusted-link-sites";
 import { chatPreferencesQuery } from "../../lib/preferences/chat-preferences";
 import { spaceQueries, useQueryUserId } from "../../lib/query/query";
+import { TicketLinkMark } from "../board/PanelTasks/TicketLinkMark";
 
 export function MarkdownLinkPrompt({ children }: { children: ReactNode }) {
   const { t } = useLingui();
@@ -29,7 +31,7 @@ export function MarkdownLinkPrompt({ children }: { children: ReactNode }) {
       trustedSites={openAll ? "all" : sites}
       trustSite={trust}
     >
-      {children}
+      <TicketLinkMarkContext value={TicketLinkMark}>{children}</TicketLinkMarkContext>
     </MarkdownLinkPromptProvider>
   );
 }

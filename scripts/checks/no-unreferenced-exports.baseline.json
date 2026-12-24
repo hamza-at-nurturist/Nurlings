@@ -101,7 +101,6 @@
   "apps/mobile/components/nurlings-board/board-drag.tsx:BoardDrag",
   "apps/mobile/components/nurlings-board/board-pages.tsx:firstFilledColumn",
   "apps/mobile/components/nurlings-board/composer-bar.tsx:ComposerSend",
-  "apps/mobile/components/nurlings-board/shared.tsx:statusColor",
   "apps/mobile/components/thread/header/chat-route-header.tsx:threadHeaderLeft",
   "apps/mobile/components/thread/special-message-card.tsx:SpecialMessageBlock",
   "apps/mobile/components/vault/login-fields-editor.tsx:emptyLoginField",

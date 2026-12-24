@@ -8,9 +8,11 @@ import { dateLocaleForUi, useUiLocale } from "../../lib/i18n/i18n";
 import { useMobileTokens } from "../../lib/native/native";
 import type { CardMenuAction } from "../../lib/nurlings-board/card-menu";
 import { relativeDayLabels, statusLabels } from "../../lib/nurlings-board/labels";
+import { ticketIconColor } from "../../lib/nurlings-board/ticket-icon-color";
 import { BoardCard } from "./board-card";
 import { ColumnHighlight, useColumnScroll } from "./board-drag";
-import { Pill, StatusDot } from "./shared";
+import { Pill } from "./shared";
+import { TicketIcon } from "./ticket-icon";
 
 /** One column page: its header, then its cards. */
 export function BoardColumn({
@@ -66,15 +68,22 @@ export function BoardColumn({
     >
       <ColumnHighlight index={index} color={tokens.muted} />
       <View style={styles.header} accessibilityRole="header">
-        <StatusDot status={status} tokens={tokens} />
-        <Text
+        <View
           style={[
-            typeScale.secondary,
-            { color: tokens.foreground, fontWeight: fontWeight.semibold },
+            styles.name,
+            { backgroundColor: withAlpha(ticketIconColor(status, tokens), 0.15) },
           ]}
         >
-          {statusLabels()[status]}
-        </Text>
+          <TicketIcon icon={status} tokens={tokens} />
+          <Text
+            style={[
+              typeScale.secondary,
+              { color: tokens.foreground, fontWeight: fontWeight.semibold },
+            ]}
+          >
+            {statusLabels()[status]}
+          </Text>
+        </View>
         <Text style={[typeScale.caption, { color: tokens.mutedForeground }]}>
           {tickets.length + older.length}
         </Text>
@@ -134,6 +143,15 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
+  },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 8,
+    paddingVertical: 2,
+    paddingLeft: 6,
+    paddingRight: 8,
   },
   turn: { marginLeft: "auto" },
   list: { paddingHorizontal: 8, paddingTop: 2 },

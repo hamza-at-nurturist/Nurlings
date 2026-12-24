@@ -4,7 +4,7 @@ import { Badge, cn } from "@rakazo/ui-web";
 import type { DragEvent, ReactNode } from "react";
 import { useState } from "react";
 import { useTicketStatusLabels } from "../../../pages/space/ticket-status";
-import { STATUS_DOT } from "../TicketModal/Properties";
+import { STATUS_TINTS, TicketIcon } from "../TicketIcon";
 import { CARD_DRAG_TYPE } from "./BoardCard";
 
 type Props = {
@@ -49,8 +49,11 @@ export function BoardColumn({ status, count, hidden, onShowOlder, onDropTicket, 
       }}
     >
       <header className="flex items-center gap-2 px-1 pt-1">
-        <span aria-hidden="true" className={`size-2 rounded-full ${STATUS_DOT[status]}`} />
-        <h2 id={`board-column-${status}`} className="text-body font-semibold">
+        <h2
+          id={`board-column-${status}`}
+          className={`flex items-center gap-1.5 rounded-lg py-0.5 pr-2 pl-1.5 text-body font-semibold ${STATUS_TINTS[status]}`}
+        >
+          <TicketIcon status={status} className="size-3.5" />
           {statuses[status]}
         </h2>
         <span data-testid="column-count" className="text-label text-muted-foreground">

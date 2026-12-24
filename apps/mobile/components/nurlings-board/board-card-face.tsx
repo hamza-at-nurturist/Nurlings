@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useMobileTokens } from "../../lib/native/native";
 import { NativeSymbol } from "../native/native-symbol";
 import { OwnerMark, Pill } from "./shared";
+import { TicketIcon } from "./ticket-icon";
 
 /** What a card looks like. The list renders it with the ⋯ menu; the drag overlay renders a copy. */
 export function BoardCardFace({ card, menu }: { card: TicketCard; menu: ReactNode }) {
@@ -25,7 +26,10 @@ export function BoardCardFace({ card, menu }: { card: TicketCard; menu: ReactNod
       ]}
     >
       <View style={styles.top}>
-        <Text style={[typeScale.footnote, { color: tokens.mutedForeground }]}>{card.ref}</Text>
+        <View style={styles.ref}>
+          <TicketIcon icon={card.icon} tokens={tokens} />
+          <Text style={[typeScale.footnote, { color: tokens.mutedForeground }]}>{card.ref}</Text>
+        </View>
         <View style={styles.topEnd}>
           {card.needsUser ? (
             <Pill background={tokens.muted} foreground={tokens.foreground}>
@@ -109,6 +113,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  ref: { flexDirection: "row", alignItems: "center", gap: 6 },
   topEnd: { flexDirection: "row", alignItems: "center", gap: 6 },
   // Larger than the glyph so a thumb can hit it, without making the row taller.
   more: {

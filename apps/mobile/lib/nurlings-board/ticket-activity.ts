@@ -75,5 +75,5 @@ export function useTicketActivity(ticketId: string, revision: number) {
       ),
     [],
   );
-  return { ...data, loaded, error, refresh, addComment };
+  return { ...data, working, loaded, error, refresh, addComment };
 }

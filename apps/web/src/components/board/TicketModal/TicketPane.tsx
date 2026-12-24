@@ -12,6 +12,8 @@ type Props = {
   ticket: Ticket;
   bots: Bot[];
   timeZone: string;
+  /** A Nurling has an active run for the ticket. */
+  working: boolean;
   busy: boolean;
   files: Artifact[];
   failure: string;
@@ -29,6 +31,7 @@ export function TicketPane({
   ticket,
   bots,
   timeZone,
+  working,
   busy,
   files,
   failure,
@@ -63,6 +66,7 @@ export function TicketPane({
         ticket={ticket}
         bots={bots}
         timeZone={timeZone}
+        working={working}
         disabled={busy}
         layout={narrow ? "chips" : "grid"}
         onChange={onUpdate}

@@ -12,18 +12,9 @@ import {
 } from "@rakazo/ui-web";
 import { useTicketPriorityLabels } from "../../../pages/space/ticket-priority";
 import { useTicketStatusLabels } from "../../../pages/space/ticket-status";
+import { TicketIcon } from "../TicketIcon";
 import { CHIP } from "./chip";
 import { DatePicker } from "./DatePicker";
-
-export const STATUS_DOT: Record<TicketStatus, string> = {
-  todo: "bg-muted-foreground",
-  doing: "bg-primary",
-  review: "bg-warning",
-  blocked: "bg-destructive",
-  done: "bg-success",
-  closed: "bg-muted-foreground",
-  archived: "bg-muted-foreground",
-};
 
 const MENU = "w-auto min-w-40";
 /** Menu rows sized for a finger on the narrow sheet. */
@@ -44,6 +35,8 @@ type Props = {
   bots: Bot[];
   /** The user's saved timezone, which dates are shown and picked in. */
   timeZone: string;
+  /** A Nurling has an active run for the ticket. */
+  working: boolean;
   disabled: boolean;
   /** A labelled grid on the wide modal, a row of chips on the narrow sheet. */
   layout?: "grid" | "chips";
@@ -51,7 +44,15 @@ type Props = {
 };
 
 /** Status, owner, priority, start and due, each changed in place from its own menu. */
-export function Properties({ ticket, bots, timeZone, disabled, layout = "grid", onChange }: Props) {
+export function Properties({
+  ticket,
+  bots,
+  timeZone,
+  working,
+  disabled,
+  layout = "grid",
+  onChange,
+}: Props) {
   const { t } = useLingui();
   const statuses = useTicketStatusLabels();
   const priorities = useTicketPriorityLabels();
@@ -66,10 +67,7 @@ export function Properties({ ticket, bots, timeZone, disabled, layout = "grid", 
         data-testid="ticket-status"
         className={chips ? `${CHIP} font-medium` : `${TRIGGER} border border-border bg-card`}
       >
-        <span
-          aria-hidden="true"
-          className={`${chips ? "size-2" : "size-1.5"} rounded-full ${STATUS_DOT[ticket.status]}`}
-        />
+        <TicketIcon status={ticket.status} working={working} className="size-3.5" />
         {statuses[ticket.status]}
       </DropdownMenuTrigger>
       <DropdownMenuContent className={MENU}>
@@ -84,7 +82,7 @@ export function Properties({ ticket, bots, timeZone, disabled, layout = "grid", 
               className={chips ? ITEM : undefined}
               closeOnClick={chips}
             >
-              <span aria-hidden="true" className={`size-1.5 rounded-full ${STATUS_DOT[value]}`} />
+              <TicketIcon status={value} className="size-3.5" />
               {statuses[value]}
             </DropdownMenuRadioItem>
           ))}
