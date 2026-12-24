@@ -420,6 +420,10 @@ export async function runTrial(
         });
         await discardBotIntroRun(trial, cookie, created.id);
       }
+      if (scenario.board)
+        await rpc(app, cookie, "preferences/update", {
+          labToggle: { feature: "board", enabled: true },
+        });
       if (scenario.wallet) {
         // The offline wallet emulator connects on its first status check after the poll interval.
         walletCookie = cookie;

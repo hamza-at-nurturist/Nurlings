@@ -48,6 +48,7 @@ vi.mock("../TicketModal/TicketModal", () => ({
 }));
 
 import { PanelTasks } from "./PanelTasks";
+import { useTicketLinks } from "./ticket-links";
 
 const bot = { id: "bot-1", name: "Chief", color: "#7c3aed", status: "idle" } as unknown as Bot;
 const ticket = (id: string, overrides: Partial<TicketListItem> = {}) =>
@@ -134,6 +135,64 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   aside.remove();
+});
+
+describe("a ticket link in chat", () => {
+  const showPanel = vi.fn();
+  const navigate = vi.fn();
+  function Chat() {
+    useTicketLinks(bot, showPanel, navigate);
+    return (
+      <>
+        <a href="/app/board?ticket=1">Mine</a>
+        <a href="/app/board?ticket=elsewhere">Elsewhere</a>
+        <a href="/app/board">Board</a>
+        <PanelTasks bot={bot} />
+      </>
+    );
+  }
+  /** Follows a link and says whether the app took it over from the browser. */
+  function followLink(href: string, init: MouseEventInit = {}) {
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, ...init });
+    act(() => void aside.querySelector(`a[href="${href}"]`)!.dispatchEvent(event));
+    return event.defaultPrevented;
+  }
+  async function showChat() {
+    api.tickets.list.mockResolvedValue({ tickets: [ticket("1")] });
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <Chat />
+        </QueryClientProvider>,
+      ),
+    );
+    await settle();
+  }
+
+  it("opens the Nurling's own ticket in its panel", async () => {
+    await showChat();
+    expect(followLink("/app/board?ticket=1")).toBe(true);
+    await vi.waitFor(() => expect(byId("panel-task-view")).not.toBeNull());
+    expect(showPanel).toHaveBeenCalledOnce();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("opens any other ticket on the Board", async () => {
+    await showChat();
+    expect(followLink("/app/board?ticket=elsewhere")).toBe(true);
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledExactlyOnceWith("/app/board?ticket=elsewhere"),
+    );
+    expect(showPanel).not.toHaveBeenCalled();
+  });
+
+  it("leaves other links and new tabs to the browser", async () => {
+    await showChat();
+    expect(followLink("/app/board")).toBe(false);
+    expect(followLink("/app/board?ticket=1", { metaKey: true })).toBe(false);
+    expect(showPanel).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });
 
 describe("the section", () => {

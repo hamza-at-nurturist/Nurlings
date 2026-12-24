@@ -16,6 +16,10 @@ import {
 import { firstBotEarlyTurn } from "../../routines/first-routine-offer.js";
 import { findRoutinesTarget } from "../../routines/routine-target.js";
 import {
+  finishTicketFromChat,
+  runAnswersPersonInOwnChat,
+} from "../../tasks/nurlings/chat-tickets.js";
+import {
   addScratchpadItemFromTool,
   listScratchpadItemsFromTool,
   removeScratchpadItemFromTool,
@@ -187,39 +191,38 @@ export const taskTools: ToolHandlers = {
   async ticket_create(ctx, call) {
     const { deps, run, bot } = ctx;
     const { args } = call;
-    return call.finish(
-      await createTicket(deps, {
-        spaceId: run.spaceId,
-        botId: bot.id,
-        userId: run.userId,
-        title: String(args.title ?? ""),
-        description: args.description !== undefined ? String(args.description) : undefined,
-        priority: args.priority !== undefined ? String(args.priority) : undefined,
-        ownerBotId: args.ownerBotId !== undefined ? String(args.ownerBotId) : undefined,
-        start: args.start,
-        due: args.due,
-      }),
-    );
+    const created = await createTicket(deps, {
+      spaceId: run.spaceId,
+      botId: bot.id,
+      userId: run.userId,
+      title: redactSecrets(String(args.title ?? ""), ctx.secrets),
+      description: args.description !== undefined ? String(args.description) : undefined,
+      priority: args.priority !== undefined ? String(args.priority) : undefined,
+      ownerBotId: args.ownerBotId !== undefined ? String(args.ownerBotId) : undefined,
+      start: args.start,
+      due: args.due,
+      sourceThreadId: runAnswersPersonInOwnChat(ctx) ? ctx.thread.id : undefined,
+    });
+    return call.finish(await finishTicketFromChat(ctx, args, created));
   },
   async ticket_update(ctx, call) {
     const { deps, run, bot } = ctx;
     const { args } = call;
-    return call.finish(
-      await updateTicket(deps, {
-        spaceId: run.spaceId,
-        botId: bot.id,
-        userId: run.userId,
-        id: String(args.id ?? ""),
-        title: args.title !== undefined ? String(args.title) : undefined,
-        description: args.description !== undefined ? String(args.description) : undefined,
-        priority: args.priority !== undefined ? String(args.priority) : undefined,
-        status: args.status !== undefined ? String(args.status) : undefined,
-        archived: typeof args.archived === "boolean" ? args.archived : undefined,
-        ownerBotId: args.ownerBotId !== undefined ? String(args.ownerBotId) : undefined,
-        start: args.start,
-        due: args.due,
-      }),
-    );
+    const updated = await updateTicket(deps, {
+      spaceId: run.spaceId,
+      botId: bot.id,
+      userId: run.userId,
+      id: String(args.id ?? ""),
+      title: args.title !== undefined ? redactSecrets(String(args.title), ctx.secrets) : undefined,
+      description: args.description !== undefined ? String(args.description) : undefined,
+      priority: args.priority !== undefined ? String(args.priority) : undefined,
+      status: args.status !== undefined ? String(args.status) : undefined,
+      archived: typeof args.archived === "boolean" ? args.archived : undefined,
+      ownerBotId: args.ownerBotId !== undefined ? String(args.ownerBotId) : undefined,
+      start: args.start,
+      due: args.due,
+    });
+    return call.finish(await finishTicketFromChat(ctx, args, updated));
   },
   async ticket_comment(ctx, call) {
     const { deps, run, bot } = ctx;
@@ -230,7 +233,8 @@ export const taskTools: ToolHandlers = {
         botId: bot.id,
         userId: run.userId,
         id: String(args.id ?? ""),
-        body: String(args.body ?? ""),
+        // Comments also reach the chat the ticket came from.
+        body: redactSecrets(String(args.body ?? ""), ctx.secrets),
         mentionBotIds: Array.isArray(args.mention_bots) ? args.mention_bots.map(String) : [],
         mentionUser: args.mention_user === true,
       }),

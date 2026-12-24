@@ -25,6 +25,7 @@ import {
   sanitizeMarkdownUrl,
   useLinkFavicons,
 } from "../markdown";
+import { useOpenLinkInApp } from "../markdown-link-prompt";
 import { isMermaidFence } from "../mermaid";
 import { CodeFence, MermaidDiagramContext, MermaidFence, ProseFence } from "./code";
 import { RemoteMarkdownImage } from "./images";
@@ -275,6 +276,7 @@ export function NativeMarkdown({
     [loadRemote],
   );
 
+  const openInApp = useOpenLinkInApp();
   const onLinkPress = useCallback(
     ({ url }: { url: string }) => {
       const mentionId = markdownMentionId(url);
@@ -287,9 +289,10 @@ export function NativeMarkdown({
         onOpenPage?.(pageId);
         return;
       }
+      if (openInApp?.(url)) return;
       if (sanitizeMarkdownUrl(url)) onOpenLink(url);
     },
-    [mentionLink, onOpenPage, onOpenLink],
+    [mentionLink, onOpenPage, openInApp, onOpenLink],
   );
 
   // iOS lays table columns out left-to-right regardless of app direction; Android follows isRTL.

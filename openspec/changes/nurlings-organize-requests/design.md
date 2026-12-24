@@ -46,15 +46,22 @@ fork-owned function decides whether to post:
 The text is the Nurling's latest comment from that run, shortened, then the ticket's title as a link.
 Reusing the comment avoids another model call and keeps the chat and the Board saying the same thing.
 An ask or approval card already appears in chat, so a run that ended waiting on one posts nothing more.
-The message passes the same secret redaction as any reply.
+Ticket titles and comments a Nurling writes are redacted when saved, so the Board and the chat are
+both covered.
 
 A failure here is logged and never fails the finished run.
 
 ## Link
 
 The link is the Board address with the ticket (`/app/board?ticket=<id>`), and the Board opens that
-ticket. When `nurling-panel-tasks` is in, the web chat opens it in the panel instead, so the person
-stays in the chat.
+ticket. This change builds on `nurling-panel-tasks`, so the web chat opens the Nurling's own tickets in
+its panel and any other ticket on the Board. The mobile app opens its ticket screen.
+
+## Files sent in chat
+
+A ticket lists files from its runs and its comments, not from chat. When a Nurling creates or updates a
+ticket while answering a person, the files sent with that message are added to the ticket as the
+person's attachment, once each. The background run then gets them the way it gets any ticket file.
 
 ## Measuring judgment
 

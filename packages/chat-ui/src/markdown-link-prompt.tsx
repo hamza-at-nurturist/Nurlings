@@ -27,11 +27,16 @@ const CopyContext = createContext<MarkdownLinkCopy>(defaultMarkdownLinkCopy);
 const OriginContext = createContext<string | null>(null);
 const TrustContext = createContext<MarkdownLinkTrust>({ sites: [], trust: null });
 
+/** Opens a link inside the app; false leaves it to open as usual. */
+type OpenLinkInApp = (href: string) => boolean;
+const OpenInAppContext = createContext<OpenLinkInApp | null>(null);
+
 export function MarkdownLinkPromptProvider({
   copy = defaultMarkdownLinkCopy,
   appOrigin = null,
   trustedSites = [],
   trustSite,
+  openInApp = null,
   children,
 }: {
   copy?: MarkdownLinkCopy;
@@ -39,6 +44,8 @@ export function MarkdownLinkPromptProvider({
   trustedSites?: TrustedLinkSites;
   /** Saves the site of a link the reader chose to always open. */
   trustSite?: (url: string) => unknown;
+  /** Stable, so the chat below does not redraw with its provider. */
+  openInApp?: OpenLinkInApp | null;
   children: ReactNode;
 }) {
   const trust = useMemo<MarkdownLinkTrust>(
@@ -58,7 +65,9 @@ export function MarkdownLinkPromptProvider({
   return (
     <CopyContext.Provider value={copy}>
       <OriginContext.Provider value={appOrigin}>
-        <TrustContext.Provider value={trust}>{children}</TrustContext.Provider>
+        <TrustContext.Provider value={trust}>
+          <OpenInAppContext.Provider value={openInApp}>{children}</OpenInAppContext.Provider>
+        </TrustContext.Provider>
       </OriginContext.Provider>
     </CopyContext.Provider>
   );
@@ -70,6 +79,10 @@ export function useMarkdownLinkCopy() {
 
 export function useMarkdownLinkAppOrigin() {
   return useContext(OriginContext);
+}
+
+export function useOpenLinkInApp() {
+  return useContext(OpenInAppContext);
 }
 
 export function useMarkdownLinkTrust() {

@@ -165,6 +165,8 @@ export const ToolChoiceCaseSchema = z
       .optional(),
     /** The owner connected a wallet (the offline emulator), so purchase tools are offered. */
     wallet: z.literal(true).optional(),
+    /** The owner turned the Board on, so ticket tools are offered. */
+    board: z.literal(true).optional(),
     /**
      * The only website the page browser reaches; it emails a sign-in code to the address typed,
      * or, with login, signs in with that email and password, saved in the user's vault.
@@ -639,6 +641,7 @@ export function toolChoiceEvalCase(definition: ToolChoiceCase): EvalCase {
     ...(parsed.teammates ? { teammates: parsed.teammates } : {}),
     ...(parsed.skills ? { skills: parsed.skills } : {}),
     ...(parsed.wallet ? { wallet: true as const } : {}),
+    ...(parsed.board ? { board: true as const } : {}),
     ...(parsed.site ? { site: parsed.site } : {}),
     ...(parsed.botEmail ? { botEmail: true as const } : {}),
     ...(parsed.computer ? { computer: parsed.computer } : {}),

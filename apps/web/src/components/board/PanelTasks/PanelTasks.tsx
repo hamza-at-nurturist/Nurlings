@@ -19,6 +19,7 @@ import { AddTask } from "./AddTask";
 import { PanelLayer } from "./PanelLayer";
 import { TaskGroup } from "./TaskGroup";
 import { TaskRow } from "./TaskRow";
+import { useRequestedTicket } from "./ticket-links";
 
 const TaskView = lazyComponent(() => import("./TaskView").then((module) => module.TaskView));
 
@@ -51,6 +52,7 @@ function Tasks({ bot, onClose }: { bot: Bot; onClose?: () => void }) {
   const [listOpen, setListOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const section = useRef<HTMLDivElement>(null);
+  useRequestedTicket(setOpenId);
 
   const change = useSave({
     stale: [queries.tickets.list.key()],
