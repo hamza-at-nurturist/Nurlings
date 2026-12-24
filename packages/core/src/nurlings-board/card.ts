@@ -1,11 +1,14 @@
 import type { Bot, TicketListItem } from "@rakazo/contracts";
 import type { CardDatesInfo, RelativeDayLabels } from "./dates.js";
 import { cardDates } from "./dates.js";
+import type { TicketIconKind } from "./ticket-icon.js";
+import { ticketIcon } from "./ticket-icon.js";
 
 export type TicketCard = {
   id: string;
   ref: string;
   title: string;
+  icon: TicketIconKind;
   needsUser: boolean;
   owner: Bot | undefined;
   /** The Nurling with an active run for the ticket, when there is one. */
@@ -41,6 +44,7 @@ export function ticketCard(
     id: ticket.id,
     ref: ticket.ref,
     title: ticket.title,
+    icon: ticketIcon(ticket.status, Boolean(ticket.workingBotId)),
     needsUser: ticket.needsUser,
     owner,
     worker,

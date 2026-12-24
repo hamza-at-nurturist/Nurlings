@@ -61,7 +61,7 @@ import {
 } from "./markdown";
 import { useMarkdownCopy } from "./markdown-copy";
 import { InReplyAnchor } from "./markdown-in-reply-link.web";
-import { useMarkdownLinkCopy, useMarkdownLinkTrust } from "./markdown-link-prompt";
+import { markedLink, useMarkdownLinkCopy, useMarkdownLinkTrust } from "./markdown-link-prompt";
 import { chatMathSyntax, rehypeDisplayMath } from "./markdown-math";
 import { MarkdownMath } from "./markdown-math.web";
 import { MarkdownTable, MarkdownTableSourceContext } from "./markdown-table";
@@ -726,7 +726,7 @@ export function PageIcon({ className }: { className?: string }) {
 }
 
 const components: Components = {
-  a: MarkdownAnchor,
+  a: markedLink(MarkdownAnchor),
   img({ node: _node, src, alt, title }) {
     return (
       <MarkdownImage src={typeof src === "string" ? src : undefined} alt={alt} title={title} />

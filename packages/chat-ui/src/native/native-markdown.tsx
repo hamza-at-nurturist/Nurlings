@@ -13,6 +13,7 @@ import type {
   MarkdownStyle,
 } from "react-native-enriched-markdown";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
+import { useMarkedLinks } from "../link-marks";
 import {
   inlineMarkdownImageSrc,
   isProseFence,
@@ -38,6 +39,9 @@ const BLOCK_GAP = 8;
 const WEBSITE_LINK = "^[Hh][Tt][Tt][Pp][Ss]?://";
 const MENTION_LINK = "^rakazo-mention:";
 const PAGE_LINK = "^page:";
+const TICKET_LINK = "^/app/board\\?(.*&)?ticket=";
+/** An icon and the label, with no chip around them. */
+const PLAIN_PILL = { paddingHorizontal: 0, paddingVertical: 0, borderWidth: 0, borderRadius: 4 };
 // Addresses the app will not open (any scheme but these) read as plain text, as they do on web.
 const UNOPENABLE_LINK =
   "^(?![Hh][Tt][Tt][Pp][Ss]?:|[Mm][Aa][Ii][Ll][Tt][Oo]:|[Tt][Ee][Ll]:|rakazo-mention:|page:)";
@@ -69,16 +73,12 @@ function nativeMarkdownStyle(
     linkVariants[`^${escapeRegExp(href)}$`] = { color, underline: false };
   }
   Object.assign(linkVariants, {
+    [TICKET_LINK]: { color: palette.foreground, underline: true, pill: PLAIN_PILL },
     [UNOPENABLE_LINK]: { color: palette.foreground, underline: false },
     [WEBSITE_LINK]: {
       color: palette.foreground,
       underline: true,
-      pill: {
-        paddingHorizontal: 0,
-        paddingVertical: 0,
-        borderWidth: 0,
-        borderRadius: 4,
-      },
+      pill: PLAIN_PILL,
     },
     [MENTION_LINK]: { color: palette.foreground, underline: false },
     [PAGE_LINK]: { color: palette.foreground, underline: pagesOpen },
@@ -222,6 +222,7 @@ export function NativeMarkdown({
     }
     return content;
   }, [websiteLinks, labels, favicons]);
+  const linkContent = useMarkedLinks(links, pillContent);
 
   const loadRemote = useContext(RemoteImagesContext);
   const Diagram = useContext(MermaidDiagramContext);
@@ -309,7 +310,7 @@ export function NativeMarkdown({
       flavor="github"
       markdown={renderedMarkdown}
       markdownStyle={style}
-      linkPillContent={pillContent}
+      linkPillContent={linkContent}
       onLinksChange={setLinks}
       onLinkPress={onLinkPress}
       renderers={renderers}

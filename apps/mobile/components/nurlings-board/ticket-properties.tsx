@@ -3,7 +3,12 @@ import { MenuView } from "@expo/ui/community/menu";
 import { useLingui } from "@lingui/react/macro";
 import type { Bot, Ticket, TicketDateKind, TicketPriority, TicketStatus } from "@rakazo/contracts";
 import { TICKET_PRIORITIES, TICKET_STATUSES } from "@rakazo/contracts";
-import { formatTicketDate, isTicketOverdue, quickPickDates } from "@rakazo/core/nurlings-board";
+import {
+  formatTicketDate,
+  isTicketOverdue,
+  quickPickDates,
+  ticketIcon,
+} from "@rakazo/core/nurlings-board";
 import { typeScale } from "@rakazo/ui-tokens";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -14,7 +19,8 @@ import { pickerStart } from "../../lib/nurlings-board/date-input";
 import { priorityLabels, relativeDayLabels, statusLabels } from "../../lib/nurlings-board/labels";
 import { NativeSymbol } from "../native/native-symbol";
 import { DatePickerSheet } from "./date-picker-sheet";
-import { OwnerMark, StatusDot } from "./shared";
+import { OwnerMark } from "./shared";
+import { TicketIcon } from "./ticket-icon";
 
 export type PropertiesPatch = Partial<{
   status: TicketStatus;
@@ -70,12 +76,15 @@ export function TicketProperties({
   ticket,
   bots,
   timeZone,
+  working,
   disabled,
   onChange,
 }: {
   ticket: Ticket;
   bots: Bot[];
   timeZone: string;
+  /** A Nurling has an active run for the ticket. */
+  working: boolean;
   disabled: boolean;
   onChange: (patch: PropertiesPatch) => void;
 }) {
@@ -146,7 +155,7 @@ export function TicketProperties({
           if (value && value !== ticket.status) onChange({ status: value });
         }}
       >
-        <StatusDot status={ticket.status} tokens={tokens} />
+        <TicketIcon icon={ticketIcon(ticket.status, working)} tokens={tokens} />
         <Text style={[typeScale.caption, { color: tokens.foreground }]}>
           {statuses[ticket.status]}
         </Text>

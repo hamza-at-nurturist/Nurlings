@@ -16,12 +16,13 @@ that stages can be told apart without colour.
 
 ### Requirement: The icon moves only while a Nurling is working
 
-The system SHALL animate a ticket's icon while a Nurling has an active run for that ticket, and at no
-other time except once when a ticket on screen becomes Done.
+The system SHALL animate a ticket's icon while a Nurling has an active run for that ticket and the
+ticket is not finished, and at no other time except once when an icon on screen turns to Done. Text in
+the mobile app's chat MAY show the same icon still.
 
 #### Scenario: Work starts and stops
 
-- **WHEN** a Nurling's run for a ticket is active
+- **WHEN** a Nurling's run for an unfinished ticket is active
 - **THEN** the ticket's icon moves
 - **AND** it stops when no run for the ticket is active
 
@@ -41,5 +42,5 @@ The system SHALL show a ticket's current icon beside a link to that ticket in ch
 
 #### Scenario: The ticket cannot be read
 
-- **WHEN** a link names a ticket the person cannot open or that no longer exists
+- **WHEN** a link names a ticket the Board does not list
 - **THEN** the link is shown without an icon

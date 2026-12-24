@@ -20,13 +20,12 @@ import { PanelLayer } from "./PanelLayer";
 import { TaskGroup } from "./TaskGroup";
 import { TaskRow } from "./TaskRow";
 import { useRequestedTicket } from "./ticket-links";
+import { WORKING_POLL_MS } from "./working-poll";
 
 const TaskView = lazyComponent(() => import("./TaskView").then((module) => module.TaskView));
 
 const NO_TICKETS: TicketListItem[] = [];
 const SECTION_ROWS = 5;
-/** A run can end without changing its ticket, so a working list is read again until it settles. */
-const WORKING_POLL_MS = 5_000;
 const ALL_GROUPS: PanelTaskGroup[] = ["needsYou", "working", "upNext", "resolved"];
 
 type Change = { add: string } | { approve: string };

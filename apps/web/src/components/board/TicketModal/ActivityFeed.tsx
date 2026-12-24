@@ -17,6 +17,7 @@ import { TimeSeparator } from "../../../pages/shell/chat/chat-context";
 import { FALLBACK_BOT_COLOR } from "../../../pages/shell/chat/chat-shared";
 import { useTicketStatusLabels } from "../../../pages/space/ticket-status";
 import { Shimmer } from "../../ai/primitives";
+import { TicketIcon } from "../TicketIcon";
 import { MentionText } from "./MentionText";
 import { TicketFileCard } from "./TicketFileCard";
 
@@ -142,12 +143,13 @@ export function ActivityFeed({
   const rows = activityRows(items, { bots, viewerId: viewer.id }).map((row) => ({
     item: row.item,
     line: row.line ? lineText(row.line) : null,
+    status: row.line && "status" in row.line ? row.line.status : null,
     separated: row.separated,
   }));
 
   return (
     <ol data-testid="ticket-activity" className="flex flex-col">
-      {rows.map(({ item, line, separated }, index) => {
+      {rows.map(({ item, line, status, separated }, index) => {
         const spacing = index === 0 || separated ? "" : "mt-2";
         const separator = separated ? (
           <li key={`${item.id}-separator`} aria-hidden="true">
@@ -161,7 +163,15 @@ export function ActivityFeed({
               <li
                 className={`flex items-baseline justify-between gap-3 px-1 text-label text-muted-foreground ${spacing}`}
               >
-                <span className="min-w-0">{line}</span>
+                <span className="min-w-0">
+                  {status ? (
+                    <TicketIcon
+                      status={status}
+                      className="me-1.5 inline-block size-3.5 align-[-0.2em]"
+                    />
+                  ) : null}
+                  {line}
+                </span>
                 <Time at={item.at} />
               </li>
             </Fragment>

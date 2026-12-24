@@ -55,6 +55,7 @@ import { NativeSymbol } from "../components/native/native-symbol";
 
 if (process.env.EXPO_PUBLIC_HIDE_LOGBOX === "1") LogBox.ignoreAllLogs();
 
+import { TicketLinkIconsContext } from "@rakazo/chat-ui/link-marks";
 import { chatRouteHeader } from "../components/thread/header/chat-route-header";
 import { AppErrorBoundary } from "../components/ui/app-error-boundary";
 import {
@@ -118,6 +119,7 @@ import { useNotificationResponses } from "../lib/notifications/open-notification
 import { invalidateWatchChat } from "../lib/notifications/watch-chat";
 import { startWorkActivities } from "../lib/notifications/work-activity";
 import { openTicketLink } from "../lib/nurlings-board/open-ticket-link";
+import { useTicketLinkIcons } from "../lib/nurlings-board/use-ticket-link-icons";
 import { clearPageWidgets } from "../lib/pages/page-widget";
 import { subscribeAppState } from "../lib/platform/app-foreground";
 import { analyticsAppVersion } from "../lib/platform/app-version";
@@ -364,7 +366,9 @@ function ChatContentProviders({
           <MermaidDiagramContext.Provider value={MermaidDiagram}>
             <CodeCopyButtonContext.Provider value={CodeCopyButton}>
               <ThreadDockHeightContext.Provider value={threadDockHeight}>
-                <OpenPageContext.Provider value={openPage}>{children}</OpenPageContext.Provider>
+                <TicketLinkIconsContext value={useTicketLinkIcons}>
+                  <OpenPageContext.Provider value={openPage}>{children}</OpenPageContext.Provider>
+                </TicketLinkIconsContext>
               </ThreadDockHeightContext.Provider>
             </CodeCopyButtonContext.Provider>
           </MermaidDiagramContext.Provider>

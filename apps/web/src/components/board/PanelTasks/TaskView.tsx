@@ -84,6 +84,7 @@ export function TaskView({
           ticket={ticket}
           bots={bots}
           timeZone={timeZone}
+          working={activity.working}
           busy={busy}
           files={activity.files}
           failure={failure}

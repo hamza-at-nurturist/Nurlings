@@ -262,6 +262,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import type { TextProps } from "react-native";
 import { Pressable } from "react-native";
+import { TicketLinkIconsContext } from "./link-marks";
 import type { LinkFavicons, MentionLink, MermaidDiagramProps } from "./markdown.native";
 import {
   ChatMarkdown,
@@ -877,6 +878,34 @@ const globe = createElement("rn-globe");
 function withFavicons(favicons: LinkFavicons, node: ReactNode) {
   return <LinkFaviconsContext.Provider value={favicons}>{node}</LinkFaviconsContext.Provider>;
 }
+
+describe("native ticket links", () => {
+  it("draws the app's icon before a ticket it knows and leaves other links alone", async () => {
+    const icon = { iconUri: "data:image/png;base64,AAAA", iconTintColor: "#123456" };
+    const asked = vi.fn(
+      (ids: readonly string[]) => new Map(ids.includes("1") ? [["1", icon]] : []),
+    );
+    const view = await mount(
+      <TicketLinkIconsContext value={asked}>
+        <ChatMarkdown>
+          {"[Compare](/app/board?ticket=1) [Gone](/app/board?ticket=9) [Board](/app/board)"}
+        </ChatMarkdown>
+      </TicketLinkIconsContext>,
+    );
+    await reportLinks([
+      link("/app/board?ticket=1", "Compare"),
+      link("/app/board?ticket=9", "Gone"),
+      link("/app/board", "Board"),
+    ]);
+    expect(asked).toHaveBeenLastCalledWith(["1", "9"]);
+    expect(nativeProps().linkPillContent).toEqual({ "/app/board?ticket=1": icon });
+    expect(variantFor("/app/board?ticket=1")).toEqual(
+      expect.objectContaining({ pill: expect.any(Object), underline: true }),
+    );
+    expect(variantFor("/app/board")).toEqual(expect.objectContaining({ underline: false }));
+    await view.cleanup();
+  });
+});
 
 describe("native website links", () => {
   it("keeps a link's own text and shortens a bare URL to host and path", async () => {

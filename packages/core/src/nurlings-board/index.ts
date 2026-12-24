@@ -6,5 +6,6 @@ export * from "./files.js";
 export * from "./mentions.js";
 export * from "./panel-tasks.js";
 export * from "./quick-add.js";
+export * from "./ticket-icon.js";
 export * from "./ticket-link.js";
 export * from "./types.js";

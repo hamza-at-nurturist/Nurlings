@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
 import type { TrustedLinkSites } from "./markdown";
 
+export { markedLink } from "./link-marks";
+
 type MarkdownLinkCopy = {
   title: string;
   cancel: string;

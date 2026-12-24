@@ -77,8 +77,21 @@ test("a Nurling's panel lists its Board tickets and opens them beside the chat",
   await expect(layer.getByTestId("ticket-status")).toContainText("In progress");
   await setStatus(page, "In review");
   await captureScreenshot(page, testInfo, "panel-task-open");
+  // A task linked in chat shows where it stands now.
+  const linked = page.getByTestId("transcript").getByRole("link", { name: titles[0]! });
+  await layer.getByRole("button", { name: "Back", exact: true }).click();
+  const row = layer.getByRole("listitem").filter({ hasText: titles[0]! });
+  const ticketId = (await row.getAttribute("data-testid"))!.replace("panel-task-", "");
+  const composer = page.getByRole("textbox", { name: /^Message/ });
+  await composer.fill(`Is [${titles[0]}](/app/board?ticket=${ticketId}) ready?`);
+  await composer.press("Enter");
+  await expect(linked.last().getByRole("img", { name: "In review" })).toBeVisible();
+  await captureScreenshot(page, testInfo, "panel-task-chat-link");
+  await linked.last().click();
+  await expect(view).toBeVisible();
   await layer.getByTestId("panel-task-approve").click();
   await expect(layer.getByTestId("ticket-status")).toContainText("Done");
+  await expect(linked.last().getByRole("img", { name: "Done" })).toBeVisible();
 
   await layer.getByRole("button", { name: "Open full ticket" }).click();
   const full = page.getByRole("dialog", { name: titles[0]! });

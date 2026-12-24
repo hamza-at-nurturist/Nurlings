@@ -255,6 +255,7 @@ function TicketView({ ticketId }: { ticketId: string }) {
             ticket={ticket}
             bots={bots}
             timeZone={timeZone}
+            working={activity.working}
             disabled={busy}
             onChange={(patch) => void save(patch)}
           />

@@ -64,6 +64,19 @@ vi.mock("react-native", () => {
       ),
   };
 });
+vi.mock("react-native-svg", () => ({
+  default: "svg",
+  Circle: "circle",
+  G: "g",
+  Path: "path",
+}));
+vi.mock("react-native-reanimated", async () => ({
+  default: { View: (await import("react-native")).View },
+  useAnimatedStyle: (style: () => unknown) => style(),
+  useReducedMotion: () => true,
+  useSharedValue: (value: number) => ({ value }),
+}));
+vi.mock("../bots/avatar-life", () => ({ useAvatarOnScreen: () => true }));
 vi.mock("@expo/ui/community/menu", () => ({
   MenuView: (props: {
     children?: ReactNode;
@@ -219,6 +232,12 @@ it("shows the working line instead of the last comment while a Nurling works", (
   );
   expect(container.textContent).toContain("Scout is working…");
   expect(container.textContent).not.toContain("old news");
+  // The column shows its stage; the card shows that someone is on it.
+  const icons = [...container.querySelectorAll('[data-testid^="ticket-icon-"]')];
+  expect(icons.map((icon) => icon.getAttribute("data-testid"))).toEqual([
+    "ticket-icon-doing",
+    "ticket-icon-working",
+  ]);
   unmount();
 });
 

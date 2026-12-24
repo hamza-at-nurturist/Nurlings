@@ -18,10 +18,10 @@ import {
 import { Ellipsis, Paperclip } from "lucide-react";
 import { useTicketStatusLabels } from "../../../pages/space/ticket-status";
 import { Shimmer } from "../../ai/primitives";
+import { TicketIcon } from "../TicketIcon";
 import { CardDates } from "../TicketModal/CardDates";
 import { useRelativeDayLabels } from "../TicketModal/DatePicker";
 import { NeedsYou } from "../TicketModal/NeedsYou";
-import { STATUS_DOT } from "../TicketModal/Properties";
 
 /** The drag payload type, so a drop only accepts board cards. */
 export const CARD_DRAG_TYPE = "application/x-nurlings-ticket";
@@ -71,6 +71,11 @@ export function BoardCard({
       )}
     >
       <div className="flex min-h-5 items-center gap-2 text-label text-muted-foreground">
+        <TicketIcon
+          status={ticket.status}
+          working={Boolean(ticket.workingBotId)}
+          className="size-3.5"
+        />
         <span>{ticket.ref}</span>
         {ticket.needsUser ? <NeedsYou /> : null}
         <DropdownMenu>
@@ -88,10 +93,7 @@ export function BoardCard({
             >
               {TICKET_STATUSES.map((value) => (
                 <DropdownMenuRadioItem key={value} value={value}>
-                  <span
-                    aria-hidden="true"
-                    className={`size-1.5 rounded-full ${STATUS_DOT[value]}`}
-                  />
+                  <TicketIcon status={value} className="size-3.5" />
                   {statuses[value]}
                 </DropdownMenuRadioItem>
               ))}

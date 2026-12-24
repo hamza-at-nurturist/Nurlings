@@ -1,33 +1,10 @@
 import type { MenuAction } from "@expo/ui/community/menu";
-import type { Bot, TicketStatus } from "@rakazo/contracts";
+import type { Bot } from "@rakazo/contracts";
 import { fontWeight, typeScale } from "@rakazo/ui-tokens";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import type { mobileTokens } from "../../lib/appearance/appearance";
 import type { CardMenuEntry } from "../../lib/nurlings-board/card-menu";
 import { BotAvatar } from "../bots/bot-avatar";
-
-type Tokens = ReturnType<typeof mobileTokens>;
-
-/** The dot in front of a status: the web board's colours, from the shared tokens. */
-export function statusColor(status: TicketStatus, tokens: Tokens): string {
-  switch (status) {
-    case "doing":
-      return tokens.statusWorking;
-    case "review":
-      return tokens.warning;
-    case "blocked":
-      return tokens.destructive;
-    case "done":
-      return tokens.success;
-    default:
-      return tokens.faintForeground;
-  }
-}
-
-export function StatusDot({ status, tokens }: { status: TicketStatus; tokens: Tokens }) {
-  return <View style={[styles.dot, { backgroundColor: statusColor(status, tokens) }]} />;
-}
 
 /** A Nurling's avatar and name on one line. */
 export function OwnerMark({
@@ -89,7 +66,6 @@ export function toMenuActions(entries: readonly CardMenuEntry[]): MenuAction[] {
 }
 
 const styles = StyleSheet.create({
-  dot: { width: 8, height: 8, borderRadius: 4 },
   owner: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
   pill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, alignSelf: "flex-start" },
 });
