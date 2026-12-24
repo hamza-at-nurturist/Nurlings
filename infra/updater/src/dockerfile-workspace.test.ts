@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -19,7 +19,8 @@ const workspaceDirs = [
   ...readdirSync(path.join(repoRoot, "packages")).map((name) => `packages/${name}`),
   "infra/sandboxes/supervisor",
   "infra/updater",
-];
+  // apps/chrome is a plain extension folder with no manifest to install.
+].filter((dir) => existsSync(path.join(repoRoot, dir, "package.json")));
 const dirByName = new Map(workspaceDirs.map((dir) => [readManifest(dir).name, dir]));
 
 /** Every workspace package a package needs at install time, itself included. */

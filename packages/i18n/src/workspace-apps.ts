@@ -12,6 +12,29 @@ export function workspaceAppLabel(id: WorkspaceAppId): string {
       // The fork keeps its own name for the ticket board.
       return t`Board`;
     case "collections":
-      return t`CRM`;
+      return t`Lists`;
   }
+}
+
+export function labCopy() {
+  const copy: Record<WorkspaceAppId, { title: string; description: string }> = {
+    mail: {
+      title: workspaceAppLabel("mail"),
+      description: t`Read, reply to, and approve your bots' email conversations`,
+    },
+    calendar: {
+      title: workspaceAppLabel("calendar"),
+      description: t`A unified calendar of dated records, routines, and meetings`,
+    },
+    board: {
+      title: workspaceAppLabel("board"),
+      description: t`A kanban board of tickets your bots can work on`,
+    },
+    collections: {
+      title: workspaceAppLabel("collections"),
+      description: t`Track contacts, deals, projects, and custom lists your bots keep up to date`,
+    },
+  };
+
+  return copy;
 }

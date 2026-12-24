@@ -26,7 +26,7 @@ import { aboutPanelOptions, isUpstreamCloudSetup } from "../brand-desktop.js";
 import { registerBrowserSignIns } from "./auth/browser-sign-ins.js";
 import { chooseLinuxKeyring, deviceTokenCipher } from "./auth/device-token-cipher.js";
 import { associatedPasskeyRpIds } from "./auth/passkeys.js";
-import { appWindowTargets, desktop, permissionTarget, pointAskWindow } from "./desktop-state.js";
+import { desktop, deviceServerOrigin, permissionTarget, pointAskWindow } from "./desktop-state.js";
 import { deviceName, remoteComputerRoot } from "./devices/user-device.js";
 import { confirmBrowserEgress, registerUserDeviceIpc } from "./devices/user-device-ipc.js";
 import { createWindowDevices } from "./devices/window-devices.js";
@@ -42,6 +42,7 @@ import {
   managedLocalOpenUrl,
   maySendDesktopStackToken,
   normalizeServerUrl,
+  openCheckout,
   probeFailureMessage,
   readProbeJson,
   serverHeadersFor,
@@ -63,7 +64,7 @@ import {
 } from "./setup/setup-window.js";
 import { createClipboardHandler } from "./system/clipboard.js";
 import "./system/desktop-push-install.js";
-import { liveWindowFrames } from "./point-ask/point-backend.js";
+import { liveWindowFrames, macControlHelper } from "./point-ask/point-backend.js";
 import { liveWindowTarget } from "./point-ask/point-controller.js";
 import {
   configureDesktopMonitoring,
@@ -139,7 +140,6 @@ import {
   markOnce,
   PROBE_TIMEOUT_MS,
   pendingAppAppearanceSave,
-  remoteServerOrigin,
   resolveSessionForTarget,
   ServerUnavailable,
   sessionLoading,
@@ -221,7 +221,7 @@ async function saveHostChoice(computerHost: "docker" | "this-mac") {
 const localComputerChoice = createLocalComputerChoice({
   save: saveHostChoice,
   revoke: () => desktop.hostComputer?.revoke(),
-  settled: () => installApplicationMenu(),
+  settled: syncHostComputerAccess,
 });
 const persistHostChoice = localComputerChoice.persist;
 const revokeLocalComputerAccess = localComputerChoice.revoke;
@@ -475,13 +475,10 @@ function syncHostComputerAccess() {
     return;
   }
   const local =
-    desktop.currentSetup?.mode === "new" &&
-    desktop.mainWindow !== null &&
-    !desktop.mainWindow.isDestroyed() &&
-    appWindowTargets.get(desktop.mainWindow) === desktop.localStack.webUrl();
+    desktop.currentSetup?.mode === "new" && permissionTarget()?.url === desktop.localStack.webUrl();
   if (!local && managedWindowOpen()) desktop.hostComputer?.pause();
   else desktop.hostComputer?.activate(local);
-  desktop.userDevices = windowDevices?.select(remoteServerOrigin());
+  desktop.userDevices = windowDevices?.select(deviceServerOrigin());
   installApplicationMenu();
   refreshTray?.();
 }
@@ -682,6 +679,7 @@ app.whenReady().then(async () => {
   const createScreen = desktopScreenFactory({
     liveTarget: liveWindowTarget,
     watch: liveWindowFrames,
+    control: macControlHelper,
     platform: process.platform,
     dir: path.join(userDataDir, "screen-driver", "bin"),
     fetch: (url) => net.fetch(url),
@@ -877,7 +875,7 @@ app.whenReady().then(async () => {
     createComputerAccessHandler({
       isSwitching: isSetupSaveInProgress,
       persistHostChoice: () => persistHostChoice("this-mac"),
-      installApplicationMenu,
+      syncHostComputerAccess,
       prepareAccess: prepareComputerAccess,
     }),
   );
@@ -905,6 +903,7 @@ app.whenReady().then(async () => {
     handleIpc("desktop.speech.abort", (event, session) => speech.abort(event, session));
     registerMacApps();
   }
+  handleIpc("desktop.checkout.open", (_event, url) => openCheckout(url, shell.openExternal));
   handleIpc(
     "desktop.clipboard.write",
     createClipboardHandler(permissionTarget, (text) => clipboard.writeText(text)),

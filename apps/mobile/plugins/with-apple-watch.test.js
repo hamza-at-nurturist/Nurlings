@@ -65,7 +65,7 @@ it("embeds one watch app with the correct sources, icon, and companion identity"
     expect(embed[0].files).toHaveLength(1);
     const sources = target.buildPhases.find(({ comment }) => comment === "Sources");
     expect(regenerated.hash.project.objects.PBXSourcesBuildPhase[sources.value].files).toHaveLength(
-      13,
+      14,
     );
     // The watch app is not registered in app.json, so the identity comes from the app's own.
     const watchBundleIdentifier = `${config.expo.ios.bundleIdentifier}.watchkitapp`;

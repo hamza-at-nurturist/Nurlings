@@ -1,5 +1,4 @@
-import type { Experiments } from "@rakazo/adapters";
-import type { Actor, Bot, ReplyMode } from "@rakazo/contracts";
+import type { Actor, Bot } from "@rakazo/contracts";
 import { FIRST_BOT_SPAWN_KEY } from "@rakazo/contracts";
 import { BRAND_BLOB_SHAPE_INDEX, DEFAULT_BOT_AVATAR_COLOR } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
@@ -14,14 +13,12 @@ type BotCreate = {
   description: string;
   instructions: string;
   notifyOnFinish: boolean;
-  replyMode: ReplyMode;
   color?: string;
   spawnKey?: string;
 };
 
 export type FirstBotDeps = {
   prisma: PrismaClient;
-  experiments?: Experiments;
   /** Idempotent on spawnKey: a concurrent create of the same key returns the bot that won. */
   createBot: (actor: Actor, input: BotCreate) => Promise<Bot>;
   /** Starts a new bot's intro run, which asks what it is for when a model is set up. */
@@ -73,7 +70,6 @@ async function createFirstBot(deps: FirstBotDeps, actor: Actor): Promise<string 
       description: "",
       instructions: "",
       notifyOnFinish: true,
-      replyMode: deps.experiments?.variant("first-bot-reply-mode", actor.userId) ?? "chat",
       // Chief wears the brand blob in the default avatar colour.
       color: `${DEFAULT_BOT_AVATAR_COLOR}::shape_${BRAND_BLOB_SHAPE_INDEX}`,
       spawnKey: FIRST_BOT_SPAWN_KEY,

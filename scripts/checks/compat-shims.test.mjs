@@ -38,6 +38,9 @@ function shimProblems(file, text, released) {
   return text.split("\n").flatMap((line, index) =>
     [...line.matchAll(MARKER)].flatMap(([, version]) => {
       const where = `${file}:${index + 1}`;
+      // The fork takes upstream's shims with upstream's version numbers, ahead of its own
+      // releases; upstream removes those itself.
+      if (compareVersions(version, released[0]) > 0) return [];
       if (!released.includes(version))
         return [`${where} names v${version}, which is not a release in CHANGELOG.md`];
       const newer = released.filter((other) => compareVersions(other, version) > 0);

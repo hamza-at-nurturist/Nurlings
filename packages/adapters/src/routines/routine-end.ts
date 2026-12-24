@@ -9,7 +9,6 @@ import {
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { postRoutineNotice, routineNoticeTarget } from "./routine-notice.js";
-import { hasRoutineEvents } from "./routine-triggers.js";
 
 type RoutineTiming = { crons: string[]; watch: unknown };
 
@@ -37,7 +36,7 @@ export function routineEndError(
   if (isOneShotRoutineCrons(routine.crons)) return "A one-time routine ends once it runs.";
   if (!repeats(routine)) return "Only a repeating schedule or a watch can have an end date.";
   if (routine.events) {
-    return "A routine with webhook, Git, chat, email or bot event triggers can't have an end date.";
+    return "A routine with webhook, Git, chat or email triggers can't have an end date.";
   }
   if (changed.end && endsAt.getTime() <= now.getTime())
     return "The end date must be in the future.";
@@ -121,12 +120,22 @@ async function deleteIfSpent(
 ): Promise<boolean> {
   const routine = await deps.prisma.routine.findUnique({ where: { id: input.routineId } });
   if (!routine || routine.userId !== input.userId || routine.nextRunAt) return false;
+  const hasSpaceEvents =
+    Array.isArray(routine.subscriptions) &&
+    routine.subscriptions.some(
+      (sub) =>
+        typeof sub === "object" && sub !== null && (sub as { kind?: unknown }).kind === "event",
+    );
   const oneShot =
     oneShots &&
     !routine.active &&
     isOneShotRoutineCrons(routine.crons) &&
     routine.lastRunAt !== null &&
-    !hasRoutineEvents(routine);
+    !hasSpaceEvents &&
+    !routine.webhookEnabled &&
+    !routine.githubEnabled &&
+    !routine.messageProvider &&
+    !routine.emailSenders;
   const ended = routineEnded(routine);
   if (!oneShot && !ended) return false;
   const deleted = await deps.prisma.routine.deleteMany({
@@ -140,11 +149,11 @@ async function deleteIfSpent(
       ...(oneShot
         ? {
             lastRunAt: { not: null },
+            NOT: { subscriptions: { array_contains: [{ kind: "event" }] } },
             webhookEnabled: false,
             githubEnabled: false,
             messageProvider: null,
             emailSenders: null,
-            spaceEvents: { equals: [] },
           }
         : {}),
       runs: { none: { status: { in: [...ACTIVE_RUN_STATUSES] } } },

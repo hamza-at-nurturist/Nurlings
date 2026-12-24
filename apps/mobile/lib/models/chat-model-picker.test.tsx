@@ -15,6 +15,7 @@ import BotModelScreen from "../../app/bot-model";
 import BotSettingsScreen from "../../app/bot-settings";
 import { ModelPickerList } from "../../components/models/model-picker-list";
 import { queryClient } from "../query/query";
+import { branded } from "../test-brand";
 import type { ModelConnectionRequest } from "./model-connection-request";
 import {
   closeModelConnection,
@@ -122,6 +123,7 @@ vi.mock("react-native-safe-area-context", () => ({
 vi.mock("../layout/floating-header", () => ({ useFloatingHeaderInset: () => mocks.headerInset }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: mocks.copyCode }));
 vi.mock("expo-web-browser", () => ({ openBrowserAsync: mocks.openBrowser }));
+vi.mock("expo-modules-core", () => ({ requireOptionalNativeModule: () => null }));
 vi.mock("../appearance/appearance", () => ({ mobileTokens: () => ({}) }));
 vi.mock("../messages/message-action-sheet", () => ({ presentMessageActionSheet: vi.fn() }));
 vi.mock("../notifications/live-notifications", () => ({
@@ -168,6 +170,7 @@ vi.mock("../api/api", () => ({
           }
         : undefined;
     const result = mocks.rpc(procedure, input);
+    if (procedure === "analytics/starterCreditRecovery") return result;
     if (procedure === "models/connect") {
       await result;
       const saved = input as {
@@ -252,6 +255,7 @@ vi.mock("../api/api", () => ({
       return { id: "bot-fixture", name: "Fixture", title: "", computerMode: "team" };
     if (procedure === "me")
       return {
+        ...result,
         userId: "user-fixture",
         spaceId: "space-fixture",
         defaultProvider: cloudflare?.provider ?? "openrouter",
@@ -1109,6 +1113,36 @@ describe("provider connection screen", () => {
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    "offers a way back to chat after a failed first key with starter credits: %s",
+    async (starterCredits) => {
+      mocks.connected = false;
+      mocks.rpc.mockImplementation((procedure: string) => {
+        if (procedure === "me") return { starterCredits };
+        if (procedure === "analytics/starterCreditRecovery") return { attempt: 3 };
+        if (procedure === "models/connect") throw new Error("Key refused");
+      });
+      await renderConnection({ makeDefault: true });
+      editField("API key", "fixture-key");
+      await act(async () => buttonWithText("Connect API key")!.click());
+      expect(container.textContent).toContain("Key refused");
+      const fallback = buttonWithText(branded("Try with Rakazo credits"));
+      expect(Boolean(fallback)).toBe(starterCredits);
+      if (fallback) {
+        await act(async () => fallback.click());
+        expect(mocks.rpc).toHaveBeenCalledWith("analytics/starterCreditRecovery", {
+          step: "shown",
+          surface: "ios",
+        });
+        expect(mocks.rpc).toHaveBeenCalledWith("analytics/starterCreditRecovery", {
+          step: "clicked",
+          attempt: 3,
+        });
+        expect(mocks.dismissTo).toHaveBeenCalledWith("/");
+      }
+    },
+  );
+
   it("does not return to Voice after its connection request was closed", async () => {
     mocks.connected = false;
     const finished = deferred<void>();
@@ -1142,7 +1176,7 @@ describe("provider connection screen", () => {
       'button[aria-label="1. Turn on device code sign-in in security settings"]',
     );
     await act(async () => setupLink!.click());
-    expect(mocks.openURL).toHaveBeenCalledWith("https://example.com/security");
+    expect(mocks.openBrowser).toHaveBeenCalledWith("https://example.com/security");
     expect(mocks.rpc).not.toHaveBeenCalledWith("models/beginOAuth", expect.anything());
     mocks.openBrowser.mockClear();
     mocks.openBrowser.mockRejectedValueOnce(new Error("Browser unavailable"));
@@ -1330,19 +1364,25 @@ describe("model role lists", () => {
     expect(roleSaves()).toEqual([{ backups: [pinned(4)] }]);
   });
 
-  it("replaces a row in place from the picker", async () => {
-    mocks.primary = model(1);
+  it("replaces a fallback in place without offering the primary or other fallbacks", async () => {
+    mocks.primary = pinned(1);
     mocks.backups = [model(2), model(3)];
     await renderModels();
     act(() => rowButton("Main model", "Model 2").click());
     expect(mocks.setOptions).toHaveBeenCalledWith({ title: "Main model" });
+    const names = pickerRows().map((row) => row.textContent);
+    expect(names).not.toContain("Model 1");
+    expect(names).not.toContain("Model 3");
     expect(
       pickerRows()
         .filter((row) => row.getAttribute("aria-selected") === "true")
         .map((row) => row.textContent),
     ).toEqual(["Model 2"]);
-    searchModels("vendor/model-5e");
-    await act(async () => pickerRows()[0]!.click());
+    await act(async () =>
+      pickerRows()
+        .find((row) => row.textContent === "Model 5")!
+        .click(),
+    );
     expect(roleSaves()).toEqual([{ backups: [pinned(5), model(3)] }]);
   });
 

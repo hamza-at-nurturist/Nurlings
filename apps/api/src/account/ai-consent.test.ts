@@ -1,4 +1,5 @@
 import { brand } from "@nurlings/brand";
+import { aiRecipient } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { AI_DISCLOSURE_VERSION } from "@rakazo/contracts";
 import type * as Database from "@rakazo/db";
@@ -496,6 +497,13 @@ it("asks nothing when the person's own voice overrides included speech", async (
   } as never);
   const status = await aiConsentStatus(deps, actor, { uses: ["voice"] });
   expect(status.recipients).toEqual([]);
+  const live = await aiConsentStatus(deps, actor, { uses: ["voice"], liveVoice: true });
+  expect(live.recipients).toEqual([
+    expect.objectContaining({
+      ...aiRecipient({ provider: "openai", use: "voice" }),
+      allowed: true,
+    }),
+  ]);
   expect(remainingSpeechAllowance).not.toHaveBeenCalled();
 });
 

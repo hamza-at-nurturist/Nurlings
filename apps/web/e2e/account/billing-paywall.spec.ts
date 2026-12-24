@@ -1,5 +1,4 @@
 import { brand } from "@nurlings/brand";
-import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { BillingStatus } from "@rakazo/contracts";
 import {
@@ -17,24 +16,7 @@ import {
   ui,
 } from "../helpers/helpers";
 
-const price = { amount: 1200, currency: "usd", interval: "month", intervalCount: 1 } as const;
-
-function billingStatus(overrides: Partial<BillingStatus>): BillingStatus {
-  return {
-    access: false,
-    canManage: true,
-    trialAvailable: true,
-    trialDays: 7,
-    state: "none",
-    price,
-    seats: 1,
-    trialEndsAt: null,
-    currentPeriodEndsAt: null,
-    cancelAtPeriodEnd: false,
-    hasCustomer: false,
-    ...overrides,
-  };
-}
+import { billingStatus, enableBilling, price } from "./billing-fixture";
 
 const tiers: NonNullable<BillingStatus["byokTiers"]> = [
   {
@@ -71,57 +53,6 @@ const tiers: NonNullable<BillingStatus["byokTiers"]> = [
   },
 ];
 
-async function enableBilling(
-  route: Route,
-  path: "me" | "bootstrap",
-  account: Record<string, unknown> = {},
-) {
-  const response = await route.fetch();
-  const body = (await response.json()) as { json?: Record<string, unknown> };
-  const me = path === "me" ? body.json : (body.json?.me as Record<string, unknown> | undefined);
-  if (me) Object.assign(me, { billingEnabled: true }, account);
-  await route.fulfill({ response, json: body });
-}
-
-test("survey-first signup keeps the trial behind the existing questions", async ({
-  page,
-}, testInfo) => {
-  let surveyed = false;
-  const accountState = () => ({
-    needsSignupSurvey: !surveyed,
-    signupSurveyBeforePayment: !surveyed,
-  });
-  await page.route("**/api/auth/capabilities", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), billing: true } });
-  });
-  await page.route("**/rpc/me", (route) => enableBilling(route, "me", accountState()));
-  await page.route("**/rpc/bootstrap", (route) =>
-    enableBilling(route, "bootstrap", accountState()),
-  );
-  await page.route("**/rpc/billing/status", (route) =>
-    route.fulfill({ json: { json: billingStatus({ funding: null }) } }),
-  );
-  await page.route("**/rpc/onboarding/signupSurvey", async (route) => {
-    expect(route.request().postDataJSON().json).toMatchObject({ use: "personal" });
-    surveyed = true;
-    await route.fulfill({ json: { json: { ok: true } } });
-  });
-
-  await signup(page, `survey-first-${Date.now()}@rakazo.test`, "password12", "Demo Customer");
-  await expect(page.getByRole("heading", { name: ui("Welcome to Rakazo") })).toBeVisible();
-  await expect(page.getByRole("heading", { name: ui("Choose how to use Rakazo") })).toHaveCount(0);
-  await captureScreenshot(page, testInfo, "signup-survey-before-payment");
-
-  await page.getByRole("button", { name: "Personal", exact: true }).click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: ui("Choose how to use Rakazo") })).toBeVisible();
-  await expect.poll(() => surveyed).toBe(true);
-
-  await page.reload();
-  await expect(page.getByRole("heading", { name: ui("Choose how to use Rakazo") })).toBeVisible();
-});
-
 test("an own-key trial can start a bot with starter credits", async ({ page }, testInfo) => {
   await page.route("**/api/auth/capabilities", async (route) => {
     const response = await route.fetch();
@@ -146,6 +77,7 @@ test("an own-key trial can start a bot with starter credits", async ({ page }, t
   await captureScreenshot(page, testInfo, "onboarding-starter-credits");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/app\//, { timeout: 20_000 });
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
 test("an own-key trial can choose monthly credits after using its starter balance", async ({
@@ -851,7 +783,7 @@ test("move an own-key plan to a bigger tier", async ({ page }, testInfo) => {
   const settings = await openUserSettings(page, "billing");
   const plan = settings.getByTestId("own-key-plan");
   await expect(
-    plan.getByText("Up to 4 vCPU and 8 GB, 100 Standard computer hours a month"),
+    plan.getByText("Up to 4 vCPU and 8 GB, 150 Standard computer hours a month"),
   ).toBeVisible();
   await plan.getByRole("combobox", { name: "Plan", exact: true }).click();
   await expect(page.getByRole("option", { name: /^Max\s*\$99 \/ month/ })).toBeVisible();
