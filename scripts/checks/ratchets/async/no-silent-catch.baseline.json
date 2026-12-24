@@ -110,7 +110,6 @@
   "apps/web/src/App.tsx": 1,
   "apps/web/src/components/account/PasskeyOffer.tsx": 1,
   "apps/web/src/components/board/BoardView/BoardView.tsx": 4,
-  "apps/web/src/components/board/TicketModal/TicketModal.tsx": 1,
   "apps/web/src/components/board/TicketModal/use-live-bots.ts": 1,
   "apps/web/src/components/call/IncomingCall.tsx": 1,
   "apps/web/src/components/computers/ComputerDeviceSettings.tsx": 1,

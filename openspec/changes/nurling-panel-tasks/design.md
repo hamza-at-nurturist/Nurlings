@@ -13,8 +13,8 @@ rejected. Git would report no conflict, but upstream's fixes to that file would 
 reaching us.
 
 Instead we use the pattern the fork already has for `BotPanelExpand` and `BoardView`: a
-self-contained component plus one line at the mount point. It takes only the bot and reads the rest
-itself.
+self-contained component plus one line at the mount point. It takes only the bot and the panel's
+`onClose`, and reads the rest itself.
 
 ## List and task view without touching the panel's router
 
@@ -22,7 +22,8 @@ Routines and Pages are values of an upstream `view` union, spread over the panel
 the stored panel state. Adding ours there would mean edits in several busy files. `PanelTasks`
 instead keeps its own state (section, list, or one ticket) and draws the list and the task as a layer
 that covers the panel. Back and Escape go one step back: task, list, panel. Escape is handled the way
-`BotPanelExpand` does it, before the panel's own handler. The rest of the panel is inert under the
+`BotPanelExpand` does it, before the panel's own handler, and is left to a window or menu open on top.
+The rest of the panel is inert under the
 layer. Switching to another Nurling resets it.
 
 The trade-off: a reload returns to the panel, not to the open task.
@@ -49,7 +50,8 @@ Resolve button, because it would be a second way to do the same thing.
 
 ## Expanded panel
 
-Expanded, rows use the extra width through a container query. No separate layout.
+Expanded, rows use the extra width through a container query. No separate layout. Each screen's header
+has its own expand button, so they share one expanded state; it resets when the panel goes away.
 
 ## Access
 

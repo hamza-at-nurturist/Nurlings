@@ -107,4 +107,31 @@ describe("BotPanelExpand", () => {
     expect(remove).toHaveBeenCalledWith("keydown", expect.any(Function), true);
     remove.mockRestore();
   });
+
+  it("is one state for every screen's button, and resets once the last is gone", () => {
+    act(() =>
+      root.render(
+        <>
+          <BotPanelExpand />
+          <BotPanelExpand />
+        </>,
+      ),
+    );
+    const labels = () =>
+      [...container.querySelectorAll("button")].map((item) => item.getAttribute("aria-label"));
+    act(() => button().click());
+    expect(labels()).toEqual(["Collapse panel", "Collapse panel"]);
+    act(() => root.render(null));
+    act(() => root.render(<BotPanelExpand />));
+    expect(labels()).toEqual(["Expand panel"]);
+  });
+
+  it("leaves Escape to a screen drawn over the panel", () => {
+    act(() => button().click());
+    const layer = document.createElement("div");
+    layer.setAttribute("data-bot-panel-layer", "");
+    container.append(layer);
+    press(layer);
+    expect(marker()).not.toBeNull();
+  });
 });

@@ -11,16 +11,16 @@ answer or approve it, without leaving the chat.
 A Nurling's side panel gets **Tasks**, a view of the Board's own tickets for that Nurling. It is not
 a second task system: every status, comment and file is the Board's.
 
-- **Section in the panel**, between Computer and Routines: an add field, then *Needs you* and
-  *Working*. Its heading opens the full list.
+- **Section in the panel**, between Computer and Routines: an add field, then _Needs you_ and
+  _Working_. Its heading opens the full list.
 - **Full list, inside the panel**, with every group:
 
-  | Group | Tickets |
-  |---|---|
-  | Needs you | In review, Blocked, or waiting on your answer |
-  | Working | In progress |
-  | Up next | To do, with its start or due date |
-  | Resolved (folded, with a count) | Done, Won't do, Closed |
+  | Group                           | Tickets                                       |
+  | ------------------------------- | --------------------------------------------- |
+  | Needs you                       | In review, Blocked, or waiting on your answer |
+  | Working                         | In progress                                   |
+  | Up next                         | To do, with its start or due date             |
+  | Resolved (folded, with a count) | Done, Won't do, Closed                        |
 
   Archived tickets stay on the Board only.
 - **A row** shows a status mark, the title, its Board status and the latest comment in one line, and

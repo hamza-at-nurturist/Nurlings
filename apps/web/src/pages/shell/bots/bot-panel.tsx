@@ -24,6 +24,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Plus, X } from 
 import type { ComponentProps, ReactNode } from "react";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { BotEmailAddressField, BotEmailRecipients } from "../../../components/BotEmailAddressField";
+import { PanelTasks } from "../../../components/board/PanelTasks/PanelTasks";
 import { ComputerAwake } from "../../../components/computers/ComputerAwake";
 import { ComputerHomeVersions } from "../../../components/computers/ComputerHomeVersions";
 import { ErrorBoundary, lazyOverlay, SectionLoadFailed } from "../../../components/ErrorBoundary";
@@ -720,6 +721,7 @@ export function BotSettings({
           {computer ? (
             <PanelSection label={<Trans>Computer</Trans>}>{computer}</PanelSection>
           ) : null}
+          <PanelTasks bot={bot} onClose={onClose} />
           {routines ? (
             <PanelSection
               label={

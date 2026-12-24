@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Artifact, Bot, Ticket } from "@rakazo/contracts";
 import { TICKET_DESCRIPTION_MAX_LENGTH, TICKET_TITLE_MAX_LENGTH } from "@rakazo/contracts";
-import { DialogTitle, Textarea } from "@rakazo/ui-web";
+import { Textarea } from "@rakazo/ui-web";
 import type { ReactNode } from "react";
 import { ClampedDescription } from "./ClampedDescription";
 import type { PropertiesPatch } from "./Properties";
@@ -39,7 +39,6 @@ export function TicketPane({
   const { t } = useLingui();
   return (
     <>
-      <DialogTitle className="sr-only">{ticket.title}</DialogTitle>
       <Textarea
         key={`title-${ticket.id}-${ticket.title}`}
         aria-label={t`Title`}
