@@ -58,4 +58,4 @@
 ## 6. After merge
 
 - [ ] 6.1 Before the first deploy: database and data volume backup. Verify: maintainer confirms.
-- [ ] 6.2 Archive this change in a separate `chore/` PR.
+- [x] 6.2 Archive this change in a separate `chore/` PR.

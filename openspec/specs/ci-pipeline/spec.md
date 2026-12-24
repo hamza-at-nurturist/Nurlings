@@ -110,12 +110,7 @@ on as "Nurlings Preview" with the Android package `com.nurturistai.nurlings.prev
 
 ### Requirement: Upstream-only jobs stay off the fork
 
-Jobs that publish to upstream's Expo project, deploy to upstream's host, push upstream's images
-(including the nightly multi-architecture publish), publish upstream's command-line package to npm,
-publish to the Snap Store or winget, refresh upstream's disposable email domain list, run its
-dependency agent or review bot, release its App Store app or build on its hosted Xcode 27 runner
-SHALL run only in `elie222/rakazo`, and the brand guard SHALL run with lint and again on the built
-web app.
+Jobs that publish, deploy, push images or run paid or hosted services on upstream's accounts SHALL run only in `elie222/rakazo`, and the brand guard SHALL run with lint and again on the built web app.
 
 #### Scenario: A push to main on the fork
 
@@ -134,8 +129,13 @@ web app.
 
 #### Scenario: Scheduled upstream jobs on the fork
 
-- **WHEN** the nightly image publish or the weekly disposable domain refresh is triggered on the fork
-- **THEN** its jobs are skipped, no image is pushed and no pull request is opened
+- **WHEN** the two-hourly image publish or the weekly disposable domain refresh is triggered on the fork
+- **THEN** all of its jobs are skipped, including the check for a needed build, no image is pushed and no pull request is opened
+
+#### Scenario: Upstream's own jobs
+
+- **WHEN** a job targets upstream's Expo project, host, server images, npm package, Snap Store, winget, disposable email domain list, dependency agent, review bot, App Store app or hosted Xcode 27 runner
+- **THEN** its condition limits it to `elie222/rakazo`
 
 ### Requirement: Mobile updates are skipped, not failed, without an Expo token
 
