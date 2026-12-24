@@ -324,7 +324,8 @@ describe("api and worker environment allowlists", () => {
       expect(Object.keys(stackEnvironment(files, "migrate")).sort()).toEqual([
         "DATABASE_MIGRATION_URL",
         "DATABASE_URL",
-        "RAKAZO_DEPLOYED_MIGRATIONS",
+        // Coolify cannot fill this in, and an empty value would hold back every deferred migration.
+        ...(files.some((file) => file.includes("coolify")) ? [] : ["RAKAZO_DEPLOYED_MIGRATIONS"]),
       ]);
     },
   );

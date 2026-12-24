@@ -84,7 +84,7 @@ const UPSTREAM_MESSAGES: Record<PageLocale, Messages> = {
 export const PAGE_MESSAGES = Object.fromEntries(
   Object.entries(UPSTREAM_MESSAGES).map(([locale, messages]) => [
     locale,
-    { ...messages, listElsewhere: messages.listElsewhere.replace("Rakazo", brand.name) },
+    { ...messages, listElsewhere: String(messages.listElsewhere).replace("Rakazo", brand.name) },
   ]),
 ) as Record<PageLocale, Messages>;
 

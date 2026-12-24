@@ -540,7 +540,7 @@ it("keeps a reopened tap when the cancelled tap restores its space during lookup
   act(() => state.transitionStart?.({ data: { closing: true } }));
   act(() => state.transitionStart?.({ data: { closing: false } }));
   await act(async () => {
-    row("Scout, Bot").click();
+    row(branded("Scout, Bot")).click();
     keyboard.resolve();
   });
   expect(state.replace).toHaveBeenCalledWith({
@@ -692,7 +692,7 @@ it("returns to the original space when a reopened tap supersedes a pending resto
   // Storage cleanup delays the first restoration before it can update the selected space.
   state.selectSpace.mockReturnValueOnce(restoration.promise);
   await act(async () => {
-    row("Scout, Bot").click();
+    row(branded("Scout, Bot")).click();
     first.resolve();
   });
   expect(state.dismiss).toHaveBeenCalledTimes(2);

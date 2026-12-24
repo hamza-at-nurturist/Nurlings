@@ -15,6 +15,7 @@ import BotModelScreen from "../../app/bot-model";
 import BotSettingsScreen from "../../app/bot-settings";
 import { ModelPickerList } from "../../components/models/model-picker-list";
 import { queryClient } from "../query/query";
+import { branded } from "../test-brand";
 import type { ModelConnectionRequest } from "./model-connection-request";
 import {
   closeModelConnection,
@@ -1125,7 +1126,7 @@ describe("provider connection screen", () => {
       editField("API key", "fixture-key");
       await act(async () => buttonWithText("Connect API key")!.click());
       expect(container.textContent).toContain("Key refused");
-      const fallback = buttonWithText("Try with Rakazo credits");
+      const fallback = buttonWithText(branded("Try with Rakazo credits"));
       expect(Boolean(fallback)).toBe(starterCredits);
       if (fallback) {
         await act(async () => fallback.click());

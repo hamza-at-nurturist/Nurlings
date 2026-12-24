@@ -607,7 +607,7 @@ describe("updater orchestration", () => {
       });
       expect(((await response.json()) as ServerUpdateRun).ok).toBe(true);
       expect(listings).toEqual([
-        expect.arrayContaining(["--pull", "never", "ghcr.io/elie222/rakazo/app:v1.0.0"]),
+        expect.arrayContaining(["--pull", "never", `${brand.registry}/app:v1.0.0`]),
       ]);
       expect(composeEnv).toHaveLength(1);
       expect(composeEnv[0]?.RAKAZO_DEPLOYED_MIGRATIONS).toBe(expected);

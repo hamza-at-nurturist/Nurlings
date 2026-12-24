@@ -441,7 +441,9 @@ describe("bot settings device voice menu", () => {
     ])
       expect(container.querySelector(`[aria-label="${label}"]`)).toBeNull();
     expect(container.textContent).toContain("Permissions");
-    const toggle = container.querySelector<HTMLButtonElement>('[aria-label="Manage other bots"]')!;
+    const toggle = container.querySelector<HTMLButtonElement>(
+      branded('[aria-label="Manage other bots"]'),
+    )!;
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     await act(async () => toggle.click());
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("bots/update", {
@@ -457,10 +459,12 @@ describe("bot settings device voice menu", () => {
     mocks.loadBot.mockReturnValue(pending.promise);
     await render();
     expect(container.textContent).not.toContain("Permissions");
-    expect(container.querySelector('[aria-label="Manage other bots"]')).toBeNull();
+    expect(container.querySelector(branded('[aria-label="Manage other bots"]'))).toBeNull();
     expect(mocks.rpc).not.toHaveBeenCalled();
     await act(async () => pending.resolve());
-    const toggle = container.querySelector<HTMLButtonElement>('[aria-label="Manage other bots"]')!;
+    const toggle = container.querySelector<HTMLButtonElement>(
+      branded('[aria-label="Manage other bots"]'),
+    )!;
     expect(toggle.getAttribute("aria-checked")).toBe("false");
   });
 
@@ -825,7 +829,7 @@ describe("bot settings device voice menu", () => {
     mocks.description = original;
     await render();
     const input = container.querySelector<HTMLTextAreaElement>(
-      '[aria-label="How other bots see it"]',
+      branded('[aria-label="How other bots see it"]'),
     )!;
     if (edit !== null) {
       await act(async () => {

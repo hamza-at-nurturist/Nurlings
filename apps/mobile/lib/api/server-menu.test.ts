@@ -1,3 +1,4 @@
+import { brand } from "@nurlings/brand";
 import { describe, expect, it } from "vitest";
 import { defaultApiBase, displaySavedServer } from "./endpoint";
 import type { SavedServer } from "./saved-servers";
@@ -101,13 +102,13 @@ it("only adds email to inbox headings for accounts sharing a server", () => {
   const self = { apiBase: "https://chat.example.org:8443", email: cloud.email };
   const accounts = [cloud, self];
   expect(accounts.map((account) => inboxAccountTitle(account, accounts))).toEqual([
-    { server: "Rakazo" },
+    { server: brand.name },
     { server: "chat.example.org:8443" },
   ]);
   accounts.push({ ...cloud, email: "two@example.org" });
   expect(accounts.map((account) => inboxAccountTitle(account, accounts))).toEqual([
-    { server: "Rakazo", email: cloud.email },
+    { server: brand.name, email: cloud.email },
     { server: "chat.example.org:8443" },
-    { server: "Rakazo", email: "two@example.org" },
+    { server: brand.name, email: "two@example.org" },
   ]);
 });

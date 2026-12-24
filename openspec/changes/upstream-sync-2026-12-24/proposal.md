@@ -18,9 +18,9 @@ and security fixes. Staying close keeps the next merge cheap.
   fork's CI guards and `publish-nurlings-images` workflow.
 - **The Dec 21 avatar fix survives.** Upstream did not change `resolveBotAvatarSet` or its contract
   file. The migration `20270207160000_bot_avatar_set_logo_to_original` stays as is.
-- **New optional features stay off** until the operator turns them on: Chrome session sync, Telegram
-  Business mode, Code Mode, store billing, compressed and incremental computer backups.
-- **Web images wait for a tap** (decision 1), unlike upstream's new default.
+- **Optional features stay off** until the operator turns them on: Chrome session sync (its extension
+  now branded), Telegram Business mode, Code Mode, store billing, compressed and incremental backups.
+- **Web images load on their own**, as upstream now does (decision 1).
 - **CRM becomes Lists** (decision 3). Our Board keeps its name and place.
 - **CI:** upstream's image publish now runs every two hours; its new `check` job gets the same
   upstream-only guard as the other jobs.
@@ -73,7 +73,7 @@ and security fixes. Staying close keeps the next merge cheap.
   and the App Store (purchase checks, only with store settings).
 - **New download at image build:** the app image copies a pinned Deno binary by digest. CI downloads
   the same version with a checksum. Nothing uses it while Code Mode is off.
-- **New browser requests:** upstream loads web images in replies without a tap (decision 1).
+- **New browser requests:** web images in replies load without a tap.
 - **Existing calls that can now be switched off:** plugin registries on GitHub
   (`PLUGIN_REGISTRIES_ENABLED`) and the release check (`RELEASE_CHECK_ENABLED`).
 - **Telemetry:** more timing, cache and funnel events on the existing opt-in path; no new
@@ -89,7 +89,7 @@ and security fixes. Staying close keeps the next merge cheap.
   redirects, voice key checks refuse redirects, WhatsApp API needs HTTPS, artifact reads and deletes
   check ids, prototype-key guards, hidden and right-to-left characters marked on approval cards,
   secrets redacted from telemetry, dependency updates, Node 26.15.1 or later on the 26 line.
-- **Looser than before:** links open without a warning, web images load on their own (decision 1),
+- **Looser than before:** links open without a warning, web images load on their own,
   commands sent to another machine over ssh skip the shared-desktop guard, integration reads that the
   provider vets run without asking, and owners can approve email recipients from chat.
 - **Chrome session sync** copies signed-in cookies from a person's Chrome to the server (encrypted).
@@ -105,17 +105,13 @@ change what people already have:
 - `enable_bot_recipient_approvals` turns owner approval of email recipients on.
 - `routine_subscriptions` copies routine triggers into the new column.
 
-## Decisions for the maintainer
+## Decisions (answered by the maintainer, Dec 24)
 
-1. **Web images in chat.** Keep our tap-to-load (proposed) or take upstream's automatic loading. A
-   web image address can carry chat content to any host as soon as the reply shows.
-2. **Chrome session sync.** Keep it off and unbranded (proposed), or offer it, which means branding
-   and publishing a Chrome extension that copies login sessions.
-3. **"CRM" renamed to "Lists".** Take the new name (proposed) or keep CRM.
-4. **New defaults.** Take upstream's (proposed): notification sounds on for everyone, new Nurlings
-   answer in short messages, links open without a warning. Each can be changed in Settings.
-5. **Telegram Business.** Leave it off everywhere (proposed) or turn it on for a chosen server. It
-   lets a Nurling answer customers on a connected business account.
+1. **Web images in chat:** take upstream's automatic loading.
+2. **Chrome session sync:** keep the feature, branded; the server setting stays off until set.
+3. **"CRM" renamed to "Lists":** take it. Board keeps its name.
+4. **New defaults:** take upstream's.
+5. **Telegram Business:** keep the feature; the server setting stays off until set.
 
 ## Risks
 
@@ -132,8 +128,7 @@ change what people already have:
 
 ## Impact
 
-- Specs: `board-tickets`, `ci-pipeline`, `coolify-deployment`, `external-links`, and a new
-  `chat-links-and-images`.
+- Specs: `board-tickets`, `ci-pipeline`, `coolify-deployment`, `external-links`, .
 - Internal on purpose, to keep merges small: `@rakazo/*` names, `RAKAZO_*` keys, the `RakazoPartialTab`
   native module and the unshipped extension.
 - Most of the change is upstream code.

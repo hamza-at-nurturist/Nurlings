@@ -12,14 +12,12 @@ const read = (file: string) =>
  */
 describe("mobile billing entries follow the server's billingEnabled flag", () => {
   it("only opens the paywall after the server says billing is on", () => {
-    const home = read("lib/inbox/use-inbox.ts");
-    // Billing off forgets referrals; only the billing-on branch reads status and may open the paywall.
-    const gate = home.indexOf(
-      "if (!nextMe.billingEnabled) { forgetReferrals(); setBillingReady(true); } else {",
-    );
-    const paywall = home.indexOf('router.push("/paywall")');
-    expect(gate).toBeGreaterThan(-1);
-    expect(paywall).toBeGreaterThan(gate);
+    const gate = read("lib/billing/access-gate.tsx");
+    // A server with billing off never reads billing status, so nothing can block or open the paywall.
+    expect(gate).toContain('.billingEnabled ? "billing" : "self-hosted"');
+    expect(gate).toContain('enabled: session.data === "billing",');
+    expect(gate).toContain('if (access.state === "blocked") router.push("/paywall");');
+    expect(read("lib/inbox/use-inbox.ts")).not.toContain('router.push("/paywall")');
   });
 
   it("only lists Billing in account settings when billing is on", () => {

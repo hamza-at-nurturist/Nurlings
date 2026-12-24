@@ -168,7 +168,7 @@ describe("CreateBotDialog", () => {
     await click(button("Color #00C972"));
     await click(button("Create"));
 
-    await click(button("wedge"));
+    await click(button("Shape 3"));
     await click(button("Color #FF781C"));
     expect(button("Shape 2").getAttribute("aria-pressed")).toBe("true");
     expect(button("Color #00C972").getAttribute("aria-pressed")).toBe("true");
@@ -179,10 +179,10 @@ describe("CreateBotDialog", () => {
     expect(document.querySelector('[role="option"]')).toBeNull();
 
     await act(async () => request.reject(new Error("Try again")));
-    await click(button("wedge"));
+    await click(button("Shape 3"));
     await click(button("Color #FF781C"));
     await click(button("Create"));
-    expect(onCreate.mock.lastCall?.[0]).toEqual({ name: "Scout", color: "#FF781C::shape_1" });
+    expect(onCreate.mock.lastCall?.[0]).toEqual({ name: "Scout", color: "#FF781C::shape_10" });
   });
 
   it("sends the organic family the preview draws", async () => {

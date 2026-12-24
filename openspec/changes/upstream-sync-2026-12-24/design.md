@@ -49,12 +49,6 @@ the brand blob color. Upstream's orange Chief is not taken.
 - `handoff_to_bot` and `post_to_group` became `message_group`. Upstream maps the old names, so saved
   tool choices keep working. Mentions and wakes on tickets do not use them; the ticket tests confirm it.
 
-## Web images (decision 1)
-
-`remoteImagesPreference` in `packages/core/src/messages/remote-images.ts` reads a missing value as
-`on`. We keep it `off`: one line and its test. A saved choice still wins, and the switch in Settings
-stays. If the maintainer takes upstream's default, drop this edit and the `chat-links-and-images` spec.
-
 ## Optional features and environment
 
 New optional keys go into `deploy/coolify/docker-compose.yml` with no default, so each is off:
@@ -104,3 +98,12 @@ back once more.
 - `apps/www`: keep our footer, middleware and docs list; `agent-integration.ts` stays deleted. The
   product demo and docs description fixes merge on their own.
 - `apps/chrome` stays in the tree so later merges are clean. Nothing builds or publishes it.
+
+## Merge notes
+
+- Web images load automatically and the Chrome extension is branded, as the maintainer chose.
+- The desktop app keeps the fork's own version number.
+- The compatibility-shim check skips upstream's version numbers, which are ahead of the fork's.
+- Two cross-client matches on board and inbox state were added to the duplication baseline.
+- Seven tests fail in the sandbox used for the merge, the same seven as on untouched upstream there.
+- Not run locally: web and desktop end-to-end tests, the image build, the phone app, prompt evals.

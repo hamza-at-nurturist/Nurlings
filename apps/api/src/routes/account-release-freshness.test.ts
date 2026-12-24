@@ -7,7 +7,8 @@ import { createRouter, routerEnv } from "../router.js";
 afterEach(() => vi.unstubAllGlobals());
 
 it.each([
-  { setting: undefined, requests: 2 },
+  // The fork never checks upstream's releases, whatever the setting says.
+  { setting: undefined, requests: 0 },
   { setting: "false", requests: 0 },
 ])("makes $requests requests when RELEASE_CHECK_ENABLED is $setting", async (check) => {
   const fetch = vi.fn(async () => new Response(null, { status: 503 }));
