@@ -194,12 +194,22 @@ export const ListTicketsInput = z.object({
 });
 export type ListTicketsInput = z.infer<typeof ListTicketsInput>;
 
+const TicketCoverSchema = z.object({
+  id: Id,
+  botId: Id,
+  name: z.string(),
+  mimeType: z.string(),
+});
+export type TicketCover = z.infer<typeof TicketCoverSchema>;
+
 /** What a board card shows beyond the ticket, read for the whole list at once. */
 export const TicketListItemSchema = TicketSchema.extend({
   /** The newest comment with text, cut short, as plain text. */
   lastComment: z.string().nullable().default(null),
   /** The files the ticket's files list shows, counted. */
   fileCount: z.number().int().nonnegative().default(0),
+  /** The newest image among those files. */
+  cover: TicketCoverSchema.nullable().default(null),
   /** A Nurling with a queued, leased or running run for the ticket, the owner first. */
   workingBotId: Id.nullable().default(null),
 });

@@ -1,4 +1,5 @@
-import type { Bot, TicketListItem } from "@rakazo/contracts";
+import type { Bot, TicketCover, TicketListItem } from "@rakazo/contracts";
+import { isTicketCompletedStatus } from "@rakazo/contracts";
 import type { CardDatesInfo, RelativeDayLabels } from "./dates.js";
 import { cardDates } from "./dates.js";
 import type { TicketIconKind } from "./ticket-icon.js";
@@ -19,6 +20,10 @@ export type TicketCard = {
   dates: CardDatesInfo;
   hasDates: boolean;
   fileCount: number;
+  /** The newest image among the files. */
+  cover: TicketCover | null;
+  /** Set while an unfinished ticket is more than Normal. */
+  priority: "high" | "urgent" | null;
   /** Done and Won't do cards are dimmed. */
   finished: boolean;
   canApprove: boolean;
@@ -40,6 +45,7 @@ export function ticketCard(
     ? context.bots.find((bot) => bot.id === ticket.workingBotId)
     : undefined;
   const dates = cardDates(ticket, context.now, context.timeZone, context.labels, context.locale);
+  const finished = isTicketCompletedStatus(ticket.status);
   return {
     id: ticket.id,
     ref: ticket.ref,
@@ -53,8 +59,12 @@ export function ticketCard(
     dates,
     hasDates: Boolean(dates.start || dates.due),
     fileCount: ticket.fileCount,
-    finished:
-      ticket.status === "done" || ticket.status === "closed" || ticket.status === "archived",
+    cover: ticket.cover,
+    priority:
+      !finished && (ticket.priority === "high" || ticket.priority === "urgent")
+        ? ticket.priority
+        : null,
+    finished,
     canApprove: ticket.status === "review",
   };
 }

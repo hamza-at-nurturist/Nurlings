@@ -47,8 +47,9 @@ vi.mock("react-native", () => {
         },
         props.children,
       ),
+    Image: (props: { source: { uri: string } }) => createElement("img", { src: props.source.uri }),
     RefreshControl: () => null,
-    StyleSheet: { create: <T,>(styles: T) => styles, hairlineWidth: 1 },
+    StyleSheet: { create: <T,>(styles: T) => styles, hairlineWidth: 1, absoluteFill: {} },
     FlatList: (props: {
       data: unknown[];
       renderItem: (info: { item: unknown }) => ReactNode;
@@ -75,6 +76,9 @@ vi.mock("react-native-reanimated", async () => ({
   useAnimatedStyle: (style: () => unknown) => style(),
   useReducedMotion: () => true,
   useSharedValue: (value: number) => ({ value }),
+}));
+vi.mock("../../components/nurlings-board/ticket-files", () => ({
+  useImageUri: (file: { id: string }) => `file:///${file.id}`,
 }));
 vi.mock("../bots/avatar-life", () => ({ useAvatarOnScreen: () => true }));
 vi.mock("@expo/ui/community/menu", () => ({
@@ -223,6 +227,18 @@ it("shows the card fields: ref, Needs you, last comment, owner, files, overdue d
   }
   expect(container.innerHTML).toContain(colors.destructive);
   unmount();
+});
+
+it("shows the newest image and a raised priority", () => {
+  const cover = { id: "a1", botId: "bot-1", name: "chart.png", mimeType: "image/png" };
+  const { container, unmount } = render([ticket({ cover, priority: "high" })], "review");
+  expect(container.querySelector("img")!.getAttribute("src")).toBe("file:///a1");
+  expect(container.textContent).toContain("High");
+  unmount();
+  const plain = render([ticket({ priority: "normal" })], "review");
+  expect(plain.container.querySelector("img")).toBeNull();
+  expect(plain.container.textContent).not.toContain("Normal");
+  plain.unmount();
 });
 
 it("shows the working line instead of the last comment while a Nurling works", () => {

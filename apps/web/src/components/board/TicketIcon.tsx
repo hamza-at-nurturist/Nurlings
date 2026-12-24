@@ -34,6 +34,17 @@ export const STATUS_TINTS: Record<TicketStatus, string> = {
   archived: "bg-muted-foreground/15",
 };
 
+/** The same colours under a whole column of cards. */
+export const COLUMN_TINTS: Record<TicketStatus, string> = {
+  todo: "bg-muted-foreground/8",
+  doing: "bg-status-working/8",
+  review: "bg-warning/8",
+  blocked: "bg-destructive/8",
+  done: "bg-success/8",
+  closed: "bg-muted-foreground/8",
+  archived: "bg-muted-foreground/8",
+};
+
 /**
  * Where a ticket stands. It turns while a Nurling is working on it. Beside its written status it is
  * decoration; `label` names it anywhere else.

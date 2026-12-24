@@ -15,13 +15,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@rakazo/ui-web";
-import { Ellipsis, Paperclip } from "lucide-react";
+import { Ellipsis, Flag, Paperclip } from "lucide-react";
+import { useTicketPriorityLabels } from "../../../pages/space/ticket-priority";
 import { useTicketStatusLabels } from "../../../pages/space/ticket-status";
 import { Shimmer } from "../../ai/primitives";
 import { TicketIcon } from "../TicketIcon";
 import { CardDates } from "../TicketModal/CardDates";
 import { useRelativeDayLabels } from "../TicketModal/DatePicker";
 import { NeedsYou } from "../TicketModal/NeedsYou";
+import { CardCover } from "./CardCover";
 
 /** The drag payload type, so a drop only accepts board cards. */
 export const CARD_DRAG_TYPE = "application/x-nurlings-ticket";
@@ -49,7 +51,8 @@ export function BoardCard({
 }: Props) {
   const { t } = useLingui();
   const statuses = useTicketStatusLabels();
-  const { owner, worker, finished } = ticketCard(ticket, {
+  const priorities = useTicketPriorityLabels();
+  const { owner, worker, finished, cover, priority } = ticketCard(ticket, {
     bots,
     now: new Date(),
     timeZone,
@@ -70,6 +73,7 @@ export function BoardCard({
         finished && "opacity-70",
       )}
     >
+      {cover ? <CardCover cover={cover} /> : null}
       <div className="flex min-h-5 items-center gap-2 text-label text-muted-foreground">
         <TicketIcon
           status={ticket.status}
@@ -140,6 +144,17 @@ export function BoardCard({
               size={16}
             />
             <span className="truncate">{owner.name}</span>
+          </span>
+        ) : null}
+        {priority ? (
+          <span data-testid="card-priority" className="inline-flex items-center gap-1">
+            <Flag
+              size={12}
+              aria-hidden="true"
+              fill="currentColor"
+              className={priority === "urgent" ? "text-destructive" : "text-warning"}
+            />
+            {priorities[priority]}
           </span>
         ) : null}
         <CardDates ticket={ticket} timeZone={timeZone} />

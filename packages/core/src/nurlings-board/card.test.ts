@@ -50,6 +50,15 @@ describe("ticketCard", () => {
     });
   });
 
+  it("shows the newest image, and a raised priority until the ticket is finished", () => {
+    const cover = { id: "a1", botId: "bot-1", name: "chart.png", mimeType: "image/png" };
+    expect(card({ cover, priority: "urgent" })).toMatchObject({ cover, priority: "urgent" });
+    expect(card({ priority: "high" }).priority).toBe("high");
+    expect(card({ priority: "normal" }).priority).toBeNull();
+    expect(card({ priority: "low" }).priority).toBeNull();
+    expect(card({ priority: "urgent", status: "done" }).priority).toBeNull();
+  });
+
   it("formats dates and flags a passed due only while work is open", () => {
     const due = { dueAt: "2026-10-23T23:59:00.000Z", dueHasTime: false };
     expect(card(due).dates).toEqual({ start: null, due: "Oct 23", overdue: true });

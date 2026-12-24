@@ -1,18 +1,31 @@
 // @vitest-environment jsdom
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps, ReactNode } from "react";
 import { act, createContext, useContext } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const failed = vi.hoisted(() => vi.fn());
 const api = vi.hoisted(() => ({
   notifications: { subscribe: vi.fn() },
   bots: { list: vi.fn() },
   me: vi.fn(async () => ({ timezone: "UTC" })),
   tickets: { list: vi.fn(), create: vi.fn(), move: vi.fn(), approve: vi.fn(), update: vi.fn() },
 }));
-vi.mock("../../../lib/query/rpc", () => ({ rpc: api }));
+vi.mock("../../../lib/query/rpc", () => ({
+  rpc: api,
+  rpcForSpace: () => api,
+  createSpaceRpc: () => api,
+  selectedSpaceId: () => null,
+}));
+vi.mock("../../../lib/auth/auth", () => ({
+  authClient: { useSession: () => ({ data: { user: { id: "user-1", name: "Ada" } } }) },
+}));
+vi.mock("../../../lib/pages/use-artifact-image", () => ({
+  useArtifactImage: (target: { botId: string }, id: string) => `blob:${target.botId}/${id}`,
+}));
 vi.mock("../../WindowChrome", () => ({ WindowChrome: () => null }));
 vi.mock("../TicketModal/TicketModal", () => ({
   TicketModal: (props: { ticket: { id: string } }) => (
@@ -31,6 +44,7 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => {
   const Toggle = createContext<(value: string[]) => void>(() => {});
   return {
     cn: original.cn,
+    toast: { error: failed },
     buttonVariants: original.buttonVariants,
     BotAvatar: (props: { identity?: string; status?: string }) => (
       <span data-testid="bot-avatar" data-identity={props.identity} data-status={props.status} />
@@ -40,6 +54,7 @@ vi.mock("@rakazo/ui-web", async (importOriginal) => {
       const { size: _size, ...rest } = props;
       return <button {...rest} />;
     },
+    Input: (props: ComponentProps<"input">) => <input {...props} />,
     Textarea: (props: ComponentProps<"textarea">) => <textarea {...props} />,
     DropdownMenu: Container,
     DropdownMenuContent: Container,
@@ -116,6 +131,7 @@ function ticket(id: string, patch: Partial<TicketListItem> = {}): TicketListItem
     dueHasTime: false,
     lastComment: null,
     fileCount: 0,
+    cover: null,
     workingBotId: null,
     ...patch,
   };
@@ -167,9 +183,11 @@ async function flush() {
 async function render(path = "/app/board") {
   await act(async () => {
     root.render(
-      <MemoryRouter initialEntries={[path]}>
-        <BoardView />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[path]}>
+          <BoardView />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
   });
   await flush();
@@ -348,6 +366,55 @@ describe("BoardView", () => {
     const modal = container.querySelector<HTMLElement>("[data-testid='ticket-modal']");
     expect(modal?.dataset.ticket).toBe(opened);
     expect(container.querySelector("[data-testid='board-card-1']")).not.toBeNull();
+  });
+
+  it("shows a ticket's newest image and a raised priority on its card", async () => {
+    const cover = { id: "a1", botId: "scout", name: "chart.png", mimeType: "image/png" };
+    api.tickets.list.mockResolvedValue({
+      tickets: [
+        ticket("1", { cover, fileCount: 1, priority: "urgent" }),
+        ticket("2"),
+        ticket("3", { status: "done", completedAt: daysAgo(1), priority: "urgent" }),
+      ],
+    });
+    await render();
+    expect(card("1")!.querySelector("img")!.getAttribute("src")).toBe("blob:scout/a1");
+    expect(card("1")!.querySelector("[data-testid='card-priority']")!.textContent).toBe("Urgent");
+    expect(card("2")!.querySelector("[data-testid='card-cover']")).toBeNull();
+    expect(card("2")!.querySelector("[data-testid='card-priority']")).toBeNull();
+    expect(card("3")!.querySelector("[data-testid='card-priority']")).toBeNull();
+  });
+
+  it("adds a ticket in To do, for the filtered Nurling, and keeps a refused one's text", async () => {
+    await render();
+    const field = () => column("todo").querySelector<HTMLInputElement>("input")!;
+    expect(container.querySelectorAll("[data-testid='column-add']")).toHaveLength(1);
+    const add = async (text: string) => {
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+          field(),
+          text,
+        );
+        field().dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await act(async () => field().form!.requestSubmit());
+      await flush();
+    };
+    await add("  ");
+    expect(api.tickets.create).not.toHaveBeenCalled();
+    await add("Call the county");
+    expect(api.tickets.create).toHaveBeenLastCalledWith({ title: "Call the county" });
+    expect(field().value).toBe("");
+
+    await click(container.querySelector("button[aria-label='Scout']"));
+    api.tickets.create.mockRejectedValueOnce(new Error("Board unavailable."));
+    await add("Skip trace");
+    expect(api.tickets.create).toHaveBeenLastCalledWith({
+      title: "Skip trace",
+      assigneeBotId: "scout",
+    });
+    expect(field().value).toBe("Skip trace");
+    expect(failed).toHaveBeenCalledOnce();
   });
 
   it("filters the cards and counts by Nurling", async () => {

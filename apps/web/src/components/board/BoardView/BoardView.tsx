@@ -13,6 +13,7 @@ import { errorText } from "../../../lib/query/user-error";
 import { WindowChrome } from "../../WindowChrome";
 import { TicketModal } from "../TicketModal/TicketModal";
 import { useLiveBots } from "../TicketModal/use-live-bots";
+import { AddToColumn } from "./AddToColumn";
 import { BoardCard } from "./BoardCard";
 import { BoardColumn } from "./BoardColumn";
 import { NurlingFilter } from "./NurlingFilter";
@@ -261,6 +262,12 @@ export function BoardView() {
                   }
                 />
               ))}
+              {column.status === "todo" ? (
+                <AddToColumn
+                  owner={owner}
+                  onAdded={() => void bestEffort("read the Board again", reload())}
+                />
+              ) : null}
             </BoardColumn>
           );
         })}

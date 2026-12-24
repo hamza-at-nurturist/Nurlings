@@ -62,7 +62,7 @@ export function BoardColumn({
         {
           width,
           height,
-          backgroundColor: yourTurn ? withAlpha(tokens.warning, 0.08) : "transparent",
+          backgroundColor: withAlpha(ticketIconColor(status, tokens), 0.08),
         },
       ]}
     >
