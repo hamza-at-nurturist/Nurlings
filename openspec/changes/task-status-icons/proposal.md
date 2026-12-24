@@ -10,16 +10,16 @@ you have to open it to learn where it stands.
 
 One round icon per stage replaces the dot everywhere a task's status shows:
 
-| Stage                          | Icon                                    |
-| ------------------------------ | --------------------------------------- |
-| To do                          | Dashed ring                             |
-| In progress                    | Half-filled ring                        |
-| In progress, Nurling working   | Ring of dashes with a light going round |
-| In review                      | Mostly filled ring                      |
-| Blocked                        | Ring with an exclamation mark           |
-| Done                           | Filled circle with a tick               |
-| Won't do                       | Ring with a cross                       |
-| Closed                         | Ring with a tick                        |
+| Stage                        | Icon                                    |
+| ---------------------------- | --------------------------------------- |
+| To do                        | Dashed ring                             |
+| In progress                  | Half-filled ring                        |
+| In progress, Nurling working | Ring of dashes with a light going round |
+| In review                    | Mostly filled ring                      |
+| Blocked                      | Ring with an exclamation mark           |
+| Done                         | Filled circle with a tick               |
+| Won't do                     | Ring with a cross                       |
+| Closed                       | Ring with a tick                        |
 
 - **Movement means one thing:** a Nurling has an active run for an open task, whatever its stage. When
   an icon on screen turns to Done, its tick draws once on web. With reduced motion nothing moves.
