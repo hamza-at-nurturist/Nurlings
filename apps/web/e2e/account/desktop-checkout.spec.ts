@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { captureScreenshot, signup } from "../helpers/helpers";
+import { captureScreenshot, signup, ui } from "../helpers/helpers";
 import { billingStatus, enableBilling } from "./billing-fixture";
 
 test("desktop can reopen checkout and return from a signed-out browser", async ({
@@ -43,7 +43,7 @@ test("desktop can reopen checkout and return from a signed-out browser", async (
   const tab = await browser.newPage();
   try {
     await tab.goto(new URL("/integrations/callback?checkout=success", page.url()).href);
-    await expect(tab.getByRole("link", { name: "Open Rakazo" })).toHaveAttribute(
+    await expect(tab.getByRole("link", { name: ui("Open Rakazo") })).toHaveAttribute(
       "href",
       "rakazo://billing",
     );

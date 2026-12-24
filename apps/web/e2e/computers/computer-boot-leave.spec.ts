@@ -158,7 +158,7 @@ test("the preview shows progress while a running computer's screen connects", as
   await preview.getByTestId("computer-preview-open").click();
   const chrome = page.getByTestId("computer-chrome");
   await expect(chrome).toBeVisible();
-  const screen = page.locator('iframe[title="Bot screen"]');
+  const screen = page.locator(`iframe[title="${ui("Bot screen")}"]`);
   await expect(screen).toHaveAttribute("src", screenUrl);
   await chrome.getByRole("button", { name: "Computer actions", exact: true }).click();
   await page.getByRole("menuitem", { name: "Force restart computer", exact: true }).click();
