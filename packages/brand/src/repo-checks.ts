@@ -163,6 +163,9 @@ const SERVER_TEXT_FILES = [
   "packages/adapters/src/meetings/calendar/calendar-service.ts",
   "packages/adapters/src/meetings/calendar/calendar-authorization.ts",
   "packages/adapters/src/runs/assembly/approval-continuation.prompt.ts",
+  "packages/db/src/runs/run-diagnostics.ts",
+  "packages/adapters/src/calls/live-voice-bridge.ts",
+  "packages/adapters/src/memory/memory-provider-descriptor.ts",
 ];
 /**
  * Lines that name the upstream on purpose: internal errors and the legacy automated-message label

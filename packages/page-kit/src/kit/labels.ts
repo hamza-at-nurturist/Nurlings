@@ -1,3 +1,4 @@
+import { brand } from "@nurlings/brand";
 import type { AppLocaleSchema } from "@rakazo/contracts";
 import { createContext, useContext } from "react";
 import { ar } from "./locales/ar.js";
@@ -55,7 +56,7 @@ export const PAGE_LOCALES = [
   "zh-TW",
 ] as const satisfies readonly PageLocale[];
 
-export const PAGE_MESSAGES: Record<PageLocale, Messages> = {
+const UPSTREAM_MESSAGES: Record<PageLocale, Messages> = {
   en,
   ar,
   de,
@@ -78,6 +79,14 @@ export const PAGE_MESSAGES: Record<PageLocale, Messages> = {
   "zh-CN": zhCN,
   "zh-TW": zhTW,
 };
+
+// The fork rebrands here so the locale files stay the same as upstream.
+export const PAGE_MESSAGES = Object.fromEntries(
+  Object.entries(UPSTREAM_MESSAGES).map(([locale, messages]) => [
+    locale,
+    { ...messages, listElsewhere: messages.listElsewhere.replace("Rakazo", brand.name) },
+  ]),
+) as Record<PageLocale, Messages>;
 
 // Languages written right to left, by their primary subtag.
 const RTL = new Set(["ar", "ckb", "dv", "fa", "he", "iw", "ps", "sd", "ug", "ur", "yi"]);

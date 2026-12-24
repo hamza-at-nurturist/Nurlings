@@ -27,45 +27,45 @@ and security fixes. Staying close keeps the next merge cheap.
 
 ### Commit counts
 
-| Group | Commits |
-| --- | --- |
+| Group                           | Commits                       |
+| ------------------------------- | ----------------------------- |
 | Total in `50c5b36a5..c51c766c3` | 1,048 non-merge (+ 26 merges) |
-| Skipped whole | 6 |
-| Taken in part | 29 |
-| Taken whole | 1,013 |
+| Skipped whole                   | 6                             |
+| Taken in part                   | 29                            |
+| Taken whole                     | 1,013                         |
 
 `commit-survey.md` lists every commit with its theme and tag.
 
 ### Taken
 
-| Area | Upstream change | Fork notes |
-| --- | --- | --- |
-| Chat | Saved `/btw` side chats, product cart and order links, multi-select questions, mention chips, people told apart by color, Markdown in people's messages, reply diagnostics, plain tables, reopening the last chat | Diagnostics loses upstream's GitHub issue link and says Nurlings. |
-| Pages and Lists | Pages that read and change lists, sharing with view or edit, pins in chat and sidebar, a reply shared as a page, bulk artifact delete | `page-kit` text names Rakazo in 21 languages; rebranded. |
-| Routines | Run from the list, replies sent to the owner's chat app, one subscription model, Space events (`emit_event`), stuck routines marked failed | Routines that ran only on the old bot events are paused by a migration. |
-| Messaging and mail | Telegram Business, Slack edits and files, shared iMessage features, owner-approved email recipients, Markdown email | Telegram Business is off by default. |
-| Voice and meetings | GPT Live 1.1 / 1.2 choice, live captions, Mac Live control, whether a bot speaks in internal or external meetings, CalDAV time fixes | "Rakazo" in the standalone Live prompt and the Mac control panel is rebranded. |
-| Computers | Force restart, incremental and resumable backups, protection of unsaved disks, DigitalOcean on one token, save on Mac quit | Compression and incremental saves are off by default. |
-| Models and speed | Prompt cache reuse, fewer database trips before the first reply, sign-in expiry warnings, Opus 5.6 and Sonnet 5.6, Mistral 5, Gemini Helium | One cache check must use our summary prefix (see design). |
-| Organizations | Member search and bulk invites, activity export, member usage and credit budgets, MCP servers limited to chosen Spaces | Credit budgets must do nothing without billing; checked in task 3.4. |
-| Memory | Caura provider; optional note indexing in Caura and Honcho | Optional, set up per Space. |
-| Mobile | Several signed-in accounts, native toolbars, many state fixes | Native changes need a new app build. |
-| Self-hosting | Setup-link account becomes server admin, switches for the release check and plugin registries, social sign-in without passwords, disk check before updates, native add-on check | Release check stays off. |
-| Security | See below | Taken whole. |
+| Area               | Upstream change                                                                                                                                                                                                   | Fork notes                                                                     |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Chat               | Saved `/btw` side chats, product cart and order links, multi-select questions, mention chips, people told apart by color, Markdown in people's messages, reply diagnostics, plain tables, reopening the last chat | Diagnostics loses upstream's GitHub issue link and says Nurlings.              |
+| Pages and Lists    | Pages that read and change lists, sharing with view or edit, pins in chat and sidebar, a reply shared as a page, bulk artifact delete                                                                             | `page-kit` text names Rakazo in 21 languages; rebranded.                       |
+| Routines           | Run from the list, replies sent to the owner's chat app, one subscription model, Space events (`emit_event`), stuck routines marked failed                                                                        | Routines that ran only on the old bot events are paused by a migration.        |
+| Messaging and mail | Telegram Business, Slack edits and files, shared iMessage features, owner-approved email recipients, Markdown email                                                                                               | Telegram Business is off by default.                                           |
+| Voice and meetings | GPT Live 1.1 / 1.2 choice, live captions, Mac Live control, whether a bot speaks in internal or external meetings, CalDAV time fixes                                                                              | "Rakazo" in the standalone Live prompt and the Mac control panel is rebranded. |
+| Computers          | Force restart, incremental and resumable backups, protection of unsaved disks, DigitalOcean on one token, save on Mac quit                                                                                        | Compression and incremental saves are off by default.                          |
+| Models and speed   | Prompt cache reuse, fewer database trips before the first reply, sign-in expiry warnings, Opus 5.6 and Sonnet 5.6, Mistral 5, Gemini Helium                                                                       | One cache check must use our summary prefix (see design).                      |
+| Organizations      | Member search and bulk invites, activity export, member usage and credit budgets, MCP servers limited to chosen Spaces                                                                                            | Credit budgets must do nothing without billing; checked in task 3.4.           |
+| Memory             | Caura provider; optional note indexing in Caura and Honcho                                                                                                                                                        | Optional, set up per Space.                                                    |
+| Mobile             | Several signed-in accounts, native toolbars, many state fixes                                                                                                                                                     | Native changes need a new app build.                                           |
+| Self-hosting       | Setup-link account becomes server admin, switches for the release check and plugin registries, social sign-in without passwords, disk check before updates, native add-on check                                   | Release check stays off.                                                       |
+| Security           | See below                                                                                                                                                                                                         | Taken whole.                                                                   |
 
 ### Skipped or kept off
 
-| Item | What we do |
-| --- | --- |
-| Exact app (4 commits whole, 8 in part) | Stays deleted. |
+| Item                                                                         | What we do                                                                             |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Exact app (4 commits whole, 8 in part)                                       | Stays deleted.                                                                         |
 | Website: footer link to upstream's consulting page, whole-Markdown responses | Skipped; both extend parts we removed or do not run. Two pure website fixes are taken. |
-| Apple Watch (6 commits) | Sources merge unwired, as before. |
-| Upstream's avatar packs, custom avatars, app icon picker | Stay hidden or deleted. |
-| Self-hosted support prompt, GitHub star prompt | Stay out. |
-| Google Play and App Store billing | Code comes in, inert without store settings. |
-| Upstream's edge image publish, production deploy | Upstream-only guards. |
-| Release check against upstream's GitHub | Off. |
-| Chrome session sync extension (`apps/chrome`) | In the tree, not published or branded while the feature is off (decision 2). |
+| Apple Watch (6 commits)                                                      | Sources merge unwired, as before.                                                      |
+| Upstream's avatar packs, custom avatars, app icon picker                     | Stay hidden or deleted.                                                                |
+| Self-hosted support prompt, GitHub star prompt                               | Stay out.                                                                              |
+| Google Play and App Store billing                                            | Code comes in, inert without store settings.                                           |
+| Upstream's edge image publish, production deploy                             | Upstream-only guards.                                                                  |
+| Release check against upstream's GitHub                                      | Off.                                                                                   |
+| Chrome session sync extension (`apps/chrome`)                                | In the tree, not published or branded while the feature is off (decision 2).           |
 
 ### Outside services, network calls and telemetry
 

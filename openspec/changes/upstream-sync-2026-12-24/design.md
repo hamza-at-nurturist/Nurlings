@@ -4,19 +4,19 @@
 
 Git reports no conflict for these. Each needs a hand edit in the merge.
 
-| File | Problem | Edit |
-| --- | --- | --- |
-| `packages/adapters/src/runtime/context/turn-cache.ts` | `hasSummary` looks for upstream's `COMPACTED_LEAD`, but our summaries start with the branded prefix, so prompt cache reuse would misread every compacted chat | Use `isCompactedSummaryText` |
-| `packages/core/src/avatars/avatar-tool.ts` | Maps `skill_create` and `skill_update`, which upstream replaced with `skill_manage` | Map `skill_manage` to `write` |
-| `apps/web/src/pages/shell/composer/diagnose-reply.tsx`, `apps/mobile/lib/thread/send/thread-send.ts` | Import `FEEDBACK_ISSUE_URL`, which we removed, to link upstream's issue tracker | Drop the import and the issue link; keep Copy report |
-| `packages/db/src/runs/run-diagnostics.ts` | The report starts with "Rakazo" | Use `brand.name` |
-| `packages/page-kit/src/kit/locales/*.ts` | `listElsewhere` names Rakazo in 21 languages | Rebrand once in `labels.ts`, not in each file |
-| `packages/adapters/src/memory/memory-provider-descriptor.ts` | A setting description names Rakazo | Use `brand.name` |
-| `packages/adapters/src/calls/live-voice-bridge.ts` | The standalone Live assistant calls itself Rakazo | Use `brand.name`, since people hear it |
-| `apps/desktop/native/point/ControlPanel.swift` | The panel title names Rakazo | Wording without a product name |
-| `apps/mobile/app/paywall.tsx` | The new shared Terms and Privacy row uses upstream's privacy address (the screen only shows with billing on) | Use `brand.urls.site`, as before |
-| `apps/mobile/lib/api/server-menu.ts` | Returns "Rakazo" for the default server | Use `brand.name` |
-| `.github/workflows/publish-server-image.yml` | The new `check` job has no upstream guard | Add it |
+| File                                                                                                 | Problem                                                                                                                                                       | Edit                                                 |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `packages/adapters/src/runtime/context/turn-cache.ts`                                                | `hasSummary` looks for upstream's `COMPACTED_LEAD`, but our summaries start with the branded prefix, so prompt cache reuse would misread every compacted chat | Use `isCompactedSummaryText`                         |
+| `packages/core/src/avatars/avatar-tool.ts`                                                           | Maps `skill_create` and `skill_update`, which upstream replaced with `skill_manage`                                                                           | Map `skill_manage` to `write`                        |
+| `apps/web/src/pages/shell/composer/diagnose-reply.tsx`, `apps/mobile/lib/thread/send/thread-send.ts` | Import `FEEDBACK_ISSUE_URL`, which we removed, to link upstream's issue tracker                                                                               | Drop the import and the issue link; keep Copy report |
+| `packages/db/src/runs/run-diagnostics.ts`                                                            | The report starts with "Rakazo"                                                                                                                               | Use `brand.name`                                     |
+| `packages/page-kit/src/kit/locales/*.ts`                                                             | `listElsewhere` names Rakazo in 21 languages                                                                                                                  | Rebrand once in `labels.ts`, not in each file        |
+| `packages/adapters/src/memory/memory-provider-descriptor.ts`                                         | A setting description names Rakazo                                                                                                                            | Use `brand.name`                                     |
+| `packages/adapters/src/calls/live-voice-bridge.ts`                                                   | The standalone Live assistant calls itself Rakazo                                                                                                             | Use `brand.name`, since people hear it               |
+| `apps/desktop/native/point/ControlPanel.swift`                                                       | The panel title names Rakazo                                                                                                                                  | Wording without a product name                       |
+| `apps/mobile/app/paywall.tsx`                                                                        | The new shared Terms and Privacy row uses upstream's privacy address (the screen only shows with billing on)                                                  | Use `brand.urls.site`, as before                     |
+| `apps/mobile/lib/api/server-menu.ts`                                                                 | Returns "Rakazo" for the default server                                                                                                                       | Use `brand.name`                                     |
+| `.github/workflows/publish-server-image.yml`                                                         | The new `check` job has no upstream guard                                                                                                                     | Add it                                               |
 
 `brand:check` should also learn `run-diagnostics.ts`, `live-voice-bridge.ts`,
 `memory-provider-descriptor.ts` and the `page-kit` labels, so the next sync catches them.

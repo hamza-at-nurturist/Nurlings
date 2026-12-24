@@ -43,7 +43,6 @@ import { BotDeletionProgress } from "../components/bots/bot-deletion-progress";
 import { BrandSplash } from "../components/brand-splash";
 import { CallCard } from "../components/calls/CallCard";
 import { CallKeyboardFrame } from "../components/calls/call-keyboard-frame";
-import { FloatingCall } from "../components/calls/floating-call";
 import { IncomingCall } from "../components/calls/IncomingCall";
 import { VoicePlayerBar } from "../components/calls/voice-player-bar";
 import { ComputerUpdateProgress } from "../components/computers/computer-update-progress";
@@ -82,6 +81,7 @@ import { untilSessionReadable } from "../lib/api/session-readable";
 import { loadAppearancePreference, mobileTokens } from "../lib/appearance/appearance";
 import { capTextScaling } from "../lib/appearance/text-scale";
 import { replaceWithSignIn } from "../lib/auth/auth-routing";
+import { AccessGate, AppAccess, useAppAccess } from "../lib/billing/access-gate";
 import { useReferral } from "../lib/billing/referral";
 import { AvatarScreenFocus } from "../lib/bots/avatar-life";
 import { CallKeyboardContext } from "../lib/calls/call-keyboard-context";
@@ -108,6 +108,7 @@ import { OpenPageContext } from "../lib/messages/message-mentions";
 import { loadHapticsPreference } from "../lib/native/haptics";
 import { native, useMobileTokens, useResolvedAppearance } from "../lib/native/native";
 import { useNavigatorMounted } from "../lib/navigation/navigator-mounted";
+import { forgetOpenChat, loadOpenChat, useOpenChatRestore } from "../lib/navigation/open-chat";
 import { clearAppBadge } from "../lib/notifications/app-badge";
 import {
   configureForegroundNotifications,
@@ -141,6 +142,7 @@ import { clearSavedReads, keepSavedReads } from "../lib/query/saved-reads";
 import {
   loadTrustedLinkSites,
   trustLinkSite,
+  useOpenLinksWithoutPrompt,
   useTrustedLinkSites,
 } from "../lib/settings/trusted-link-sites";
 import { startUnsentSends } from "../lib/thread/send/unsent-sends";
@@ -158,7 +160,7 @@ retryUnreachableQueries();
 registerSessionDiskCache(clearSavedReads);
 subscribeAiConsentGranted(() => void resetRpcQueries("aiConsent/status"));
 registerSessionDiskCache((sameAccount) => {
-  if (!sameAccount) return clearLastBot();
+  if (!sameAccount) return Promise.all([clearLastBot(), forgetOpenChat()]).then(() => undefined);
 });
 installClientUpdates(analyticsAppVersion());
 registerSessionDiskCache(() => void clearAppBadge());
@@ -196,7 +198,9 @@ function SplitFrame({ children }: { children: ReactNode }) {
   // iOS presents settings as a sheet over the window; Android pushes them as a page, which
   // takes the whole window rather than sitting beside the chat list.
   const settingsPage = Platform.OS !== "ios" && segments[0] === "(settings)";
-  const canShowInbox = split && !FULL_WINDOW_ROUTES.has(pathname) && !settingsPage;
+  const access = useAppAccess();
+  const canShowInbox =
+    access.state === "allowed" && split && !FULL_WINDOW_ROUTES.has(pathname) && !settingsPage;
   const showsInbox = canShowInbox && inboxShown;
   // Dragging resizes the list natively; the width is kept when the finger lifts.
   const paneWidth = useSharedValue(inboxWidth);
@@ -274,7 +278,9 @@ function SplitFrame({ children }: { children: ReactNode }) {
       ) : null}
       {/* Keeps its place among the children so the navigation stack survives folding. */}
       <View style={{ flex: 1, marginLeft: showsInbox ? foldGap : 0 }}>
-        <InboxBesideContext.Provider value={showsInbox}>{children}</InboxBesideContext.Provider>
+        <AppAccess.Provider value={access}>
+          <InboxBesideContext.Provider value={showsInbox}>{children}</InboxBesideContext.Provider>
+        </AppAccess.Provider>
       </View>
       {canShowInbox && !foldActive ? (
         <GestureDetector gesture={resize}>
@@ -330,6 +336,7 @@ function ChatContentProviders({
   );
   const session = useSyncExternalStore(subscribeSessionGeneration, currentReadySessionGeneration);
   const trustedSites = useTrustedLinkSites();
+  const openAllLinks = useOpenLinksWithoutPrompt();
   const router = useRouter();
   const openPage = useCallback(
     (pageId: string) => router.push({ pathname: "/page", params: { pageId } }),
@@ -347,7 +354,7 @@ function ChatContentProviders({
         open: t`Open`,
         alwaysOpen: (site) => t`Always open ${site}`,
       }}
-      trustedSites={trustedSites}
+      trustedSites={openAllLinks ? "all" : trustedSites}
       trustSite={trustLinkSite}
     >
       <RemoteImagesContext.Provider value={loadRemoteImages}>
@@ -380,6 +387,7 @@ function LayoutContent() {
   const chatAnimation = split ? "none" : undefined;
   const [ready, setReady] = useState(false);
   useNavigatorMounted(ready);
+  useOpenChatRestore(ready);
   useNotificationResponses(ready);
   useDeviceRuntime();
   useEffect(() => {
@@ -526,6 +534,7 @@ function LayoutContent() {
               setAppearanceReady(true),
             ),
             trackMobileStartup("inbox", loadInboxWidth()),
+            trackMobileStartup("openChat", loadOpenChat()),
           ]).catch(() => undefined),
           trackMobileStartup("language", bootstrapI18n()).catch(() => undefined),
         ]),
@@ -561,20 +570,22 @@ function LayoutContent() {
                 <CallKeyboardContext.Provider value={call}>
                   <CallKeyboardFrame call={call}>
                     <Stack
-                      screenLayout={({ navigation, options, children }) => (
+                      screenLayout={({ navigation, options, children, route }) => (
                         <AvatarScreenFocus navigation={navigation}>
-                          {/* Sheets and modals cover the window, so the chat list is not beside them. */}
-                          {options.presentation && options.presentation !== "card" ? (
-                            <InboxBesideContext.Provider value={false}>
-                              <CallKeyboardContext.Provider
-                                value={Platform.OS === "ios" ? false : call}
-                              >
-                                {children}
-                              </CallKeyboardContext.Provider>
-                            </InboxBesideContext.Provider>
-                          ) : (
-                            children
-                          )}
+                          <AccessGate route={route.name}>
+                            {/* Sheets and modals cover the window, so the chat list is not beside them. */}
+                            {options.presentation && options.presentation !== "card" ? (
+                              <InboxBesideContext.Provider value={false}>
+                                <CallKeyboardContext.Provider
+                                  value={Platform.OS === "ios" ? false : call}
+                                >
+                                  {children}
+                                </CallKeyboardContext.Provider>
+                              </InboxBesideContext.Provider>
+                            ) : (
+                              children
+                            )}
+                          </AccessGate>
                         </AvatarScreenFocus>
                       )}
                       screenOptions={{
@@ -713,7 +724,8 @@ function LayoutContent() {
                       <Stack.Screen
                         name="page"
                         options={{
-                          headerShown: false,
+                          headerShown: Platform.OS === "ios",
+                          title: "",
                           // An iPad shows a page as a sheet over the chat; a phone shows it whole.
                           presentation:
                             Platform.OS === "ios" && Platform.isPad
@@ -797,7 +809,10 @@ function LayoutContent() {
                         options={glassHeaderOptions(t`Calendar`)}
                       />
                       <Stack.Screen name="board" options={glassHeaderOptions(t`Tasks`)} />
-                      <Stack.Screen name="collections/index" options={glassHeaderOptions(t`CRM`)} />
+                      <Stack.Screen
+                        name="collections/index"
+                        options={glassHeaderOptions(t`Lists`)}
+                      />
                       <Stack.Screen name="computer" options={{ title: t`Computer` }} />
                       <Stack.Screen
                         name="image"
@@ -824,7 +839,6 @@ function LayoutContent() {
                       {!floatingCall ? <CallCard /> : null}
                       <VoicePlayerBar style={{ marginTop: 8, marginBottom: insets.bottom + 8 }} />
                     </ScrollView>
-                    {floatingCall ? <FloatingCall /> : null}
                   </CallKeyboardFrame>
                 </CallKeyboardContext.Provider>
               </SplitFrame>

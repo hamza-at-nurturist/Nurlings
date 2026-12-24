@@ -27,6 +27,7 @@ import {
 import { BrandMark } from "./brand-mark.js";
 import { useAvatarMotionVisibility } from "./hooks/use-avatar-motion-visibility.js";
 import { cn } from "./lib/utils.js";
+import { drawWorkingAvatar } from "./lib/working-avatar-clock.js";
 import { LogoAvatar } from "./logo-avatar.js";
 import { OrganicAvatar } from "./organic-avatar.js";
 import "./styles.css";
