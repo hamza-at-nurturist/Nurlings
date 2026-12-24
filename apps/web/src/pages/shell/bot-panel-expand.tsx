@@ -34,13 +34,13 @@ export function BotPanelExpand() {
   return (
     <>
       <Button
-        variant="ghost"
-        size="icon-sm"
+        variant="floating"
+        size="icon-lg"
         className="hidden md:inline-flex"
         aria-label={expanded ? t`Collapse panel` : t`Expand panel`}
         onClick={() => setExpanded((current) => !current)}
       >
-        <Icon size={16} strokeWidth={1.8} />
+        <Icon className="size-4.5" strokeWidth={1.75} />
       </Button>
       {expanded ? <span hidden data-bot-panel-expanded="" /> : null}
     </>
