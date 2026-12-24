@@ -5,6 +5,7 @@ import type {
   Ticket,
   TicketAttachment,
   TicketComment,
+  TicketCover,
   TicketEvent,
   TicketEventKind,
   TicketMention,
@@ -23,6 +24,7 @@ import {
   ticketRef,
 } from "@rakazo/contracts";
 import { WORKING_RUN_STATUSES } from "@rakazo/core";
+import { TICKET_IMAGE_MIME_TYPES } from "@rakazo/core/nurlings-board";
 import type {
   Board as BoardRow,
   Prisma,
@@ -339,12 +341,13 @@ const CARD_COMMENT_CHARS = 280;
 export type TicketCard = {
   lastComment: string | null;
   fileCount: number;
+  cover: TicketCover | null;
   workingBotId: string | null;
 };
 
 /**
  * What each board card shows beyond the ticket, for the whole list in three queries: the newest
- * comment with text, the files `listTicketFiles` would list (counted), and a working Nurling.
+ * comment with text, the files `listTicketFiles` would list (counted, with the newest image), and a working Nurling.
  */
 export async function listTicketCards(
   prisma: Pick<PrismaClient, "$queryRaw" | "run">,
@@ -357,7 +360,7 @@ export async function listTicketCards(
   const cards = new Map<string, TicketCard>(
     input.tickets.map((ticket) => [
       ticket.id,
-      { lastComment: null, fileCount: 0, workingBotId: null },
+      { lastComment: null, fileCount: 0, cover: null, workingBotId: null },
     ]),
   );
   if (input.tickets.length === 0) return cards;
@@ -372,16 +375,27 @@ export async function listTicketCards(
     if (card) card.lastComment = row.body;
   }
   // A family is one file across its versions, as `listTicketFiles` keeps only the newest of each.
-  const files = await prisma.$queryRaw<Array<{ ticketId: string; count: number }>>`
-    SELECT "ticketId", count(DISTINCT family)::int AS count FROM (
-      SELECT t."ticketId", COALESCE(a."rootArtifactId", a.id) AS family
+  const files = await prisma.$queryRaw<
+    Array<{ ticketId: string; count: number; cover: TicketCover | null }>
+  >`
+    SELECT "ticketId", count(DISTINCT family)::int AS count,
+      (array_agg(
+        jsonb_build_object('id', id, 'botId', "botId", 'name', name, 'mimeType', "mimeType")
+        ORDER BY "createdAt" DESC, version DESC, id DESC
+      ) FILTER (
+        WHERE "botId" IS NOT NULL AND "mimeType" = ANY(${TICKET_IMAGE_MIME_TYPES}::text[])
+      ))[1] AS cover
+    FROM (
+      SELECT t."ticketId", COALESCE(a."rootArtifactId", a.id) AS family,
+        a.id, a."botId", a.name, a."mimeType", a.version, a."createdAt"
       FROM tasks t
       JOIN runs r ON r."taskId" = t.id AND r."spaceId" = ${input.spaceId}
       JOIN artifacts a ON a."runId" = r.id
       WHERE t."ticketId" = ANY(${ids}::text[])
         AND a."spaceId" = ${input.spaceId} AND a."userId" = ${input.userId}
       UNION ALL
-      SELECT c."ticketId", COALESCE(a."rootArtifactId", a.id) AS family
+      SELECT c."ticketId", COALESCE(a."rootArtifactId", a.id) AS family,
+        a.id, a."botId", a.name, a."mimeType", a.version, a."createdAt"
       FROM ticket_comments c
       CROSS JOIN LATERAL jsonb_array_elements(c.attachments) AS block
       JOIN artifacts a ON a.id = block->>'artifactId'
@@ -391,7 +405,10 @@ export async function listTicketCards(
     GROUP BY "ticketId"`;
   for (const row of files) {
     const card = cards.get(row.ticketId);
-    if (card) card.fileCount = row.count;
+    if (card) {
+      card.fileCount = row.count;
+      card.cover = row.cover;
+    }
   }
   const runs = await prisma.run.findMany({
     where: {

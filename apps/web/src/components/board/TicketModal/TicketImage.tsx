@@ -2,8 +2,9 @@ import { useLingui } from "@lingui/react/macro";
 import { TICKET_IMAGE_MIME_TYPES } from "@rakazo/core/nurlings-board";
 import { Button, Dialog, DialogClose, DialogContent, DialogTitle } from "@rakazo/ui-web";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useArtifactImage } from "../../../lib/pages/use-artifact-image";
+import { useNear } from "../use-near";
 
 /** Image types a browser shows inline, so they get a thumbnail instead of a file card. */
 export const THUMBNAIL_MIME_TYPES = new Set(TICKET_IMAGE_MIME_TYPES);
@@ -12,28 +13,8 @@ export const THUMBNAIL_MIME_TYPES = new Set(TICKET_IMAGE_MIME_TYPES);
 export function TicketImage({ file }: { file: { id: string; botId: string; name: string } }) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
-  const [visible, setVisible] = useState(false);
   const container = useRef<HTMLButtonElement>(null);
-  const src = useArtifactImage({ botId: file.botId }, file.id, visible);
-
-  useEffect(() => {
-    const element = container.current;
-    if (!element || typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "320px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  const src = useArtifactImage({ botId: file.botId }, file.id, useNear(container));
 
   return (
     <>

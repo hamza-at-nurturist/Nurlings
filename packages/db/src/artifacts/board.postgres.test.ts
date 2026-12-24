@@ -257,7 +257,13 @@ describePostgres("board creation (PostgreSQL)", () => {
     };
     await run(helper.id, "running");
     const done = await run(owner.id, "running");
-    const artifact = (runId: string | null, name: string, version = 1, rootArtifactId?: string) =>
+    const artifact = (
+      runId: string | null,
+      name: string,
+      version = 1,
+      rootArtifactId?: string,
+      mimeType = "text/plain",
+    ) =>
       fixtures.artifact.create({
         data: {
           spaceId,
@@ -265,7 +271,7 @@ describePostgres("board creation (PostgreSQL)", () => {
           botId: owner.id,
           runId,
           name,
-          mimeType: "text/plain",
+          mimeType,
           size: 1,
           hash: "h",
           storageKey: `${name}-${version}-${Math.random()}`,
@@ -275,6 +281,8 @@ describePostgres("board creation (PostgreSQL)", () => {
       });
     const first = await artifact(done.id, "cash.md");
     await artifact(done.id, "cash.md", 2, first.id);
+    const chart = await artifact(done.id, "chart.png", 1, undefined, "image/png");
+    const redrawn = await artifact(done.id, "chart.png", 2, chart.id, "image/png");
     const upload = await artifact(null, "notes.txt");
     await fixtures.ticketComment.create({
       data: {
@@ -319,16 +327,23 @@ describePostgres("board creation (PostgreSQL)", () => {
     expect(cards.get(ticket.id)).toEqual({
       lastComment: "x".repeat(280),
       fileCount: files.length,
+      cover: { id: redrawn.id, botId: owner.id, name: "chart.png", mimeType: "image/png" },
       workingBotId: owner.id,
     });
-    expect(files).toHaveLength(2);
-    expect(cards.get(quiet.id)).toEqual({ lastComment: null, fileCount: 0, workingBotId: null });
+    expect(files).toHaveLength(3);
+    expect(cards.get(quiet.id)).toEqual({
+      lastComment: null,
+      fileCount: 0,
+      cover: null,
+      workingBotId: null,
+    });
     const elsewhere = await runAsTenant({ spaceId: "someone-else", userId }, () =>
       listTicketCards(prisma, { spaceId: "someone-else", userId, tickets }),
     );
     expect(elsewhere.get(ticket.id)).toEqual({
       lastComment: null,
       fileCount: 0,
+      cover: null,
       workingBotId: null,
     });
   });

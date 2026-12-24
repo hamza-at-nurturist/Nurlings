@@ -10,10 +10,8 @@ import { useMobileTokens } from "../../lib/native/native";
 
 type TicketFile = Pick<Artifact, "id" | "name" | "mimeType" | "size"> & { botId: string };
 
-/** A square image thumbnail; tapping it opens the app's image viewer. */
-export function ImageThumb({ file, size }: { file: TicketFile; size?: number }) {
-  const router = useRouter();
-  const tokens = useMobileTokens();
+/** The image on this device, once it is downloaded. */
+export function useImageUri(file: Pick<TicketFile, "id" | "botId" | "mimeType">): string | null {
   const [uri, setUri] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
@@ -26,6 +24,14 @@ export function ImageThumb({ file, size }: { file: TicketFile; size?: number }) 
       active = false;
     };
   }, [file.botId, file.id, file.mimeType]);
+  return uri;
+}
+
+/** A square image thumbnail; tapping it opens the app's image viewer. */
+export function ImageThumb({ file, size }: { file: TicketFile; size?: number }) {
+  const router = useRouter();
+  const tokens = useMobileTokens();
+  const uri = useImageUri(file);
   return (
     <Pressable
       accessibilityRole="imagebutton"
