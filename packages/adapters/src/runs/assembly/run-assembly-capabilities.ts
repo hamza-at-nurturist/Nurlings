@@ -73,6 +73,7 @@ import {
   recentThreadFilesInstruction,
 } from "../../storage/thread-artifacts.prompt.js";
 import { helperToolAllowed } from "../../tasks/background-helpers.js";
+import { chatTicketGuidance } from "../../tasks/nurlings/chat-tickets.js";
 import { TASK_CATALOG_GUIDANCE } from "../../tasks/task-catalog.prompt.js";
 import { agentConnectionTools } from "../../tools/builtin.tool-definition.js";
 import type { RunExecutorServices, RunHold } from "../lifecycle/run-attempt.js";
@@ -885,9 +886,24 @@ export async function selectRunTools(
     },
     tools,
   );
-  const taskCatalogInstruction = tools.some((tool) => tool.name === "task_catalog")
-    ? TASK_CATALOG_GUIDANCE
-    : undefined;
+  const taskCatalogInstruction =
+    [
+      tools.some((tool) => tool.name === "task_catalog") && TASK_CATALOG_GUIDANCE,
+      chatTicketGuidance(
+        {
+          trigger: run.trigger,
+          botId: bot.id,
+          threadBotId: conversationThread.botId,
+          ownerStartedRun,
+          voiceCall,
+          outsideChat: nonOwnerChatRun,
+          privateMemberUserId,
+        },
+        tools,
+      ),
+    ]
+      .filter(Boolean)
+      .join("\n\n") || undefined;
   const approvedEffects = isFreshChat(hold)
     ? []
     : await deps.prisma.externalEffect.findMany({

@@ -10,6 +10,7 @@ import { promptSourceVersion } from "@rakazo/core/node/prompt-source-version";
 import { teamWorkspaceInstruction } from "../../computers/screens/computer-support.prompt.js";
 import { CONTEXT_POLICY_SETTINGS } from "../../runtime/context/runtime-context.js";
 import { HISTORY_FORMAT_VERSION } from "../../runtime/pi/pi-runtime-history.js";
+import { CHAT_TICKET_GUIDANCE } from "../../tasks/nurlings/chat-tickets.prompt.js";
 import { TASK_CATALOG_GUIDANCE } from "../../tasks/task-catalog.prompt.js";
 import { builtinAgentTools } from "../../tools/builtin.tool-definition.js";
 import { attachFileWithScreenshot } from "../../tools/builtin-computer.tool-definition.js";
@@ -78,6 +79,7 @@ export function promptVersionParts() {
     dockerComputer: toolSets.map((disabled) => dockerComputerToolInstruction("docker", disabled)),
     workspaces: [PRIVATE_WORKSPACE_INSTRUCTION, teamWorkspaceInstruction("bot")],
     taskCatalog: TASK_CATALOG_GUIDANCE,
+    chatTickets: CHAT_TICKET_GUIDANCE,
     messaging: [
       messagingDmSurfaceNote(),
       messagingChannelPrivacyBlock(),

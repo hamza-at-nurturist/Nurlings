@@ -6,6 +6,7 @@ import { createBrowserProvider } from "../../browser/browser-provider-factory.js
 import { createCredentialProxyProvider } from "../../credential-proxy/credential-proxy-factory.js";
 import { createMediaGenerationProvider } from "../../media/media-generation-factory.js";
 import { createPaidServiceProvider } from "../../payments/paid-services-factory.js";
+import { reportTicketResult } from "../../tasks/nurlings/ticket-result.js";
 import { promptTaskCallback } from "../../tasks/task-callbacks.js";
 import { createWebProvider } from "../../web/web-provider-factory.js";
 import { assembleRunTurn } from "../assembly/run-assembly.js";
@@ -61,6 +62,7 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
       // A caller waiting on this task hears now rather than at its callback's next check.
       if (result)
         await bestEffort("prompt task callback", promptTaskCallback(executorDeps, input.taskId));
+      if (result) await bestEffort("report ticket result", reportTicketResult(executorDeps, input));
       return result;
     };
   const events = { ...executorDeps.events, finalizeRun: finalizeFor(executorDeps) };

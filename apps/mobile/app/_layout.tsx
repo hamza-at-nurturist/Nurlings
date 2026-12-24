@@ -117,6 +117,7 @@ import {
 import { useNotificationResponses } from "../lib/notifications/open-notification";
 import { invalidateWatchChat } from "../lib/notifications/watch-chat";
 import { startWorkActivities } from "../lib/notifications/work-activity";
+import { openTicketLink } from "../lib/nurlings-board/open-ticket-link";
 import { clearPageWidgets } from "../lib/pages/page-widget";
 import { subscribeAppState } from "../lib/platform/app-foreground";
 import { analyticsAppVersion } from "../lib/platform/app-version";
@@ -356,6 +357,7 @@ function ChatContentProviders({
       }}
       trustedSites={openAllLinks ? "all" : trustedSites}
       trustSite={trustLinkSite}
+      openInApp={openTicketLink}
     >
       <RemoteImagesContext.Provider value={loadRemoteImages}>
         <LinkFaviconsContext.Provider value={linkFavicons}>

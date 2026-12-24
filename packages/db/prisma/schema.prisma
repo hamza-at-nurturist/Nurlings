@@ -3798,6 +3798,9 @@ model Ticket {
   /// The earliest pending date reminder, found by the job reconciler.
   scheduleAt        DateTime?
   archivedAt        DateTime?
+  /// The chat it was asked for in, which hears how the work ends. No foreign key: once the
+  /// chat is gone nothing is posted.
+  sourceThreadId    String?
   comments        TicketComment[]
   events          TicketEvent[]
   tasks           Task[]

@@ -282,6 +282,8 @@ export async function createTicket(
     /** Local date or date-time in the user's timezone; see `TicketDateInputSchema`. */
     start?: unknown;
     due?: unknown;
+    /** The chat it was asked for in, which hears how the work ends. */
+    sourceThreadId?: string;
   },
 ) {
   const parsed = CreateTicketInput.safeParse({
@@ -315,6 +317,7 @@ export async function createTicket(
         assigneeBotId: assigneeBotId ?? null,
         createdByBotId: input.botId ?? null,
         createdByUserId: input.userId,
+        sourceThreadId: input.sourceThreadId ?? null,
         ...dated,
       },
     });

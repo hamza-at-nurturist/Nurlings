@@ -1,14 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Bot, Ticket } from "@rakazo/contracts";
-import type { Viewer } from "@rakazo/core/nurlings-board";
-import { mergeActivity } from "@rakazo/core/nurlings-board";
-import { Button, Dialog, DialogContent } from "@rakazo/ui-web";
+import { Button, Dialog, DialogContent, DialogTitle } from "@rakazo/ui-web";
 import { Archive, Maximize2, Minimize2 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { authClient } from "../../../lib/auth/auth";
+import { useState } from "react";
 import { isFileDrag } from "../../../lib/composer/pending-attachments";
 import { rpc } from "../../../lib/query/rpc";
-import { errorText } from "../../../lib/query/user-error";
 import { ActivityFeed } from "./ActivityFeed";
 import { useActivitySeen } from "./activity-seen";
 import { DeleteTicket } from "./DeleteTicket";
@@ -17,13 +13,10 @@ import { LatestActivity } from "./LatestActivity";
 import type { NarrowTab } from "./NarrowTicket";
 import { NarrowTicket } from "./NarrowTicket";
 import { NeedsYou } from "./NeedsYou";
-import type { PropertiesPatch } from "./Properties";
 import { ReplyBox } from "./ReplyBox";
 import { TicketPane } from "./TicketPane";
-import { useLiveBots } from "./use-live-bots";
 import { useNarrowModal } from "./use-narrow-modal";
-import { useStagedFiles } from "./use-staged-files";
-import { useTicketActivity } from "./use-ticket-activity";
+import { useTicketWindow } from "./use-ticket-window";
 import { useVisualViewport } from "./use-visual-viewport";
 
 type Props = {
@@ -49,21 +42,8 @@ export function TicketModal({
   onChanged,
 }: Props) {
   const { t } = useLingui();
-  const session = authClient.useSession();
-  const user = session.data?.user;
-  const viewer = useMemo<Viewer>(
-    () => ({ id: user?.id ?? "", name: user?.name ?? "", image: user?.image }),
-    [user?.id, user?.name, user?.image],
-  );
-  const bots = useLiveBots(initialBots, revision);
-  const activity = useTicketActivity(ticket.id, revision);
-  const items = useMemo(
-    () => mergeActivity(ticket, activity.events, activity.comments, activity.files, activity.runs),
-    [ticket, activity.events, activity.comments, activity.files, activity.runs],
-  );
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const staged = useStagedFiles();
+  const { viewer, bots, activity, items, busy, staged, failure, setError, save, update, approve } =
+    useTicketWindow({ ticket, bots: initialBots, revision, onChanged });
   const [dragging, setDragging] = useState(false);
   const [fullscreen, setFullscreen] = useState(readTicketFullscreen);
   const canAttach = Boolean(ticket.assigneeBotId);
@@ -78,27 +58,6 @@ export function TicketModal({
     !narrow || tab === "activity",
   );
 
-  async function save(change: () => Promise<unknown>) {
-    setBusy(true);
-    setError("");
-    try {
-      await change();
-    } catch (cause) {
-      setError(errorText(cause));
-    } finally {
-      // A refused approve means the ticket moved on, so refresh either way.
-      await onChanged().catch(() => undefined);
-      activity.refresh();
-      setBusy(false);
-    }
-  }
-
-  function update(patch: PropertiesPatch & Partial<{ title: string; description: string }>) {
-    return save(() => rpc.tickets.update({ id: ticket.id, ...patch }));
-  }
-
-  const failure = error || activity.error;
-  const approve = () => void save(() => rpc.tickets.approve({ id: ticket.id }));
   // An archived ticket is read until it is restored: no reply, no approve.
   const archived = Boolean(ticket.archivedAt);
   const setArchived = (value: boolean) =>
@@ -220,6 +179,7 @@ export function TicketModal({
           staged.add(event.dataTransfer.files);
         }}
       >
+        <DialogTitle className="sr-only">{ticket.title}</DialogTitle>
         {narrow ? (
           <NarrowTicket
             ticket={ticket}

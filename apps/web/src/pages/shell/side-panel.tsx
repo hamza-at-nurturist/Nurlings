@@ -4,6 +4,7 @@ import { Button } from "@rakazo/ui-web";
 import { X } from "lucide-react";
 import type { ComponentProps, Dispatch, ReactNode, SetStateAction } from "react";
 import { memo, Suspense } from "react";
+import { useTicketLinks } from "../../components/board/PanelTasks/ticket-links";
 import { ErrorBoundary, SectionLoadFailed } from "../../components/ErrorBoundary";
 import { forgetUnsavedDrafts } from "../../lib/composer/composer-draft";
 import { lazyComponent } from "../../lib/platform/preload-recovery";
@@ -92,6 +93,7 @@ export const ShellSidePanel = memo(function ShellSidePanel({
   onOverlays: (overlays: boolean) => void;
 }) {
   const { t } = useLingui();
+  useTicketLinks(active, () => setPanel("settings"), navigate);
   const open = Boolean(panel && (active || activeGroup) && (panel !== "helper" || helperPanel));
   const botView = panel === "routines" || panel === "pages" || panel === "settings" ? panel : null;
 

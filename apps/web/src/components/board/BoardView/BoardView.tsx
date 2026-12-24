@@ -7,7 +7,7 @@ import { bestEffort } from "@rakazo/logging/best-effort";
 import { Button, buttonVariants } from "@rakazo/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { rpc } from "../../../lib/query/rpc";
 import { errorText } from "../../../lib/query/user-error";
 import { WindowChrome } from "../../WindowChrome";
@@ -25,7 +25,22 @@ export function BoardView() {
   const [initialBots, setInitialBots] = useState<Bot[]>([]);
   // Dates are shown and picked in the user's saved timezone, the one the server resolves them in.
   const [timeZone, setTimeZone] = useState("UTC");
-  const [selected, setSelected] = useState<string | null>(null);
+  // `?ticket=<id>` opens that ticket once; an id the Board does not hold just shows the Board.
+  const [params, setParams] = useSearchParams();
+  const linked = params.get("ticket");
+  const [selected, setSelected] = useState<string | null>(linked);
+  useEffect(() => {
+    if (!linked) return;
+    setSelected(linked);
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("ticket");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [linked, setParams]);
   const [owner, setOwner] = useState<string | null>(null);
   const [showOlder, setShowOlder] = useState(false);
   const [busy, setBusy] = useState(false);

@@ -164,10 +164,10 @@ async function flush() {
   for (let index = 0; index < 5; index += 1) await act(async () => {});
 }
 
-async function render() {
+async function render(path = "/app/board") {
   await act(async () => {
     root.render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <BoardView />
       </MemoryRouter>,
     );
@@ -337,6 +337,17 @@ describe("BoardView", () => {
     expect(
       container.querySelector("[data-testid='ticket-modal']")!.getAttribute("data-ticket"),
     ).toBe("1");
+  });
+
+  it.each([
+    ["the ticket its address names", "1", "1"],
+    ["just the columns for an unknown ticket", "missing", undefined],
+  ])("opens %s", async (_name, id, opened) => {
+    api.tickets.list.mockResolvedValue({ tickets: [ticket("1")] });
+    await render(`/app/board?ticket=${id}`);
+    const modal = container.querySelector<HTMLElement>("[data-testid='ticket-modal']");
+    expect(modal?.dataset.ticket).toBe(opened);
+    expect(container.querySelector("[data-testid='board-card-1']")).not.toBeNull();
   });
 
   it("filters the cards and counts by Nurling", async () => {

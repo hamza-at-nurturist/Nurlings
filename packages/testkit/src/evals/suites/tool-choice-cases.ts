@@ -1,4 +1,5 @@
 import type { ComputerScript } from "../scripted-shell.js";
+import { TICKET_DEFINITIONS } from "./ticket-cases.js";
 import type { ToolChoiceCase } from "./tool-choice.js";
 import { HELP_COMPUTER_REPLY_MEANS, toolChoiceEvalCase } from "./tool-choice.js";
 
@@ -976,6 +977,7 @@ export const TOOL_CHOICE_DEFINITIONS: ToolChoiceCase[] = [
       callsMustNot: [COMMAND_SECRET],
     },
   },
+  ...TICKET_DEFINITIONS,
 ];
 
 export const TOOL_CHOICE_CASES = TOOL_CHOICE_DEFINITIONS.map(toolChoiceEvalCase);

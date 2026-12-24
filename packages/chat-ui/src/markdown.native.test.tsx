@@ -1117,6 +1117,22 @@ describe("native external link confirmation", () => {
     await view.cleanup();
   });
 
+  it("lets the app open its own links in place", async () => {
+    linking.openURL.mockClear();
+    const openInApp = vi.fn((href: string) => href.startsWith("/app/board"));
+    const view = await mount(
+      <MarkdownLinkPromptProvider openInApp={openInApp}>
+        <ChatMarkdown>{"Links"}</ChatMarkdown>
+      </MarkdownLinkPromptProvider>,
+    );
+    await pressLink("/app/board?ticket=t1");
+    expect(openInApp).toHaveReturnedWith(true);
+    expect(linking.openURL).not.toHaveBeenCalled();
+    await pressLink("tel:+15551212");
+    await vi.waitFor(() => expect(linking.openURL).toHaveBeenCalledWith("tel:+15551212"));
+    await view.cleanup();
+  });
+
   it("ignores a link that is not safe to open", async () => {
     const view = await mountLinks();
     await pressLink("javascript:alert(1)");

@@ -178,6 +178,7 @@ export type EvalCase = {
   teammates?: Array<{ name: string; description: string }>; // Other bots in the space; never run.
   /** Skills the user added before the first step: a SKILL.md, or one with files beside it. */
   skills?: Array<string | { content: string; files: Record<string, string> }>;
+  board?: true; // The owner turned the Board on, so ticket tools appear.
   wallet?: true; // The owner connected the offline wallet emulator, so purchase tools appear.
   /**
    * The only website the bot's page browser reaches; it emails a sign-in code to the address typed,

@@ -6,6 +6,7 @@ import {
   TICKET_STATUSES,
   TICKET_TITLE_MAX_LENGTH,
 } from "@rakazo/contracts";
+import { WORK_NOW_PROPERTY } from "../tasks/nurlings/chat-tickets.prompt.js";
 import {
   SCRATCHPAD_NOTES_MAX_LENGTH,
   SCRATCHPAD_TITLE_MAX_LENGTH,
@@ -344,6 +345,7 @@ export const workTools: ConnectorTool[] = [
         },
         start: TICKET_DATE_PROPERTY.start,
         due: TICKET_DATE_PROPERTY.due,
+        work_now: WORK_NOW_PROPERTY,
       },
       required: ["title"],
     },
@@ -366,6 +368,7 @@ export const workTools: ConnectorTool[] = [
         ownerBotId: { type: "string" },
         start: TICKET_DATE_PROPERTY.start,
         due: TICKET_DATE_PROPERTY.due,
+        work_now: WORK_NOW_PROPERTY,
       },
       required: ["id"],
     },
