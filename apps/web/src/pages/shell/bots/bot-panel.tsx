@@ -596,7 +596,7 @@ export function BotSettings({
   const email = useQuery(queries.bots.emailAddress.queryOptions({ input: { botId: bot.id } })).data;
   const routineCount = routines?.routines.length ?? 0;
   const headerButtons = (
-    <div className="flex gap-1">
+    <div className="flex gap-2">
       <BotPanelExpand />
       <Button variant="floating" size="icon-lg" aria-label={t`Close panel`} onClick={onClose}>
         <X className="size-4.5" strokeWidth={1.75} />
