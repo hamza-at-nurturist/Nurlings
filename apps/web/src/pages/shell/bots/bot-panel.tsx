@@ -24,6 +24,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Plus, X } from 
 import type { ComponentProps, ReactNode } from "react";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { BotEmailAddressField, BotEmailRecipients } from "../../../components/BotEmailAddressField";
+import { PanelTasks } from "../../../components/board/PanelTasks/PanelTasks";
 import { ComputerAwake } from "../../../components/computers/ComputerAwake";
 import { ComputerHomeVersions } from "../../../components/computers/ComputerHomeVersions";
 import { ErrorBoundary, lazyOverlay, SectionLoadFailed } from "../../../components/ErrorBoundary";
@@ -596,7 +597,7 @@ export function BotSettings({
   const email = useQuery(queries.bots.emailAddress.queryOptions({ input: { botId: bot.id } })).data;
   const routineCount = routines?.routines.length ?? 0;
   const headerButtons = (
-    <div className="flex gap-1">
+    <div className="flex gap-2">
       <BotPanelExpand />
       <Button variant="floating" size="icon-lg" aria-label={t`Close panel`} onClick={onClose}>
         <X className="size-4.5" strokeWidth={1.75} />
@@ -720,6 +721,7 @@ export function BotSettings({
           {computer ? (
             <PanelSection label={<Trans>Computer</Trans>}>{computer}</PanelSection>
           ) : null}
+          <PanelTasks bot={bot} onClose={onClose} />
           {routines ? (
             <PanelSection
               label={

@@ -29,6 +29,8 @@ type Props = {
   /** Each Nurling's latest run for the ticket, which says who is working. */
   runs?: TicketRun[];
   ownerBotId?: string | null;
+  /** Off where the feed shares its scroll with the ticket, which should open at its top. */
+  follow?: boolean;
 };
 
 function Time({ at }: { at: string }) {
@@ -63,6 +65,7 @@ export function ActivityFeed({
   files = [],
   runs = [],
   ownerBotId = null,
+  follow = true,
 }: Props) {
   const { t } = useLingui();
   const statuses = useTicketStatusLabels();
@@ -72,8 +75,8 @@ export function ActivityFeed({
   );
   const last = `${items.at(-1)?.id}:${working.length}`;
   useEffect(() => {
-    end.current?.scrollIntoView?.({ block: "end" });
-  }, [last]);
+    if (follow) end.current?.scrollIntoView?.({ block: "end" });
+  }, [last, follow]);
 
   const botName = (id: string | null, fallback: string | null) =>
     (id ? bots.find((bot) => bot.id === id)?.name : undefined) ?? fallback;

@@ -4,5 +4,6 @@ export * from "./columns.js";
 export * from "./dates.js";
 export * from "./files.js";
 export * from "./mentions.js";
+export * from "./panel-tasks.js";
 export * from "./quick-add.js";
 export * from "./types.js";
