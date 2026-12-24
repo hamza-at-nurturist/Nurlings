@@ -1642,10 +1642,6 @@ msgstr "サーバー名を追加してください。"
 msgid "Add a stdio command."
 msgstr "stdioコマンドを追加してください。"
 
-#: apps/web/src/components/board/PanelTasks/AddTask.tsx
-msgid "Add a task"
-msgstr "タスクを追加"
-
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Add a trigger to run this routine."
@@ -2579,8 +2575,6 @@ msgstr "承認"
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/mobile/components/nurlings-board/board-card.tsx
 #: apps/web/src/components/board/BoardView/BoardCard.tsx
-#: apps/web/src/components/board/PanelTasks/TaskRow.tsx
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
 #: apps/web/src/components/board/TicketModal/NarrowTicket.tsx
 #: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
@@ -2928,7 +2922,6 @@ msgstr "外出先"
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/board/BoardView/BoardView.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/components/board/TicketModal/NarrowTicket.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -4402,7 +4395,6 @@ msgstr "ナビゲーションを閉じる"
 msgid "Close page"
 msgstr "ページを閉じる"
 
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 #: apps/web/src/pages/shell/chat/helper-details.tsx
 #: apps/web/src/pages/shell/side-panel.tsx
@@ -6468,7 +6460,6 @@ msgstr "ルーティンを実行できませんでした"
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -11866,7 +11857,6 @@ msgstr "対応が必要"
 
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/nurlings-board/board-card-face.tsx
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: apps/web/src/components/board/TicketModal/NeedsYou.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/lib/chat/roster-status.ts
@@ -12103,10 +12093,6 @@ msgstr "次回の実行"
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "次の設定セクション"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Next task"
-msgstr "次のタスク"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Next thinking level"
@@ -13024,10 +13010,6 @@ msgstr "デスクトップアプリを開く"
 #: apps/web/src/components/messages/markdown-link-prompt.tsx
 msgid "Open external link?"
 msgstr "外部リンクを開きますか？"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Open full ticket"
-msgstr "チケット全体を開く"
 
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Open image {name}"
@@ -13979,10 +13961,6 @@ msgstr "前の商品"
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Previous settings sections"
 msgstr "前の設定セクション"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Previous task"
-msgstr "前のタスク"
 
 #: apps/web/src/components/account/ProductChangelogCard.tsx
 msgid "Previous update"
@@ -15102,7 +15080,6 @@ msgstr "パネルのサイズを変更"
 msgid "Resolve"
 msgstr "解決"
 
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: packages/i18n/src/page-review.ts
 msgid "Resolved"
 msgstr "解決済み"
@@ -17686,7 +17663,6 @@ msgstr "タスクの操作"
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/board.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Tasks"
 msgstr "タスク"
@@ -19105,10 +19081,6 @@ msgstr "未確認"
 msgid "Up"
 msgstr "上"
 
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
-msgid "Up next"
-msgstr "次の予定"
-
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Up to {limit} sites."
@@ -20029,7 +20001,6 @@ msgstr ""
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "作業中"

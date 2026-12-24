@@ -1637,10 +1637,6 @@ msgstr "Додайте назву сервера."
 msgid "Add a stdio command."
 msgstr "Додайте команду stdio."
 
-#: apps/web/src/components/board/PanelTasks/AddTask.tsx
-msgid "Add a task"
-msgstr "Додати завдання"
-
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Add a trigger to run this routine."
@@ -2574,8 +2570,6 @@ msgstr "Схвалення"
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/mobile/components/nurlings-board/board-card.tsx
 #: apps/web/src/components/board/BoardView/BoardCard.tsx
-#: apps/web/src/components/board/PanelTasks/TaskRow.tsx
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
 #: apps/web/src/components/board/TicketModal/NarrowTicket.tsx
 #: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
@@ -2923,7 +2917,6 @@ msgstr "Поза домом"
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/board/BoardView/BoardView.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/components/board/TicketModal/NarrowTicket.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -4397,7 +4390,6 @@ msgstr "Закрити навігацію"
 msgid "Close page"
 msgstr "Закрити сторінку"
 
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 #: apps/web/src/pages/shell/chat/helper-details.tsx
 #: apps/web/src/pages/shell/side-panel.tsx
@@ -6463,7 +6455,6 @@ msgstr "Не вдалося запустити рутину"
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -11861,7 +11852,6 @@ msgstr "потребує вас"
 
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/nurlings-board/board-card-face.tsx
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: apps/web/src/components/board/TicketModal/NeedsYou.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/lib/chat/roster-status.ts
@@ -12098,10 +12088,6 @@ msgstr "Наступний запуск"
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "Наступні розділи налаштувань"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Next task"
-msgstr "Наступне завдання"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Next thinking level"
@@ -13019,10 +13005,6 @@ msgstr "Відкрити застосунок для комп'ютера"
 #: apps/web/src/components/messages/markdown-link-prompt.tsx
 msgid "Open external link?"
 msgstr "Відкрити зовнішнє посилання?"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Open full ticket"
-msgstr "Відкрити тікет повністю"
 
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Open image {name}"
@@ -13974,10 +13956,6 @@ msgstr "Попередні продукти"
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Previous settings sections"
 msgstr "Попередні розділи налаштувань"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Previous task"
-msgstr "Попереднє завдання"
 
 #: apps/web/src/components/account/ProductChangelogCard.tsx
 msgid "Previous update"
@@ -15097,7 +15075,6 @@ msgstr "Змінити ширину панелі"
 msgid "Resolve"
 msgstr "Вирішити"
 
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: packages/i18n/src/page-review.ts
 msgid "Resolved"
 msgstr "Вирішено"
@@ -17681,7 +17658,6 @@ msgstr "Дії із завданням"
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/board.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Tasks"
 msgstr "Завдання"
@@ -19100,10 +19076,6 @@ msgstr "Не перевірено"
 msgid "Up"
 msgstr "Угору"
 
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
-msgid "Up next"
-msgstr "Далі"
-
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Up to {limit} sites."
@@ -20024,7 +19996,6 @@ msgstr ""
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "Працює"

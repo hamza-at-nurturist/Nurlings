@@ -1636,10 +1636,6 @@ msgstr "เพิ่มชื่อเซิร์ฟเวอร์"
 msgid "Add a stdio command."
 msgstr "เพิ่มคำสั่ง stdio"
 
-#: apps/web/src/components/board/PanelTasks/AddTask.tsx
-msgid "Add a task"
-msgstr "เพิ่มงาน"
-
 #: apps/mobile/app/routine.tsx
 #: apps/web/src/pages/shell/use-routine-editor.ts
 msgid "Add a trigger to run this routine."
@@ -2573,8 +2569,6 @@ msgstr "การอนุมัติ"
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/mobile/components/nurlings-board/board-card.tsx
 #: apps/web/src/components/board/BoardView/BoardCard.tsx
-#: apps/web/src/components/board/PanelTasks/TaskRow.tsx
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
 #: apps/web/src/components/board/TicketModal/NarrowTicket.tsx
 #: apps/web/src/components/board/TicketModal/TicketModal.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
@@ -2922,7 +2916,6 @@ msgstr "นอกบ้าน"
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/board/BoardView/BoardView.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/components/board/TicketModal/NarrowTicket.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -4396,7 +4389,6 @@ msgstr "ปิดการนำทาง"
 msgid "Close page"
 msgstr "ปิดหน้า"
 
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
 #: apps/web/src/pages/shell/chat/helper-details.tsx
 #: apps/web/src/pages/shell/side-panel.tsx
@@ -6462,7 +6454,6 @@ msgstr "รันรูทีนไม่สำเร็จ"
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -11860,7 +11851,6 @@ msgstr ""
 
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/mobile/components/nurlings-board/board-card-face.tsx
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: apps/web/src/components/board/TicketModal/NeedsYou.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/lib/chat/roster-status.ts
@@ -12097,10 +12087,6 @@ msgstr "การรันถัดไป"
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Next settings sections"
 msgstr "ส่วนการตั้งค่าถัดไป"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Next task"
-msgstr "งานถัดไป"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Next thinking level"
@@ -13018,10 +13004,6 @@ msgstr "เปิดแอปเดสก์ท็อป"
 #: apps/web/src/components/messages/markdown-link-prompt.tsx
 msgid "Open external link?"
 msgstr "เปิดลิงก์ภายนอก?"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Open full ticket"
-msgstr "เปิดตั๋วแบบเต็ม"
 
 #: apps/mobile/components/media/inline-image-attachment.tsx
 msgid "Open image {name}"
@@ -13973,10 +13955,6 @@ msgstr "สินค้าก่อนหน้า"
 #: apps/web/src/pages/settings/SettingsOverlay.tsx
 msgid "Previous settings sections"
 msgstr "ส่วนการตั้งค่าก่อนหน้า"
-
-#: apps/web/src/components/board/PanelTasks/TaskView.tsx
-msgid "Previous task"
-msgstr "งานก่อนหน้า"
 
 #: apps/web/src/components/account/ProductChangelogCard.tsx
 msgid "Previous update"
@@ -15096,7 +15074,6 @@ msgstr "ปรับขนาดแผง"
 msgid "Resolve"
 msgstr "ปิดประเด็น"
 
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: packages/i18n/src/page-review.ts
 msgid "Resolved"
 msgstr "แก้ไขแล้ว"
@@ -17680,7 +17657,6 @@ msgstr "การดำเนินการกับงาน"
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/board.tsx
-#: apps/web/src/components/board/PanelTasks/PanelTasks.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Tasks"
 msgstr "งาน"
@@ -19099,10 +19075,6 @@ msgstr "ยังไม่ได้ยืนยัน"
 msgid "Up"
 msgstr "ขึ้น"
 
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
-msgid "Up next"
-msgstr "ถัดไป"
-
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Up to {limit} sites."
@@ -20023,7 +19995,6 @@ msgstr ""
 
 #: apps/mobile/components/bots/bot-avatar.tsx
 #: apps/mobile/components/inbox/inbox-activity.tsx
-#: apps/web/src/components/board/PanelTasks/TaskGroup.tsx
 #: apps/web/src/pages/space/ActivityList.tsx
 msgid "Working"
 msgstr "กำลังทำงาน"

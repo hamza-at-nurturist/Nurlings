@@ -13,8 +13,7 @@
   Nurling, and opening the full ticket window.
 - [x] Mount it in `bot-panel.tsx` between Computer and Routines. Verify: the diff of that file is an
   import and one element.
-- [x] Extract messages and fill the locales. Verify: catalogs gain only the proposal's new copy;
-  `pnpm brand:check` passes.
+- [x] Add new copy in code only. Verify: the PR changes no `messages.po`; the catalog sync translates it.
 - [x] Add a web e2e that opens a Nurling's panel with tickets in each group, adds a task, opens one
   and replies. Verify: runs in CI; its screenshots go in the PR.
 - [x] Check in a browser at narrow, resized and expanded panel widths, dark and light. Verify:
