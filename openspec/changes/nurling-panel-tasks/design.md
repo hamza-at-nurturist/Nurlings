@@ -3,46 +3,60 @@
 ## Where it sits
 
 Panel order becomes: avatar and name, Computer, **Tasks**, Routines, Pages, Open work, Settings.
-Tasks goes above Routines because "what is it doing for me now" is asked more often than "what runs
-on a schedule", and Needs you should be visible without scrolling. Each group shows at most five
-rows, so Routines stays within reach; Show all leads to the rest.
+"What is it doing for me now" is asked more often than "what runs on a schedule". The section shows
+at most five rows per group, so Routines stays within reach.
 
 ## Overrides without conflicts
 
-Whole-file overrides of upstream files (a build alias that swaps `bot-panel.tsx` for a fork copy)
-were considered and rejected. Git would report no conflict, but upstream's fixes to that file would
-silently stop reaching us, and a changed prop would break at build or run time.
+Whole-file overrides of upstream files (a build alias swapping `bot-panel.tsx` for a fork copy) were
+rejected. Git would report no conflict, but upstream's fixes to that file would silently stop
+reaching us.
 
-Instead we use the pattern the fork already has for `BotPanelExpand` and `BoardView`: a self-contained
-fork component plus one line at the mount point. It takes only `botId` and reads everything else
-itself, so a change to the panel's props cannot break it. If upstream rewrites the panel, the worst
-case is moving one line.
+Instead we use the pattern the fork already has for `BotPanelExpand` and `BoardView`: a
+self-contained component plus one line at the mount point. It takes only the bot and reads the rest
+itself.
+
+## List and task view without touching the panel's router
+
+Routines and Pages are values of an upstream `view` union, spread over the panel, the shell route and
+the stored panel state. Adding ours there would mean edits in several busy files. `PanelTasks`
+instead keeps its own state (section, list, or one ticket) and draws the list and the task as a layer
+that covers the panel. Back and Escape go one step back: task, list, panel. Escape is handled the way
+`BotPanelExpand` does it, before the panel's own handler. The rest of the panel is inert under the
+layer. Switching to another Nurling resets it.
+
+The trade-off: a reload returns to the panel, not to the open task.
 
 ## Data
 
-- `useQuery(tickets.list({ assigneeBotId }))`. The shell already invalidates `tickets.list` on the
-  `board` change, so the panel needs no stream of its own. `workingBotId` on each row says whether a
-  run is active.
-- Grouping is a pure function, `panelTasks(tickets, now)`, in `packages/core/src/nurlings-board`,
-  so mobile can reuse it later. A ticket is in exactly one group: Needs you wins over status.
-  Closed and archived tickets are left out.
-- Creating uses the existing `quickAddTicket` with this Nurling as the owner. A failed create keeps
-  the text.
-- The Board gate reads `useWorkspaceApps()`; the query does not run while the Board is off.
-- The ticket window is the existing `TicketModal`, loaded lazily so the chat bundle does not grow.
+- One `tickets.list` query with `assigneeBotId` and the `board` scope, which leaves out archived
+  tickets. The shell already invalidates it on a `board` change. `workingBotId` marks an active run.
+- Grouping is a pure function, `panelTasks(tickets)`, in `packages/core/src/nurlings-board`, so mobile
+  can reuse it. A ticket is in exactly one group. A finished ticket is always Resolved; otherwise
+  Needs you wins over status. Previous and next follow the order on screen.
+- Creating uses `quickAddTicket` with this Nurling as the owner. A failed create keeps the text.
+- The Board gate reads `useWorkspaceApps()`; nothing is requested while the Board is off.
+
+## Task view
+
+It reuses the ticket window's parts (`TicketPane` in its narrow form, `ActivityFeed`, `ReplyBox`,
+`useTicketActivity`). `TicketModal` holds its loading and saving logic inline, so that moves into a
+hook both use; the window must look and behave the same afterwards. The view is loaded lazily, so the
+chat bundle does not grow.
+
+Resolving is Approve for a ticket in review, and the status menu otherwise. There is no separate
+Resolve button, because it would be a second way to do the same thing.
 
 ## Expanded panel
 
-Expanded, the section uses the extra width through a container query: a row's context and date move
-onto the title's line. No separate layout.
+Expanded, rows use the extra width through a container query. No separate layout.
 
 ## Access
 
-A person who cannot edit the Nurling sees what the Board already lets them see. Creating follows the
-server's existing check, and a refusal shows as an error under the field.
+A person sees what the Board already lets them see. A refused create or reply shows as an error.
 
 ## Risks
 
-- **Open work beside Tasks** may read as two lists. They stay apart (Open work is below Pages).
-  If it confuses people, renaming or hiding Open work is a follow-up.
-- **Panel length:** bounded by five rows per group and a folded Done.
+- **Open work beside Tasks** may read as two lists. Open work stays below Pages; renaming or hiding
+  it is a follow-up if it confuses people.
+- **Moving the ticket window's logic** could break it. Its existing tests run unchanged.
