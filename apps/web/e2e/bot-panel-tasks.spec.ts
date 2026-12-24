@@ -82,7 +82,7 @@ test("a Nurling's panel lists its Board tickets and opens them beside the chat",
   await layer.getByRole("button", { name: "Back", exact: true }).click();
   const row = layer.getByRole("listitem").filter({ hasText: titles[0]! });
   const ticketId = (await row.getAttribute("data-testid"))!.replace("panel-task-", "");
-  const composer = page.getByRole("textbox", { name: /^Message/ });
+  const composer = page.getByRole("combobox", { name: /^Message/ });
   await composer.fill(`Is [${titles[0]}](/app/board?ticket=${ticketId}) ready?`);
   await composer.press("Enter");
   await expect(linked.last().getByRole("img", { name: "In review" })).toBeVisible();
@@ -105,4 +105,15 @@ test("a Nurling's panel lists its Board tickets and opens them beside the chat",
   await expect(layer).toHaveCount(0);
   await expect(section).toBeVisible();
   await captureScreenshot(page, testInfo, "panel-tasks-section");
+
+  // A busy Nurling keeps the next task's run waiting, so its icon stays on "working".
+  await composer.fill("keep working");
+  await composer.press("Enter");
+  await expect(page.getByTestId("transcript")).toContainText("still working");
+  await field.fill("Research suppliers");
+  await field.press("Enter");
+  await section.getByRole("button", { name: "Tasks", exact: true }).click();
+  const busy = list.getByRole("listitem").filter({ hasText: "Research suppliers" });
+  await expect(busy.locator('[data-ticket-icon="working"]')).toBeVisible();
+  await captureScreenshot(page, testInfo, "panel-task-working");
 });
