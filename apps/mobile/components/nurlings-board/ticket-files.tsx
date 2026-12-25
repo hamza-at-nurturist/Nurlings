@@ -6,16 +6,24 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { imageArtifactUri, openMobileArtifact } from "../../lib/artifacts/artifact-open";
+import { artifactThreadTarget } from "../../lib/artifacts/artifacts";
 import { useMobileTokens } from "../../lib/native/native";
 
 type TicketFile = Pick<Artifact, "id" | "name" | "mimeType" | "size"> & { botId: string };
 
 /** The image on this device, once it is downloaded. */
-export function useImageUri(file: Pick<TicketFile, "id" | "botId" | "mimeType">): string | null {
+export function useImageUri({
+  id,
+  mimeType,
+  botId,
+  groupId = null,
+}: Pick<Artifact, "id" | "mimeType" | "botId"> & { groupId?: string | null }): string | null {
   const [uri, setUri] = useState<string | null>(null);
   useEffect(() => {
+    const target = artifactThreadTarget({ botId, groupId });
+    if (!target) return;
     let active = true;
-    void imageArtifactUri({ botId: file.botId }, file.id, file.mimeType)
+    void imageArtifactUri(target, id, mimeType)
       .then((next) => {
         if (active) setUri(next);
       })
@@ -23,7 +31,7 @@ export function useImageUri(file: Pick<TicketFile, "id" | "botId" | "mimeType">)
     return () => {
       active = false;
     };
-  }, [file.botId, file.id, file.mimeType]);
+  }, [botId, groupId, id, mimeType]);
   return uri;
 }
 

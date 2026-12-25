@@ -3,7 +3,7 @@ import type { Bot, TicketListItem, TicketStatus } from "@rakazo/contracts";
 import { WORKING_RUN_STATUSES } from "@rakazo/core";
 import { boardColumns, isMoveTarget } from "@rakazo/core/nurlings-board";
 import { typeScale } from "@rakazo/ui-tokens";
-import { useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
@@ -38,7 +38,9 @@ export default function BoardScreen() {
   const headerHeight = useHeaderHeightIfAny();
   const enabled = useNurlingsBoardEnabled();
   const [tickets, setTickets] = useState<TicketListItem[]>([]);
-  const [owner, setOwner] = useState<string | null>(null);
+  // Opened from a Nurling's own screen, the Board starts on that Nurling.
+  const { botId } = useLocalSearchParams<{ botId?: string }>();
+  const [owner, setOwner] = useState<string | null>(botId || null);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const revisions = useRevisions();

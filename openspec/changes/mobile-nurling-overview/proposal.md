@@ -16,8 +16,8 @@ Two sections appear on the mobile Nurling screen, between the name and the setti
   screen; a task in review has Approve on its row.
 - **All tasks** opens the Board filtered to this Nurling.
 - **Recent work**: a sideways strip of the newest pages and files the Nurling made. Pages show
-  their live preview, images show themselves, other files show their type. **See all** opens
-  Artifacts.
+  their live preview, images show themselves, other files show their type. The Pages and Artifacts
+  rows below open the full lists.
 
 Each section is absent when it has nothing to show, and Tasks is absent while the Board is off, so a
 new Nurling's screen looks as it does today. Every existing row stays.
@@ -31,10 +31,10 @@ new Nurling's screen looks as it does today. Every existing row stays.
 ## Impact
 
 - **Upstream mergeability:** the sections live in new fork-owned files. Upstream files change in two
-  places: an import and one JSX line in `apps/mobile/app/bot-profile.tsx`, and the word `export` on
-  the page preview in `apps/mobile/lib/pages/page-card.tsx`.
+  places: an import and one JSX line in `apps/mobile/app/bot-profile.tsx`, and one mock in its test.
 - **No backend change:** it reads the ticket, page and artifact lists that exist. No contract,
   migration or dependency.
-- **New copy:** "All tasks" names where the link goes; "Recent work" is the strip's only label. The
-  page and file names, "Tasks", "See all", "Approve" and the status names carry the rest.
+- **New copy:** "All tasks" names where the link goes; "Recent work" is the strip's only label. "Approve
+  {title}" is read aloud only, so the button makes sense outside its row. "Tasks", "Approve", "Page",
+  "Image" and the status names exist already. Translation catalogs are not regenerated here.
 - Reaches phones with the next app build.
