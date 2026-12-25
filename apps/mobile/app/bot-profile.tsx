@@ -10,6 +10,7 @@ import { botProfileMenuOptions, useBotProfileActions } from "../components/bots/
 import { glassHeaderOptions } from "../components/native/glass-title";
 import { NativeActionButton } from "../components/native/native-action-button";
 import { NativeSymbol } from "../components/native/native-symbol";
+import { NurlingOverview } from "../components/nurlings-board/nurling-overview/nurling-overview";
 import {
   SettingsGroup,
   SettingsRow,
@@ -96,6 +97,7 @@ function BotProfileScreen() {
           onPress={() => router.push({ pathname: "/bot-settings", params: { botId } })}
         />
       </View>
+      <NurlingOverview botId={botId} />
       <SettingsGroup>
         <SettingsRow
           key="computer"

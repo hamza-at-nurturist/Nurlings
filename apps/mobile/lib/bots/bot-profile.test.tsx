@@ -82,6 +82,9 @@ const routinesChanged = () =>
     ]);
   });
 
+vi.mock("../../components/nurlings-board/nurling-overview/nurling-overview", () => ({
+  NurlingOverview: () => null,
+}));
 vi.mock("../layout/side-insets", () => ({ useSideInsets: () => ({}) }));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => true }));
 vi.mock("../api/api", () => ({
