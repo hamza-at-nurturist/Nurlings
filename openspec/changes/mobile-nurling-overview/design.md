@@ -32,7 +32,8 @@ newest up before showing it, and an image made in a group is read through that g
 
 The chat's page card cannot be reused: its fade and scale are fixed for a full-width card. The tile
 draws its own from the same page document, laid out at phone width. Each is a web view, so at most
-three are drawn; the rest, and any that fails, show the page icon.
+three are drawn; the rest, and any that
+cannot be loaded, show the page icon. A page whose own code fails says so, as in the chat.
 
 ## All tasks
 

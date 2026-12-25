@@ -10,7 +10,11 @@ import { queryClient } from "../query/query";
 import { useNurlingTasks } from "./use-nurling-tasks";
 import { useNewestVersion, useRecentWork } from "./use-recent-work";
 
-const { rpc, state } = vi.hoisted(() => ({ rpc: vi.fn(), state: { foreground: true } }));
+const { rpc, state, signals } = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  state: { foreground: true },
+  signals: new Map<string, () => unknown>(),
+}));
 vi.mock("../api/api", () => ({
   rpc,
   currentApiBase: () => "https://api.example",
@@ -22,7 +26,9 @@ vi.mock("../api/api", () => ({
   }),
 }));
 vi.mock("../api/session", () => ({ currentSessionGeneration: () => 0 }));
-vi.mock("../api/roster-signals", () => ({ useSpaceChanges: () => undefined }));
+vi.mock("../api/roster-signals", () => ({
+  useSpaceChanges: (kind: string, onChange: () => unknown) => void signals.set(kind, onChange),
+}));
 vi.mock("../platform/app-foreground", () => ({ useAppForeground: () => state.foreground }));
 
 const AT = "2026-01-01T00:00:00.000Z";
@@ -34,7 +40,7 @@ const ticket = (id: string, overrides: object = {}) => ({
   ...overrides,
 });
 const file = (id: string, versionCount = 1) =>
-  ({ id, createdAt: AT, versionCount }) as MobileArtifactSummary;
+  ({ id, createdAt: AT, versionCount, version: versionCount }) as MobileArtifactSummary;
 
 let answers: Record<string, unknown>;
 let root: Root;
@@ -150,4 +156,27 @@ it("draws the newest version of a file, and looks nothing up for a single one", 
   const versioned = show(() => useNewestVersion(file("v1", 2)));
   await versioned.render();
   expect(versioned.at()?.id).toBe("v2");
+});
+
+it("looks up a version made while the screen is open", async () => {
+  let listed = file("v1", 2);
+  answers["artifacts/listVersions"] = [file("v2"), file("v1")];
+  const newest = show(() => useNewestVersion(listed));
+  await newest.render();
+  listed = file("v1", 3);
+  answers["artifacts/listVersions"] = [file("v3"), file("v2"), file("v1")];
+  await newest.render();
+  expect(newest.at()?.id).toBe("v3");
+});
+
+it("reads again after a read that was already under way when something changed", async () => {
+  const slow = (answer: unknown) =>
+    new Promise((resolve) => setTimeout(() => resolve(answer), 1_000));
+  answers["tickets/list"] = slow({ tickets: [ticket("a")] });
+  const tasks = show(() => useNurlingTasks("bot-1", vi.fn()));
+  await tasks.render();
+  await act(async () => void signals.get("board")?.());
+  answers["tickets/list"] = { tickets: [ticket("a", { status: "review" })] };
+  await wait(1_100);
+  expect(tasks.at().current[0]?.status).toBe("review");
 });

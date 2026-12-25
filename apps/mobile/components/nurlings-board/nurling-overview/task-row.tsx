@@ -76,7 +76,6 @@ export function TaskRow({
           label={t`Approve`}
           accessibilityLabel={t`Approve ${ph({ title: ticket.title })}`}
           prominence="secondary"
-          size="compact"
           disabled={busy}
           onPress={onApprove}
           style={styles.approve}
@@ -109,5 +108,5 @@ const styles = StyleSheet.create({
   status: { flexDirection: "row", gap: 8 },
   title: { flex: 1, fontWeight: fontWeight.medium },
   cover: { width: 160, height: 90, borderRadius: 12, overflow: "hidden", marginTop: 8 },
-  approve: { marginTop: 10, paddingHorizontal: 14 },
+  approve: { marginTop: 4 },
 });

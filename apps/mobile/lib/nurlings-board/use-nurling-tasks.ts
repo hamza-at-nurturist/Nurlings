@@ -1,9 +1,10 @@
 import { useTimeout } from "@rakazo/chat-ui/hooks";
+import { refreshQueriesAfterInFlight } from "@rakazo/core";
 import { panelTasks } from "@rakazo/core/nurlings-board";
 import { useIsFocused } from "expo-router";
 import { useSpaceChanges } from "../api/roster-signals";
 import { useAppForeground } from "../platform/app-foreground";
-import { rpcQuery, useSave } from "../query/query";
+import { queryClient, rpcQuery, useSave } from "../query/query";
 import { useScreenQuery } from "../query/screen-query";
 
 const ROWS_MAX = 3;
@@ -15,7 +16,11 @@ export function useNurlingTasks(botId: string, onApproveFailed: (cause: Error) =
   const { data, dataUpdatedAt, errorUpdatedAt, refetch } = useScreenQuery(read);
   const focused = useIsFocused();
   const foreground = useAppForeground();
-  useSpaceChanges("board", () => refetch({ cancelRefetch: false }), focused);
+  useSpaceChanges(
+    "board",
+    () => refreshQueriesAfterInFlight(queryClient, { queryKey: read.queryKey }),
+    focused,
+  );
 
   // A run can end without changing its ticket, so its icon is checked while it turns.
   const tickets = data?.tickets ?? [];

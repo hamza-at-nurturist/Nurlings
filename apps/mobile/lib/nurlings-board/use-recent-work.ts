@@ -1,9 +1,10 @@
 import { PAGE_LIST_MAX_LIMIT } from "@rakazo/contracts";
+import { refreshQueriesAfterInFlight } from "@rakazo/core";
 import { useIsFocused } from "expo-router";
 import { useMemo } from "react";
 import { useSpaceChanges } from "../api/roster-signals";
 import type { MobileArtifactSummary } from "../artifacts/artifacts";
-import { rpcQuery } from "../query/query";
+import { queryClient, rpcQuery } from "../query/query";
 import { useScreenQuery } from "../query/screen-query";
 import { RECENT_WORK_MAX, recentWork } from "./recent-work";
 
@@ -11,12 +12,24 @@ import { RECENT_WORK_MAX, recentWork } from "./recent-work";
 export function useRecentWork(botId: string) {
   const focused = useIsFocused();
   // Pinned pages come first in this list, so a short read could hold no new page.
-  const pages = useScreenQuery(rpcQuery("pages/list", { botId, limit: PAGE_LIST_MAX_LIMIT }));
-  const files = useScreenQuery(
-    rpcQuery("artifacts/listSpace", { botId, madeByBots: true, limit: RECENT_WORK_MAX }),
+  const pagesRead = rpcQuery("pages/list", { botId, limit: PAGE_LIST_MAX_LIMIT });
+  const filesRead = rpcQuery("artifacts/listSpace", {
+    botId,
+    madeByBots: true,
+    limit: RECENT_WORK_MAX,
+  });
+  const pages = useScreenQuery(pagesRead);
+  const files = useScreenQuery(filesRead);
+  useSpaceChanges(
+    "pages",
+    () => refreshQueriesAfterInFlight(queryClient, { queryKey: pagesRead.queryKey }),
+    focused,
   );
-  useSpaceChanges("pages", () => pages.refetch({ cancelRefetch: false }), focused);
-  useSpaceChanges("artifacts", () => files.refetch({ cancelRefetch: false }), focused);
+  useSpaceChanges(
+    "artifacts",
+    () => refreshQueriesAfterInFlight(queryClient, { queryKey: filesRead.queryKey }),
+    focused,
+  );
   return useMemo(
     () => recentWork(pages.data?.items ?? [], files.data?.items ?? []),
     [pages.data, files.data],
@@ -26,8 +39,11 @@ export function useRecentWork(botId: string) {
 /** The version to draw: the list names a file by its first, so later ones are looked up. */
 export function useNewestVersion(file: MobileArtifactSummary) {
   const versioned = file.versionCount > 1;
-  const { data } = useScreenQuery(rpcQuery("artifacts/listVersions", { familyId: file.id }), {
-    enabled: versioned,
-  });
+  const read = rpcQuery("artifacts/listVersions", { familyId: file.id });
+  // Keyed by the version the list names, so a newer one is looked up while the screen is open.
+  const { data } = useScreenQuery(
+    { ...read, queryKey: [...read.queryKey, file.version] },
+    { enabled: versioned },
+  );
   return versioned ? data?.[0] : file;
 }

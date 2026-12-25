@@ -1,18 +1,15 @@
 import { useLingui } from "@lingui/react/macro";
 import { PageIcon } from "@rakazo/chat-ui/native";
-import type { PageDetail, PageSummary } from "@rakazo/contracts";
+import type { PageSummary } from "@rakazo/contracts";
 import { isTicketImage, shortFileType } from "@rakazo/core/nurlings-board";
 import { fontWeight, typeScale } from "@rakazo/ui-tokens";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { currentApiBase } from "../../../lib/api/api";
 import type { MobileArtifactSummary } from "../../../lib/artifacts/artifacts";
 import { formatActivityRelativeTime } from "../../../lib/inbox/activity";
-import { useMobileTokens, useResolvedAppearance } from "../../../lib/native/native";
+import { useMobileTokens } from "../../../lib/native/native";
+import { usePagePicture } from "../../../lib/nurlings-board/use-page-picture";
 import { useNewestVersion } from "../../../lib/nurlings-board/use-recent-work";
-import { usePageCardDetail } from "../../../lib/pages/page-card-detail";
-import { pageDocument } from "../../../lib/pages/pages";
 import { SandboxedHtmlPreview } from "../../media/sandboxed-html-preview";
 import { useImageUri } from "../ticket-files";
 
@@ -88,31 +85,8 @@ export function PageTile({
 
 /** The top of the page over its icon, which shows until the page is drawn or if it cannot be. */
 function PagePicture({ page }: { page: PageSummary }) {
-  const { t } = useLingui();
   const tokens = useMobileTokens();
-  const theme = useResolvedAppearance();
-  const read = usePageCardDetail({ pageId: page.id, version: page.currentVersion });
-  const detail: PageDetail | null = typeof read === "string" ? null : read;
-  const [html, setHtml] = useState<string | null>(null);
-  useEffect(() => {
-    if (!detail) return;
-    let active = true;
-    void pageDocument(
-      currentApiBase(),
-      { ...detail, pageId: detail.id },
-      theme,
-      t`This page couldn't be shown.`,
-    )
-      .then((next) => {
-        if (active) setHtml(next);
-      })
-      .catch(() => {
-        if (active) setHtml(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [detail, theme, t]);
+  const { html, onMessage, onFailure } = usePagePicture(page);
   if (!html) return null;
   return (
     <View style={styles.page}>
@@ -120,7 +94,8 @@ function PagePicture({ page }: { page: PageSummary }) {
         html={html}
         background={tokens.card}
         scrollEnabled={false}
-        onFailure={() => setHtml(null)}
+        onMessage={onMessage}
+        onFailure={onFailure}
       />
     </View>
   );
@@ -153,6 +128,8 @@ const styles = StyleSheet.create({
   tile: { width: TILE_WIDTH },
   pressed: { opacity: 0.6 },
   picture: {
+    // The page is placed and scaled from its left edge, which a right-to-left layout would swap.
+    direction: "ltr",
     height: TILE_HEIGHT,
     borderRadius: 14,
     overflow: "hidden",
